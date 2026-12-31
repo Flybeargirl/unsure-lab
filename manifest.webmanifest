@@ -1,10 +1,17 @@
 {
-  "name": "测不准研究所 · UNSURE LAB 4.0",
+  "name": "测不准研究所 · UNSURE LAB 5.1",
   "short_name": "测不准研究所",
-  "description": "永久免费、零广告的全景心理与自我探索观测实验室 · 微光水母 LUMI 陪伴版",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF8F4",
-  "theme_color": "#2B7FFF",
-  "lang": "zh-CN"
+  "theme_color": "#FAF8F4",
+  "description": "永久免费、0广告、0登录。30套心理测验、5大现实推演驾驶舱、星象历法、心理科普馆与声纹实验室。",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

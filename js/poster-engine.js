@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 4.0 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
+ * UNSURE LAB 5.1 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
  * Outputs crisp DataURL <img> for WeChat built-in browser long-press save.
  */
 (function () {
@@ -114,7 +114,7 @@
       ctx.fillStyle = '#2B7FFF';
       ctx.font = '800 28px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('测不准研究所 · UNSURE LAB 4.0', 118, 146);
+      ctx.fillText('测不准研究所 · UNSURE LAB 5.1', 118, 146);
 
       ctx.fillStyle = '#7C8798';
       ctx.font = '600 24px "PingFang SC", sans-serif';
@@ -251,7 +251,7 @@
 
       ctx.fillStyle = '#94A3B8';
       ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText(`UNSURE LAB 4.0 · ce.libiubiu.com`, 118, 1330);
+      ctx.fillText(`UNSURE LAB 5.1 · ce.libiubiu.com`, 118, 1330);
 
       return canvas.toDataURL('image/png');
     }

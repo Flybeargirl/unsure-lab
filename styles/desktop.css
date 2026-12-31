@@ -32,7 +32,7 @@
 
   .bento-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
   .card-grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
-  .wiki-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .wiki-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .astro-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 
   .question-card, .guide-card, .voice-studio-card { max-width: 720px; margin: 0 auto; padding: 22px 26px; }

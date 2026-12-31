@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FAF8F4" />
-  <meta property="og:title" content="测不准研究所 · UNSURE LAB 5.0 全维生态旗舰版" />
+  <meta name="description" content="测不准研究所 · 永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 心理科普馆 + 声纹实验室。" />
+  <meta property="og:title" content="测不准研究所 · UNSURE LAB 5.1" />
   <meta property="og:description" content="永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 心理科普馆 + 声纹实验室。" />
-  <title>测不准研究所 · UNSURE LAB 5.0</title>
+  <title>测不准研究所 · UNSURE LAB 5.1</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/mobile-first.css" />
@@ -34,7 +37,7 @@
         </div>
         <div class="brand-text-wrap">
           <div class="brand-title">测不准研究所</div>
-          <div class="brand-sub">UNSURE LAB · 5.0</div>
+          <div class="brand-sub">UNSURE LAB · 5.1</div>
         </div>
       </button>
 
@@ -61,29 +64,37 @@
     <main class="main-stage" id="mainStage"></main>
 
     <nav class="bottom-nav" aria-label="移动端底部导航">
-      <button class="nav-tab active" data-tab="home">
+      <button class="nav-tab active" data-tab="home" aria-label="测验馆">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-        <span>测验馆</span>
+        <span>测验</span>
       </button>
-      <button class="nav-tab" data-tab="astro">
+      <button class="nav-tab" data-tab="astro" aria-label="星象历法">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>
         <span>星象</span>
       </button>
-      <button class="nav-tab" data-tab="sim">
+      <button class="nav-tab" data-tab="sim" aria-label="现实模拟器">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg>
-        <span>模拟器</span>
+        <span>推演</span>
       </button>
-      <button class="nav-tab" data-tab="voice">
+      <button class="nav-tab" data-tab="voice" aria-label="声纹实验室">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         <span>声纹</span>
       </button>
-      <button class="nav-tab" data-tab="room">
+      <button class="nav-tab" data-tab="wiki" aria-label="心理科普馆">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>科普</span>
+      </button>
+      <button class="nav-tab" data-tab="social" aria-label="双人合盘与互考">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>双人</span>
+      </button>
+      <button class="nav-tab" data-tab="room" aria-label="微光生态缸">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-        <span>生态缸</span>
+        <span>生态</span>
       </button>
     </nav>
 
-    <div class="toast" id="toastBox"></div>
+    <div class="toast" id="toastBox" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <!-- Core Engines -->
@@ -99,7 +110,7 @@
   <script src="./js/social-engine.js"></script>
   <script src="./js/wb-bridge.js"></script>
 
-  <!-- 5.0 Native Question Banks, Simulators, Astro/Eastern & Psych Wiki -->
+  <!-- 5.1 Native Question Banks, Simulators, Astro/Eastern & Psych Wiki -->
   <script src="./data/mbti-suite.js"></script>
   <script src="./data/depth-personality.js"></script>
   <script src="./data/love-relations.js"></script>
@@ -111,11 +122,8 @@
   <script src="./data/psych-wiki.js"></script>
   <script src="./data/catalog.js"></script>
 
-  <!-- WorkBuddy Phase-1 Audited Pure-Data Pack (12 Upgraded/New Quizzes, 195+ Questions) -->
-  <script>
-    window._LUMI_NATIVE_Q = window.UNSURE_QUIZZES || [];
-    window.UNSURE_QUIZZES = [];
-  </script>
+  <!-- WorkBuddy Phase-1 Audited Pure-Data Pack (External Scripts for Strict CSP) -->
+  <script src="./js/wb-pre.js"></script>
   <script src="./data/wb-pack/enneagram.js"></script>
   <script src="./data/wb-pack/work-battery.js"></script>
   <script src="./data/wb-pack/love-spectrum.js"></script>
@@ -128,15 +136,7 @@
   <script src="./data/wb-pack/persona-gap.js"></script>
   <script src="./data/wb-pack/newyear-2027.js"></script>
   <script src="./data/wb-pack/ancient-alter.js"></script>
-  <script>
-    (function () {
-      const wbRaw = window.UNSURE_QUIZZES || [];
-      window.UNSURE_QUIZZES = window._LUMI_NATIVE_Q;
-      if (typeof window.mergeWorkBuddyPack === 'function') {
-        window.mergeWorkBuddyPack(wbRaw);
-      }
-    })();
-  </script>
+  <script src="./js/wb-post.js"></script>
 
   <!-- App Controller -->
   <script src="./js/app.js"></script>

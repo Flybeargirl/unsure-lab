@@ -1,10 +1,15 @@
 /**
- * UNSURE LAB 4.0 · Universal Scoring, Dynamic Synthesis & Cross-Test Insight Engine
+ * UNSURE LAB 5.1 · Universal Scoring, Dynamic Synthesis & Cross-Test Insight Engine
+ * - Supports Likert (with reverse-keyed calibration), Swipe, Visual, and Clinical Scale engines
+ * - Detects 48–52% midline dimensions for nuanced ambivert / dual-pole interpretation
  */
 (function () {
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function pickBand(dim, score) {
+    if (score >= 48 && score <= 52) {
+      return '处于 48%–52% 维度中线区间，具备灵活的双栖平衡特质，会随情境与对象自然切换。';
+    }
     const bands = dim.bands || [
       '处于较低水平，更倾向保留余地与独立节奏',
       '偏向温和保守一侧，在熟悉环境才慢慢展开',
@@ -83,12 +88,19 @@
 
       const autoTension = `你的「${hiDim.name}」（${scores[hiIdx]}%）与「${loDim.name}」（${scores[loIdx]}%）拉开明显张力——这让你在面对同一件事时，常出现外在表现与内心真实节奏的反差，而这恰恰是你最有层次感的魅力来源。`;
 
-      const dimBreakdown = dims.map((d, i) => ({
-        name: d.name,
-        short: d.short || d.name,
-        score: scores[i],
-        text: pickBand(d, scores[i])
-      }));
+      const dimBreakdown = dims.map((d, i) => {
+        const sc = scores[i];
+        const isMidline = sc >= 48 && sc <= 52;
+        return {
+          name: d.name,
+          short: d.short || d.name,
+          score: sc,
+          midline: isMidline,
+          text: pickBand(d, sc)
+        };
+      });
+
+      const midlineDims = dimBreakdown.filter(d => d.midline).map(d => d.name);
 
       return {
         quizId: quiz.id,
@@ -113,7 +125,8 @@
         artifactName: custom.artifactName || quiz.artifactName || '微光标本瓶',
         artifactEmoji: custom.artifactEmoji || quiz.artifactEmoji || '✨',
         scores,
-        dimBreakdown
+        dimBreakdown,
+        midlineDims
       };
     },
 

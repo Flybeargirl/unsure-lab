@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 5.0 · Main Application Controller
+ * UNSURE LAB 5.1 · Main Application Controller
  * - Zero-Canyon 2-Col Bento Homepage (eliminates horizontal eye travel)
  * - Compact High-Density 900px Report Dashboard + Pro Studio Dark-Glass Acoustic EQ
  * - Astro & Eastern Almanac (Zodiac/4 Elements/Mercury Retrograde + GanZhi/WuXing/24 Solar Terms + I-Ching)
@@ -74,12 +74,17 @@
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
+  function sanitizeNick(raw) {
+    const cleaned = String(raw || '').replace(/[<>&"'\x00-\x1F\x7F]/g, '').trim().slice(0, 20);
+    return cleaned || CFG.defaultProfile.nick;
+  }
+
   function loadStorage() {
     try {
       const raw = localStorage.getItem(CFG.storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.nick) state.nick = parsed.nick;
+        if (parsed.nick) state.nick = sanitizeNick(parsed.nick);
         if (Array.isArray(parsed.history)) state.history = parsed.history;
       }
     } catch (_) {}
@@ -87,11 +92,152 @@
 
   function saveStorage() {
     try {
+      state.nick = sanitizeNick(state.nick);
       localStorage.setItem(CFG.storageKey, JSON.stringify({
         nick: state.nick,
         history: state.history.slice(0, 60)
       }));
     } catch (_) {}
+  }
+
+  const DRAFT_KEY = CFG.draftKey || 'unsure_lab_v5_draft';
+  function saveQuizDraft() {
+    if (!state.activeQuiz) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        quizId: state.activeQuiz.id,
+        qIndex: state.qIndex,
+        answers: state.answers,
+        savedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+  function loadQuizDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || !d.quizId || !Array.isArray(d.answers)) return null;
+      if (Date.now() - (d.savedAt || 0) > 7 * 24 * 3600 * 1000) return null;
+      return d;
+    } catch (_) { return null; }
+  }
+  function clearQuizDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+
+  const TAB_TITLES = {
+    home: '测验馆',
+    astro: '星象历法与易经',
+    sim: '现实推演模拟器',
+    voice: '声纹实验室',
+    wiki: '心理学与 MBTI 科普馆',
+    social: '双人合盘与互考',
+    room: '微光生态缸'
+  };
+
+  let _suppressHashSync = false;
+  function buildCurrentHash() {
+    if (state.view === 'guide' && state.activeQuiz) return `#guide/${encodeURIComponent(state.activeQuiz.id)}`;
+    if (state.view === 'quiz' && state.activeQuiz) return `#quiz/${encodeURIComponent(state.activeQuiz.id)}/${state.qIndex}`;
+    if (state.view === 'sim_run' && state.activeSim) return `#sim/${encodeURIComponent(state.activeSim.id)}`;
+    if (state.view === 'report' && state.activeReport) return `#report/${encodeURIComponent(state.activeReport.quizId || 'result')}`;
+    if (state.view === 'social_editor') return '#tab/social';
+    if (state.view === 'social_play') return '#tab/social';
+    return `#tab/${encodeURIComponent(state.tab || 'home')}`;
+  }
+
+  function syncHashAndTitle() {
+    // Dynamic document.title (P2-11)
+    let pageTitle = '测不准研究所 · UNSURE LAB 5.1';
+    if (state.view === 'guide' && state.activeQuiz) {
+      pageTitle = `${state.activeQuiz.shortTitle || state.activeQuiz.title} · 测不准研究所`;
+    } else if (state.view === 'quiz' && state.activeQuiz) {
+      pageTitle = `Q${state.qIndex + 1}/${state.activeQuiz.questions.length} ${state.activeQuiz.shortTitle || state.activeQuiz.title} · 测不准研究所`;
+    } else if (state.view === 'sim_run' && state.activeSim) {
+      pageTitle = `${state.activeSim.shortTitle || state.activeSim.title} · 测不准研究所`;
+    } else if (state.view === 'report' && state.activeReport) {
+      pageTitle = `${state.activeReport.name} · 观测报告 · 测不准研究所`;
+    } else if (TAB_TITLES[state.tab]) {
+      pageTitle = `${TAB_TITLES[state.tab]} · 测不准研究所`;
+    }
+    if (typeof document !== 'undefined') document.title = pageTitle;
+
+    // Hash routing sync (P1-2)
+    if (typeof location === 'undefined' || _suppressHashSync) return;
+    const targetHash = buildCurrentHash();
+    if (location.hash !== targetHash) {
+      try {
+        history.pushState(null, '', targetHash);
+      } catch (_) {
+        location.hash = targetHash;
+      }
+    }
+  }
+
+  function applyHashRoute(hashStr) {
+    const raw = String(hashStr || (typeof location !== 'undefined' ? location.hash : '') || '').replace(/^#\/?/, '');
+    if (!raw) {
+      state.tab = 'home';
+      state.view = 'tab';
+      return true;
+    }
+    const parts = raw.split('/').map(s => { try { return decodeURIComponent(s); } catch (_) { return s; } });
+    const head = parts[0];
+    if (head === 'tab' && TAB_TITLES[parts[1]]) {
+      state.tab = parts[1];
+      state.view = 'tab';
+      return true;
+    }
+    if (head === 'guide' && parts[1]) {
+      const q = QUIZZES.find(x => x.id === parts[1]);
+      if (q) {
+        state.activeQuiz = q;
+        state.view = 'guide';
+        return true;
+      }
+    }
+    if (head === 'quiz' && parts[1]) {
+      const q = QUIZZES.find(x => x.id === parts[1]);
+      if (q) {
+        const draft = loadQuizDraft();
+        if (draft && draft.quizId === q.id) {
+          state.answers = draft.answers.slice();
+        } else if (!state.activeQuiz || state.activeQuiz.id !== q.id) {
+          state.answers = [];
+        }
+        state.activeQuiz = q;
+        const idx = Math.max(0, Math.min(q.questions.length - 1, Number(parts[2]) || 0));
+        state.qIndex = idx;
+        state.view = 'quiz';
+        return true;
+      }
+    }
+    if (head === 'sim' && parts[1]) {
+      const sim = SIMS.find(x => x.id === parts[1]);
+      if (sim) {
+        if (!state.activeSim || state.activeSim.id !== sim.id) {
+          state.activeSim = sim;
+          state.simVals = {};
+          sim.sliders.forEach(s => { state.simVals[s.key] = s.val; });
+        }
+        state.view = 'sim_run';
+        return true;
+      }
+    }
+    if (head === 'report') {
+      if (state.activeReport) {
+        state.view = 'report';
+        return true;
+      }
+      // Fallback gracefully if reloaded on #report without in-memory report
+      state.tab = 'room';
+      state.view = 'tab';
+      return true;
+    }
+    state.tab = 'home';
+    state.view = 'tab';
+    return true;
   }
 
   function recordResult(report) {
@@ -203,7 +349,23 @@
       secSub = foundCat ? foundCat.sub : `共 ${displayList.length} 套`;
     }
 
+    const draft = loadQuizDraft();
+    const draftQuiz = draft ? QUIZZES.find(x => x.id === draft.quizId) : null;
+    const draftAnswered = draft ? draft.answers.filter(a => a != null).length : 0;
+    const draftHtml = (draftQuiz && draftAnswered > 0) ? `
+      <div class="draft-resume-bar">
+        <div>
+          <strong style="color:var(--accent)">未完成的观测进度</strong>
+          <span class="muted" style="margin-left:6px">${esc(draftQuiz.shortTitle || draftQuiz.title)} · 已答 ${draftAnswered}/${draftQuiz.questions.length} 题</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn-primary" id="btnResumeDraft" style="padding:6px 12px;font-size:12px">继续答题 →</button>
+          <button class="btn-secondary" id="btnDiscardDraft" style="padding:6px 10px;font-size:12px">放弃</button>
+        </div>
+      </div>` : '';
+
     return `
+      ${draftHtml}
       <div class="home-bento-top">
         <section class="hero-cockpit">
           <div>
@@ -222,7 +384,7 @@
 
           <div class="cockpit-search-bar">
             <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
-            <input id="searchInput" type="search" placeholder="快速定位 MBTI / 九型 / 依恋 / 工位电量 / 睡眠..." value="${esc(state.search)}" />
+            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="快速定位 MBTI / 九型 / 依恋 / 工位电量 / 睡眠..." value="${esc(state.search)}" />
             ${state.search ? `<button id="btnClearSearch" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>` : ''}
           </div>
         </section>
@@ -939,6 +1101,7 @@
           <div class="tag-row" style="justify-content:flex-start">
             ${(r.tags || []).map(t => `<span class="soft-tag" style="background:rgba(255,255,255,0.1);color:#F1F5F9;border-color:rgba(255,255,255,0.18)">${esc(t)}</span>`).join('')}
           </div>
+          <div style="margin-top:10px;font-size:11px;color:#94A3B8">声纹频谱由浏览器本地实时计算，音频绝不上传服务器；声线画像仅供趣味探索参考。</div>
         </section>`;
     }
 
@@ -1012,13 +1175,14 @@
             ${(r.dimBreakdown || []).map(d => `
               <div class="dim-mini-card">
                 <div class="row-between">
-                  <strong style="font-size:13px">${esc(d.name)}</strong>
+                  <strong style="font-size:13px">${esc(d.name)}${d.midline ? '<span class="midline-badge">中线双栖</span>' : ''}</strong>
                   <span style="font-weight:850;color:var(--accent);font-family:var(--font-mono)">${d.score}%</span>
                 </div>
                 <div class="dim-mini-bar"><div class="dim-mini-fill" style="width:${Math.max(4, Math.min(100, d.score))}%"></div></div>
                 <div class="muted" style="color:var(--ink-secondary);line-height:1.4">${esc(d.text)}</div>
               </div>`).join('')}
           </div>
+          ${(r.midlineDims && r.midlineDims.length) ? `<div class="midline-callout">✦ 维度中线提示：你在「${r.midlineDims.map(esc).join('、')}」落在 48%–52% 平衡带，代表你在这几个维度并非固定偏向单侧，而是能随场景弹性切换的双栖特质。</div>` : ''}
         </section>`;
     } else if (state.reportTab === 'insights') {
       tabBody = `
@@ -1129,6 +1293,7 @@
     }
 
     syncNavUI();
+    syncHashAndTitle();
     bindViewEvents();
     if (state.view === 'report' && state.reportTab === 'ticket' && state.activeReport) {
       renderPosterAsync(state.activeReport, state.activeQuiz);
@@ -1137,10 +1302,12 @@
   }
 
   function advanceOrStay() {
+    saveQuizDraft();
     const total = state.activeQuiz.questions.length;
     if (state.qIndex < total - 1) {
       setTimeout(() => {
         state.qIndex++;
+        saveQuizDraft();
         render();
       }, 210);
     } else {
@@ -1152,6 +1319,7 @@
     const q = state.activeQuiz;
     const scores = window.ScoringEngine.computeScores(q, state.answers);
     const report = window.ScoringEngine.buildReport(q, scores);
+    clearQuizDraft();
     state.activeReport = report;
     state.reportTab = 'charts';
     recordResult(report);
@@ -1251,17 +1419,48 @@
       };
     });
 
-    // Astro & I-Ching bindings
+    // Draft resume / discard bindings
+    const btnResume = document.getElementById('btnResumeDraft');
+    if (btnResume) {
+      btnResume.onclick = () => {
+        const d = loadQuizDraft();
+        const q = d && QUIZZES.find(x => x.id === d.quizId);
+        if (!q) { clearQuizDraft(); render(); return; }
+        window.AudioEngine.tap();
+        state.activeQuiz = q;
+        state.answers = d.answers.slice();
+        state.qIndex = Math.max(0, Math.min(q.questions.length - 1, d.qIndex || 0));
+        state.view = 'quiz';
+        render();
+      };
+    }
+    const btnDiscard = document.getElementById('btnDiscardDraft');
+    if (btnDiscard) {
+      btnDiscard.onclick = () => {
+        clearQuizDraft();
+        toast('已清除未完成的答题进度');
+        render();
+      };
+    }
+
+    // Astro & I-Ching bindings with strict date clamping (P2-8)
     ['astroYear', 'astroMonth', 'astroDay', 'astroShichen'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.onchange = () => {
-        state.astroInput = {
-          year: Number(document.getElementById('astroYear').value) || 1998,
-          month: Number(document.getElementById('astroMonth').value) || 6,
-          day: Number(document.getElementById('astroDay').value) || 18,
-          shichen: Number(document.getElementById('astroShichen').value) || 6
-        };
+        const rawY = Number(document.getElementById('astroYear').value);
+        const rawM = Number(document.getElementById('astroMonth').value);
+        const rawD = Number(document.getElementById('astroDay').value);
+        const rawS = Number(document.getElementById('astroShichen').value);
+        const y = Math.max(1940, Math.min(2035, Number.isFinite(rawY) ? Math.round(rawY) : 1998));
+        const m = Math.max(1, Math.min(12, Number.isFinite(rawM) ? Math.round(rawM) : 6));
+        const maxDay = new Date(y, m, 0).getDate();
+        const d = Math.max(1, Math.min(maxDay, Number.isFinite(rawD) ? Math.round(rawD) : 18));
+        const s = Math.max(0, Math.min(11, Number.isFinite(rawS) ? Math.round(rawS) : 6));
+        if (y !== rawY || m !== rawM || d !== rawD) {
+          toast(`出生日期已自动校准为 ${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        state.astroInput = { year: y, month: m, day: d, shichen: s };
         window.AudioEngine.tap();
         render();
       };
@@ -1627,12 +1826,13 @@
     const saveNick = document.getElementById('btnSaveNick');
     if (saveNick) {
       saveNick.onclick = () => {
-        const val = (document.getElementById('nickInput').value || '').trim();
-        if (!val) return;
+        const rawVal = (document.getElementById('nickInput').value || '').trim();
+        const val = sanitizeNick(rawVal);
+        if (!rawVal) return;
         state.nick = val;
         saveStorage();
         window.AudioEngine.tap();
-        toast(`昵称已更新为「${val}」`);
+        toast(val !== rawVal ? `已自动过滤特殊字符，昵称更新为「${val}」` : `昵称已更新为「${val}」`);
         render();
       };
     }
@@ -1654,7 +1854,7 @@
         const blob = new Blob([JSON.stringify({ nick: state.nick, history: state.history }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `unsure-lab-5.0-${state.nick}.json`;
+        a.download = `unsure-lab-5.1-${state.nick}.json`;
         a.click();
         toast('已导出 JSON 本地备份');
       };
@@ -1730,9 +1930,55 @@
           state.compareFriend = { nick: intent.friendNick, scores: intent.friendScores };
           state.view = 'guide';
           toast(`测完后将自动与「${intent.friendNick}」生成双人合盘`);
+        } else {
+          toast('该双人合盘链接已过期或对应测验不存在');
+          try { history.replaceState(null, '', location.pathname + '#tab/home'); } catch (_) {}
         }
       }
+    } else if (typeof location !== 'undefined' && location.hash) {
+      applyHashRoute(location.hash);
     }
+
+    // Browser Back/Forward Hash Routing (P1-2)
+    window.addEventListener('hashchange', () => {
+      _suppressHashSync = true;
+      applyHashRoute(location.hash);
+      render();
+      _suppressHashSync = false;
+    });
+
+    // Keyboard shortcuts during active quiz (P2-6)
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'quiz' || !state.activeQuiz) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const q = state.activeQuiz;
+      const item = q.questions[state.qIndex];
+      if (!item) return;
+
+      if (q.engine === 'likert' && /^[1-5]$/.test(e.key)) {
+        const val = Number(e.key);
+        window.AudioEngine.select(val);
+        state.answers[state.qIndex] = val;
+        advanceOrStay();
+      } else if (q.engine === 'swipe' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const dir = e.key === 'ArrowLeft' ? 'L' : 'R';
+        window.AudioEngine.swipe(dir === 'L' ? 'left' : 'right');
+        state.answers[state.qIndex] = dir;
+        advanceOrStay();
+      } else if ((q.engine === 'visual' || q.engine === 'scale') && /^[1-6]$/.test(e.key)) {
+        const oi = Number(e.key) - 1;
+        if (item.options && oi < item.options.length) {
+          window.AudioEngine.select(oi + 1);
+          state.answers[state.qIndex] = oi;
+          advanceOrStay();
+        }
+      } else if (e.key === 'Backspace' || e.key === 'Escape') {
+        window.AudioEngine.back();
+        if (state.qIndex > 0) { state.qIndex--; render(); }
+        else { state.view = 'guide'; render(); }
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {

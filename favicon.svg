@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAF8F4"/>
+      <stop offset="100%" stop-color="#EFF5FF"/>
+    </linearGradient>
+    <linearGradient id="lumi" x1="12" y1="10" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <path d="M14 34C14 21.5 22 13 32 13C42 13 50 21.5 50 34C50 38.5 46 40.3 41.8 39.2C38.4 38.3 35.5 40.3 32 40.3C28.5 40.3 25.6 38.3 22.2 39.2C18 40.3 14 38.5 14 34Z" fill="url(#lumi)"/>
+  <path d="M21 29C21.5 22.5 26 17.5 32 17" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.82"/>
+  <circle cx="26.5" cy="29.5" r="2.2" fill="#18212F"/>
+  <circle cx="37.5" cy="29.5" r="2.2" fill="#18212F"/>
+  <path d="M22.5 42.5C21.5 47.5 24 50.5 23 54" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M32 43C33.8 47.5 30.2 50.5 32 53.8" stroke="#6366F1" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="32" cy="57.5" r="2" fill="#F472B6"/>
+  <path d="M41.5 42.5C42.5 47.5 40 50.5 41 54" stroke="#F472B6" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
