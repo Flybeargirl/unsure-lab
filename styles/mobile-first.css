@@ -913,3 +913,36 @@ img { max-width: 100%; display: block; }
   font-weight: 800;
   text-align: center;
 }
+
+/* v6.1 Golden A×B×C Triangle Synthesis Card */
+.corr-triangle-card {
+  background: linear-gradient(145deg, #FFFBEB 0%, #FFFFFF 55%, #FEF3C7 100%);
+  border: 1px solid #FDE68A;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.08);
+}
+.corr-tri-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 850;
+  color: #B45309;
+  background: rgba(251, 191, 36, 0.22);
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+.corr-tri-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #FFFBEB;
+  border: 1px dashed #FCD34D;
+  font-size: 12px;
+  color: #92400E;
+}

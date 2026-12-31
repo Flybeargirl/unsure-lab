@@ -95,13 +95,13 @@
     ],
     buildReport(scores) {
       const [solo, sharp, warm, free] = scores;
-      const pick = solo >= 62 && sharp >= 60 ? { n: '银雪猫头鹰', q: '安静栖在最高枝头，不吵不闹，却把整片森林的暗流看得一清二楚。' }
-        : sharp >= 62 && free >= 55 ? { n: '微光赤狐', q: '聪明、敏锐、带一点恰到好处的狡黠，总能用最轻巧的方式破局。' }
-        : warm >= 62 && free >= 55 ? { n: '潮汐小水獭', q: '既能独自漂浮晒太阳，也能牵着在乎的人的手安稳入睡。' }
-        : solo >= 60 ? { n: '雪山独行豹', q: '冷冽克制、极度珍视领地感，从不为了合群而降低自己的海拔。' }
-        : { n: '深海蓝鲸', q: '频率独特而辽阔，只等待能听懂你 52Hz 歌声的同类。' };
+      const pick = solo >= 62 && sharp >= 60 ? { ak: 'ANIMAL_OWL', n: '银雪猫头鹰', q: '安静栖在最高枝头，不吵不闹，却把整片森林的暗流看得一清二楚。' }
+        : sharp >= 62 && free >= 55 ? { ak: 'ANIMAL_FOX', n: '微光赤狐', q: '聪明、敏锐、带一点恰到好处的狡黠，总能用最轻巧的方式破局。' }
+        : warm >= 62 && free >= 55 ? { ak: 'ANIMAL_OTTER', n: '潮汐小水獭', q: '既能独自漂浮晒太阳，也能牵着在乎的人的手安稳入睡。' }
+        : solo >= 60 ? { ak: 'ANIMAL_LEOPARD', n: '雪山独行豹', q: '冷冽克制、极度珍视领地感，从不为了合群而降低自己的海拔。' }
+        : { ak: 'ANIMAL_WHALE', n: '深海蓝鲸', q: '频率独特而辽阔，只等待能听懂你 52Hz 歌声的同类。' };
       return {
-        avatarKey: 'ANIMAL',
+        avatarKey: pick.ak,
         kicker: '灵魂动物图腾档案',
         name: pick.n,
         quote: pick.q,

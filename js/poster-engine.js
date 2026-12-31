@@ -114,7 +114,7 @@
       ctx.fillStyle = '#2B7FFF';
       ctx.font = '800 28px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('测不准研究所 · UNSURE LAB 6.0', 118, 146);
+      ctx.fillText('测不准研究所 · UNSURE LAB 6.1', 118, 146);
 
       ctx.fillStyle = '#7C8798';
       ctx.font = '600 24px "PingFang SC", sans-serif';
@@ -122,8 +122,8 @@
       ctx.fillText(`观测者：${nick || 'Biubiu'}`, W - 118, 146);
 
       // Illustrated 16-Persona Portrait (fallback to LUMI SVG)
-      const pCode = String(report.avatarKey || '').toUpperCase().slice(0, 4);
-      const personaInfo = window.UNSURE_PERSONAS && window.UNSURE_PERSONAS[pCode];
+      const rawKey = String(report.avatarKey || '').toUpperCase().trim();
+      const personaInfo = window.UNSURE_PERSONAS && (window.UNSURE_PERSONAS[rawKey] || window.UNSURE_PERSONAS[rawKey.slice(0, 4)]);
       let portraitImg = null;
       if (personaInfo && personaInfo.img) {
         portraitImg = await new Promise((resolve) => {

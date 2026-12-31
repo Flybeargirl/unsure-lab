@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 6.0 · 16 Original MBTI Illustrated Persona Dossiers (20-35 Contemporary Series)
+ * UNSURE LAB 6.1 · 30 Original Illustrated Persona Dossiers (16 MBTI + 9 Enneagram + 5 Soul Animals) Illustrated Persona Dossiers (20-35 Contemporary Series)
  * Each persona pairs an original 3:4 editorial portrait with witty nicknames, lifestyle props,
  * Jungian cognitive function strength bars, youth vitals, and cross-test links.
  */
@@ -407,6 +407,415 @@ window.UNSURE_PERSONAS = {
     bestPairs: ['ISFJ', 'ISTJ'],
     linkedQuizzes: ['newyear-2027', 'love-spectrum', 'persona-gap']
   }
+,
+  ENNEA_T1: {
+    code: 'ENNEA_T1',
+    displayBadge: '1号 · 完美型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 完美型',
+    accent: '#4F46E5',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #EEF2FF 58%, #E0E7FF 100%)',
+    title: '秩序校正师',
+    nickname: '1号 · 细节控清道夫',
+    tagline: '不是故意挑刺，是眼睛自带像素级对齐网格，看到差一点点就忍不住帮它改顺。',
+    img: './assets/personas/ennea-t1.webp',
+    props: ['黄铜细尖钢笔', '网格手账本', '金丝圆框眼镜'],
+    stack: [
+      { fn: '原则', name: '内在标准 · 对错明晰', pct: 95 },
+      { fn: '自驱', name: '持续打磨 · 追求妥帖', pct: 90 },
+      { fn: '克制', name: '情绪自律 · 理性优先', pct: 84 },
+      { fn: '松弛', name: '放过小错 · 允许留白', pct: 42 }
+    ],
+    vitals: [
+      { label: '标准洁癖', pct: 94, note: '交出去的东西必须先过自己这关' },
+      { label: '靠谱指数', pct: 96, note: '答应的事一定保质保量收口' },
+      { label: '松弛练习', pct: 46, note: '正在学着把 80 分也当成完成' }
+    ],
+    bestPairs: ['ENNEA_T7', 'ENNEA_T9'],
+    linkedQuizzes: ['enneagram', 'mbti-deep', 'work-battery']
+  },
+  ENNEA_T2: {
+    code: 'ENNEA_T2',
+    displayBadge: '2号 · 助人型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 助人型',
+    accent: '#E11D48',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FFF1F2 58%, #FFE4E6 100%)',
+    title: '暖光共情者',
+    nickname: '2号 · 随身小太阳',
+    tagline: '顺手多买一杯热拿铁是本能，只是偶尔也希望有人先问一句「你今天累不累」。',
+    img: './assets/personas/ennea-t2.webp',
+    props: ['双杯热拿铁提袋', '洋甘菊小花束', '杏粉麻花开衫'],
+    stack: [
+      { fn: '共情', name: '情绪感应 · 瞬时接住', pct: 96 },
+      { fn: '联结', name: '关系维系 · 主动给暖', pct: 92 },
+      { fn: '付出', name: '行动照料 · 记住偏好', pct: 89 },
+      { fn: '边界', name: '先顾自己 · 学会拒绝', pct: 40 }
+    ],
+    vitals: [
+      { label: '共情雷达', pct: 95, note: '空气凉了半度第一个递外套' },
+      { label: '人缘暖度', pct: 92, note: '朋友难过时最想拨通的号码' },
+      { label: '拒绝难度', pct: 84, note: '先答应再看日程是高频习惯' }
+    ],
+    bestPairs: ['ENNEA_T4', 'ENNEA_T8'],
+    linkedQuizzes: ['enneagram', 'people-pleaser', 'attachment']
+  },
+  ENNEA_T3: {
+    code: 'ENNEA_T3',
+    displayBadge: '3号 · 成就型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 成就型',
+    accent: '#D97706',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FFFBEB 58%, #FEF3C7 100%)',
+    title: '闪耀破局者',
+    nickname: '3号 · 进度条卷王',
+    tagline: '一手冰美式一手里程碑，最迷人的瞬间永远是把不可能的目标漂亮落地。',
+    img: './assets/personas/ennea-t3.webp',
+    props: ['香槟色西装外套', '冰浓缩咖啡', '极简腕表'],
+    stack: [
+      { fn: '目标', name: '结果导向 · 精准拆解', pct: 96 },
+      { fn: '效率', name: '高频推进 · 快速迭代', pct: 93 },
+      { fn: '呈现', name: '气场管理 · 擅长表达', pct: 88 },
+      { fn: '停顿', name: '放空发呆 · 不看产出', pct: 38 }
+    ],
+    vitals: [
+      { label: '执行推进', pct: 96, note: '给一个截止日就能拉出整套方案' },
+      { label: '抗压韧性', pct: 89, note: '越关键的场子越稳得住' },
+      { label: '休息负罪', pct: 76, note: '周末躺平两小时就开始找事做' }
+    ],
+    bestPairs: ['ENNEA_T6', 'ENNEA_T9'],
+    linkedQuizzes: ['enneagram', 'work-battery', 'money-script']
+  },
+  ENNEA_T4: {
+    code: 'ENNEA_T4',
+    displayBadge: '4号 · 自我型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 自我型',
+    accent: '#7C3AED',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FAF5FF 58%, #F3E8FF 100%)',
+    title: '浪漫造梦师',
+    nickname: '4号 · 胶片诗人',
+    tagline: '宁可小众也不愿被复制粘贴，把生活里每一帧细微情绪都洗成独家底片。',
+    img: './assets/personas/ennea-t4.webp',
+    props: ['复古胶片相机', '布面诗集手账', '极简银耳骨夹'],
+    stack: [
+      { fn: '审美', name: '氛围捕捉 · 独特品味', pct: 97 },
+      { fn: '深情', name: '情绪深度 · 拒绝敷衍', pct: 93 },
+      { fn: '本真', name: '忠于自我 · 反抗模板', pct: 91 },
+      { fn: '抽离', name: '情绪止损 · 轻装翻篇', pct: 44 }
+    ],
+    vitals: [
+      { label: '审美敏锐', pct: 96, note: '连咖啡杯的配色都能决定当天心情' },
+      { label: '共鸣阈值', pct: 91, note: '遇到懂自己的人瞬间打开话匣' },
+      { label: '情绪波动', pct: 82, note: '黄昏和雨声自带滤镜加成' }
+    ],
+    bestPairs: ['ENNEA_T1', 'ENNEA_T9'],
+    linkedQuizzes: ['enneagram', 'hsp-sensory', 'inner-child']
+  },
+  ENNEA_T5: {
+    code: 'ENNEA_T5',
+    displayBadge: '5号 · 理智型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 理智型',
+    accent: '#0F766E',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #F0FDFA 58%, #CCFBF1 100%)',
+    title: '安静观察者',
+    nickname: '5号 · 降噪脑洞库',
+    tagline: '没把底层原理盘清楚前绝不乱发言，独处三小时就能满血复活。',
+    img: './assets/personas/ennea-t5.webp',
+    props: ['银色头戴降噪耳机', '精装星图典籍', '玳瑁圆框眼镜'],
+    stack: [
+      { fn: '洞察', name: '原理拆解 · 独立建模', pct: 96 },
+      { fn: '专注', name: '深度钻研 · 沉浸心流', pct: 92 },
+      { fn: '节俭', name: '精力守恒 · 减少内耗', pct: 88 },
+      { fn: '即兴', name: '边做边试 · 先动起来', pct: 43 }
+    ],
+    vitals: [
+      { label: '知识储备', pct: 95, note: '冷门领域一聊就是两小时干货' },
+      { label: '独处回血', pct: 97, note: '戴上耳机世界立刻安静' },
+      { label: '社交能耗', pct: 86, note: '无主题闲聊十分钟电量告急' }
+    ],
+    bestPairs: ['ENNEA_T8', 'ENNEA_T2'],
+    linkedQuizzes: ['enneagram', 'mbti-deep', 'animal-archetype']
+  },
+  ENNEA_T6: {
+    code: 'ENNEA_T6',
+    displayBadge: '6号 · 忠诚型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 忠诚型',
+    accent: '#0284C7',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #F0F9FF 58%, #E0F2FE 100%)',
+    title: '守护预案师',
+    nickname: '6号 · 晴天带伞派',
+    tagline: '帆布包里常备折叠伞和 Plan B，不是胆小，是想把在意的人都稳稳兜住。',
+    img: './assets/personas/ennea-t6.webp',
+    props: ['帆布托特包', '晴雨折叠伞', '黄铜钥匙扣'],
+    stack: [
+      { fn: '预案', name: '风险预演 · 提前兜底', pct: 95 },
+      { fn: '忠诚', name: '重诺守信 · 长期主义', pct: 94 },
+      { fn: '警觉', name: '细节排查 · 识别漏洞', pct: 88 },
+      { fn: '盲信', name: '随遇而安 · 放手一搏', pct: 41 }
+    ],
+    vitals: [
+      { label: '靠谱兜底', pct: 96, note: '出游攻略和应急物品全归你管' },
+      { label: '忠诚指数', pct: 95, note: '认定的朋友十年不掉线' },
+      { label: '脑内演习', pct: 84, note: '出发前总要再确认一次门锁' }
+    ],
+    bestPairs: ['ENNEA_T9', 'ENNEA_T3'],
+    linkedQuizzes: ['enneagram', 'attachment', 'family-script']
+  },
+  ENNEA_T7: {
+    code: 'ENNEA_T7',
+    displayBadge: '7号 · 活跃型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 活跃型',
+    accent: '#EA580C',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FFF7ED 58%, #FFEDD5 100%)',
+    title: '多巴胺探险家',
+    nickname: '7号 · 快乐永动机',
+    tagline: '人生清单永远写不完，刚拍完这家宝藏甜品店，已经在策划下周末去哪看海。',
+    img: './assets/personas/ennea-t7.webp',
+    props: ['薄荷拍立得', '双球意式冰淇淋', '橘白条纹针织'],
+    stack: [
+      { fn: '好奇', name: '尝新雷达 · 灵感不断', pct: 97 },
+      { fn: '乐观', name: '情绪转化 · 自带阳光', pct: 93 },
+      { fn: '自由', name: '拒绝锁死 · 保留选项', pct: 91 },
+      { fn: '收口', name: '耐住枯燥 · 坚持收尾', pct: 45 }
+    ],
+    vitals: [
+      { label: '快乐浓度', pct: 96, note: '有你在的局永远不会冷场' },
+      { label: '尝新行动力', pct: 94, note: '看到新玩法十分钟就能成行' },
+      { label: '专注续航', pct: 52, note: '同时开 5 个坑是日常常态' }
+    ],
+    bestPairs: ['ENNEA_T5', 'ENNEA_T1'],
+    linkedQuizzes: ['enneagram', 'animal-archetype', 'riasec']
+  },
+  ENNEA_T8: {
+    code: 'ENNEA_T8',
+    displayBadge: '8号 · 领袖型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 领袖型',
+    accent: '#B91C1C',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FEF2F2 58%, #FEE2E2 100%)',
+    title: '掌舵守护者',
+    nickname: '8号 · 直球大女主',
+    tagline: '不爱弯弯绕绕也不怕担责，只要站我身后，风雨我来挡、主意我来拍。',
+    img: './assets/personas/ennea-t8.webp',
+    props: ['冰黑美式', '利落短款毛呢西装', '极简金耳环'],
+    stack: [
+      { fn: '决断', name: '当机立断 · 直接破局', pct: 96 },
+      { fn: '护短', name: '罩住自己人 · 仗义兜底', pct: 94 },
+      { fn: '主权', name: '拒绝拿捏 · 边界铁壁', pct: 92 },
+      { fn: '示弱', name: '卸下盔甲 · 表达柔软', pct: 39 }
+    ],
+    vitals: [
+      { label: '控场气场', pct: 96, note: '一进会议室节奏自动对齐' },
+      { label: '直球爽快', pct: 94, note: '最讨厌阴阳怪气和拖泥带水' },
+      { label: '柔软隐藏', pct: 85, note: '外冷内热只对信任的人露底' }
+    ],
+    bestPairs: ['ENNEA_T2', 'ENNEA_T5'],
+    linkedQuizzes: ['enneagram', 'disc', 'dark-moral']
+  },
+  ENNEA_T9: {
+    code: 'ENNEA_T9',
+    displayBadge: '9号 · 和平型',
+    series: 'enneagram',
+    sourceQuizId: 'enneagram',
+    stackTitle: '九型动机能量四维',
+    guild: 'ENNEA',
+    guildName: '九型动机 · 和平型',
+    accent: '#059669',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #ECFDF5 58%, #D1FAE5 100%)',
+    title: '松弛调频师',
+    nickname: '9号 · 氛围稳压器',
+    tagline: '捧一杯热乌龙茶慢悠悠听你讲完，世界再吵，待在你身边就会自动静音。',
+    img: './assets/personas/ennea-t9.webp',
+    props: ['粗陶热乌龙茶杯', '薄荷灰针织围巾', '燕麦色软毛衣'],
+    stack: [
+      { fn: '包容', name: '接纳多元 · 化解对立', pct: 96 },
+      { fn: '松弛', name: '情绪稳态 · 不急不躁', pct: 93 },
+      { fn: '倾听', name: '温柔在场 · 治愈陪伴', pct: 90 },
+      { fn: '表态', name: '明确说不 · 坚持己见', pct: 44 }
+    ],
+    vitals: [
+      { label: '治愈松弛', pct: 97, note: '自带降噪与舒缓空气的魔力' },
+      { label: '情绪稳定', pct: 93, note: '很少发火，但底线其实很清楚' },
+      { label: '选择拖延', pct: 74, note: '「我都行」背后其实藏着小偏好' }
+    ],
+    bestPairs: ['ENNEA_T3', 'ENNEA_T6'],
+    linkedQuizzes: ['enneagram', 'people-pleaser', 'animal-archetype']
+  },
+
+  ANIMAL_OWL: {
+    code: 'ANIMAL_OWL',
+    displayBadge: '灵魂动物 · 猫头鹰',
+    series: 'animal',
+    sourceQuizId: 'animal-archetype',
+    stackTitle: '灵魂动物本能四维',
+    guild: 'ANIMAL',
+    guildName: '灵魂动物 · 银雪猫头鹰',
+    accent: '#475569',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #F8FAFC 58%, #E2E8F0 100%)',
+    title: '银雪猫头鹰',
+    nickname: '高枝守夜观测者',
+    tagline: '安静栖在最高枝头，不吵不闹，却把整片森林的暗流看得一清二楚。',
+    img: './assets/personas/animal-owl.webp',
+    props: ['银灰羊绒大衣', '金色眼瞳雪鸮', '凌晨两点月光'],
+    stack: [
+      { fn: '独行', name: '高冷领地 · 享受静谧', pct: 94 },
+      { fn: '敏锐', name: '夜视洞察 · 看穿本质', pct: 96 },
+      { fn: '克制', name: '情绪留白 · 极少失态', pct: 86 },
+      { fn: '群居', name: '热闹社交 · 随波逐流', pct: 34 }
+    ],
+    vitals: [
+      { label: '洞察锐度', pct: 96, note: '三句话就能听出对方没说出口的意思' },
+      { label: '独立领地', pct: 93, note: '精神世界丰盈，一个人也能过得极好' },
+      { label: '深夜清醒', pct: 91, note: '夜深人静才是大脑最高频的时段' }
+    ],
+    bestPairs: ['ANIMAL_FOX', 'ANIMAL_WHALE'],
+    linkedQuizzes: ['animal-archetype', 'mbti-deep', 'soul-city']
+  },
+  ANIMAL_FOX: {
+    code: 'ANIMAL_FOX',
+    displayBadge: '灵魂动物 · 赤狐',
+    series: 'animal',
+    sourceQuizId: 'animal-archetype',
+    stackTitle: '灵魂动物本能四维',
+    guild: 'ANIMAL',
+    guildName: '灵魂动物 · 微光赤狐',
+    accent: '#D97706',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #FFFBEB 58%, #FDE68A 100%)',
+    title: '微光赤狐',
+    nickname: '灵动机敏破局者',
+    tagline: '聪明、敏锐、带一点恰到好处的狡黠，总能用最轻巧的方式四两拨千斤。',
+    img: './assets/personas/animal-fox.webp',
+    props: ['焦糖羊毛风衣', '白尖尾赤狐', '微光灵感火花'],
+    stack: [
+      { fn: '机智', name: '快速应变 · 拆招高手', pct: 96 },
+      { fn: '探索', name: '好奇漫游 · 拒绝死板', pct: 92 },
+      { fn: '魅力', name: '分寸拿捏 · 自带磁场', pct: 88 },
+      { fn: '守旧', name: '按部就班 · 墨守成规', pct: 32 }
+    ],
+    vitals: [
+      { label: '破局灵气', pct: 96, note: '别人卡壳的地方你总能找到小路' },
+      { label: '社交游刃', pct: 89, note: '既能热络聊天也能优雅抽身' },
+      { label: '自由渴望', pct: 93, note: '最怕被条条框框拴住手脚' }
+    ],
+    bestPairs: ['ANIMAL_OWL', 'ANIMAL_OTTER'],
+    linkedQuizzes: ['animal-archetype', 'enneagram', 'love-spectrum']
+  },
+  ANIMAL_OTTER: {
+    code: 'ANIMAL_OTTER',
+    displayBadge: '灵魂动物 · 水獭',
+    series: 'animal',
+    sourceQuizId: 'animal-archetype',
+    stackTitle: '灵魂动物本能四维',
+    guild: 'ANIMAL',
+    guildName: '灵魂动物 · 潮汐小水獭',
+    accent: '#0D9488',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #F0FDFA 58%, #CCFBF1 100%)',
+    title: '潮汐小水獭',
+    nickname: '暖心牵手治愈派',
+    tagline: '既能独自漂浮晒太阳，也能牵着在乎的人的手安稳入睡，兜里永远藏着心爱的小石子。',
+    img: './assets/personas/animal-otter.webp',
+    props: ['海盐薄荷毛衣', '心爱小白石子', '午后海湾暖阳'],
+    stack: [
+      { fn: '治愈', name: '温柔亲和 · 情绪安抚', pct: 97 },
+      { fn: '联结', name: '珍视羁绊 · 温暖陪伴', pct: 93 },
+      { fn: '玩心', name: '生活情趣 · 享受当下', pct: 89 },
+      { fn: '锋芒', name: '冷酷对抗 · 强硬防备', pct: 35 }
+    ],
+    vitals: [
+      { label: '治愈指数', pct: 97, note: '一个微笑就能把紧绷的气氛融化' },
+      { label: '情感黏度', pct: 90, note: '对认定的人极度温柔长情' },
+      { label: '松弛幸福', pct: 94, note: '很擅长在琐碎日常里捡到小确幸' }
+    ],
+    bestPairs: ['ANIMAL_FOX', 'ANIMAL_WHALE'],
+    linkedQuizzes: ['animal-archetype', 'attachment', 'soul-city']
+  },
+  ANIMAL_LEOPARD: {
+    code: 'ANIMAL_LEOPARD',
+    displayBadge: '灵魂动物 · 雪豹',
+    series: 'animal',
+    sourceQuizId: 'animal-archetype',
+    stackTitle: '灵魂动物本能四维',
+    guild: 'ANIMAL',
+    guildName: '灵魂动物 · 雪山独行豹',
+    accent: '#334155',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #F1F5F9 58%, #E2E8F0 100%)',
+    title: '雪山独行豹',
+    nickname: '高海拔克制贵族',
+    tagline: '冷冽克制、极度珍视领地感，从不为了合群而降低自己的海拔。',
+    img: './assets/personas/animal-leopard.webp',
+    props: ['霜灰高领大衣', '银斑雪豹伙伴', '雪顶独行边界'],
+    stack: [
+      { fn: '边界', name: '领地主权 · 绝不迁就', pct: 97 },
+      { fn: '定力', name: '冷静笃定 · 独立前行', pct: 94 },
+      { fn: '爆发', name: '蓄力一击 · 关键果决', pct: 88 },
+      { fn: '迎合', name: '委曲求全 · 刷存在感', pct: 26 }
+    ],
+    vitals: [
+      { label: '边界强度', pct: 97, note: '不消耗自己也不打扰别人' },
+      { label: '独立海拔', pct: 95, note: '独处越久内心越清明稳固' },
+      { label: '慢热真心', pct: 88, note: '极少敞开心扉，一旦认可极度护短' }
+    ],
+    bestPairs: ['ANIMAL_OWL', 'ANIMAL_WHALE'],
+    linkedQuizzes: ['animal-archetype', 'mbti-deep', 'values-spectrum']
+  },
+  ANIMAL_WHALE: {
+    code: 'ANIMAL_WHALE',
+    displayBadge: '灵魂动物 · 蓝鲸',
+    series: 'animal',
+    sourceQuizId: 'animal-archetype',
+    stackTitle: '灵魂动物本能四维',
+    guild: 'ANIMAL',
+    guildName: '灵魂动物 · 深海蓝鲸',
+    accent: '#2563EB',
+    bgSoft: 'linear-gradient(155deg, #FFFFFF 0%, #EFF6FF 58%, #DBEAFE 100%)',
+    title: '深海蓝鲸',
+    nickname: '52Hz 辽阔共鸣者',
+    tagline: '频率独特而辽阔，不急着被所有人听见，只等待能听懂你 52Hz 歌声的同类。',
+    img: './assets/personas/animal-whale.webp',
+    props: ['深海靛蓝毛衣', '52Hz 微光蓝鲸', '静谧星尘频率'],
+    stack: [
+      { fn: '辽阔', name: '精神深度 · 宏大想象', pct: 96 },
+      { fn: '温柔', name: '无声善意 · 包容万物', pct: 93 },
+      { fn: '共鸣', name: '灵魂同频 · 拒绝浅交', pct: 91 },
+      { fn: '喧嚣', name: '追逐热闹 · 浮躁迎合', pct: 30 }
+    ],
+    vitals: [
+      { label: '灵魂深度', pct: 97, note: '总在思考时间、意义与远方' },
+      { label: '同频执念', pct: 92, note: '宁缺毋滥，遇到懂你的人一眼万年' },
+      { label: '内在宁静', pct: 90, note: '情绪如深海潮汐，表面波澜不惊' }
+    ],
+    bestPairs: ['ANIMAL_OTTER', 'ANIMAL_OWL'],
+    linkedQuizzes: ['animal-archetype', 'hsp-sensory', 'soul-city']
+  }
+
 };
 
 window.UNSURE_PERSONA_LIST = Object.values(window.UNSURE_PERSONAS);

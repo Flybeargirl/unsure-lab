@@ -72,7 +72,7 @@ window.UNSURE_QUIZZES.push({
     const pa = this.PROFILES[a.key], pb = this.PROFILES[b.key];
     return {
       key: `${a.key}+${b.key}`,
-      avatarKey: 'ENNEA',
+      avatarKey: 'ENNEA_' + a.key,
       kicker: `ENNEAGRAM · ${a.name} × ${b.name}`,
       name: `${a.name} × ${b.name} · 双动机型`,
       quote: `驱动你的不只是「${a.name}」，还有紧随其后的「${b.name}」：${pa.want}。`,

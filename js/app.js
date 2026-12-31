@@ -21,8 +21,9 @@
 
   function resolvePersona(avatarKey) {
     if (!avatarKey) return null;
-    const code = String(avatarKey).toUpperCase().slice(0, 4);
-    return PERSONAS[code] || null;
+    const raw = String(avatarKey).toUpperCase().trim();
+    if (PERSONAS[raw]) return PERSONAS[raw];
+    return PERSONAS[raw.slice(0, 4)] || null;
   }
 
   const FEATURED_IDS = [
@@ -424,16 +425,17 @@
 
           <div class="side-mini-card">
             <div class="row-between" style="align-items:center">
-              <div style="font-size:12.5px;font-weight:850;color:var(--ink-primary)">16 人格原创立绘图鉴</div>
-              <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">查看全部 16 位 →</button>
+              <div style="font-size:12.5px;font-weight:850;color:var(--ink-primary)">30 位原创立绘人物图鉴</div>
+              <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">MBTI·九型·动物 →</button>
             </div>
             <div class="home-persona-strip">
-              ${['INTP', 'INFJ', 'ENFP', 'ESTP'].map(code => {
+              ${['INTP', 'ENNEA_T4', 'ANIMAL_FOX', 'ANIMAL_WHALE'].map(code => {
                 const ps = PERSONAS[code];
                 if (!ps) return '';
+                const shortLabel = ps.series === 'enneagram' ? ps.displayBadge.split(' ')[0] : ps.series === 'animal' ? ps.title.slice(-2) : ps.code;
                 return `<button class="home-persona-mini" data-open-persona="${code}" title="${esc(ps.title)}">
-                  <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" loading="lazy" />
-                  <span>${code}</span>
+                  <img src="${ps.img}" alt="${esc(ps.title)}" loading="lazy" />
+                  <span>${esc(shortLabel)}</span>
                 </button>`;
               }).join('')}
             </div>
@@ -906,6 +908,22 @@
               if (!graph) return window.ChartEngine.renderStarMapSVG(uniqueArtifacts);
               return `
                 ${CORR.renderCorrelationGraphSVG(graph)}
+                ${graph.triangles && graph.triangles.length ? `
+                  <div class="corr-card-list" style="margin:10px 0 8px">
+                    ${graph.triangles.map(t => `
+                      <div class="corr-triangle-card">
+                        <div class="corr-tri-badge">✦ ${esc(t.badge)}</div>
+                        <div class="corr-formula" style="margin:4px 0 6px">
+                          ${t.names.map((nm, idx) => `<span class="corr-chip" style="background:#FFFBEB;color:#B45309;border-color:#FDE68A">${esc(nm)}</span>${idx < t.names.length - 1 ? '<span class="corr-arrow">×</span>' : ''}`).join('')}
+                        </div>
+                        <div style="font-size:12.8px;font-weight:800;color:#92400E;margin-bottom:3px">${esc(t.title)}</div>
+                        <div class="muted" style="color:var(--ink-secondary);line-height:1.55">${esc(t.body)}</div>
+                      </div>`).join('')}
+                  </div>` : (graph.almostTriangle ? `
+                  <div class="corr-tri-hint">
+                    <span>✦ 已完成 2/3「${esc(graph.almostTriangle.title)}」</span>
+                    <button class="muted" style="color:#B45309;font-weight:800" data-open-quiz="${esc(graph.almostTriangle.missingId)}">再测「${esc(graph.almostTriangle.missingTitle)}」解锁三角合批 →</button>
+                  </div>` : '')}
                 ${graph.insights.length ? `
                   <div class="corr-card-list" style="margin:10px 0 12px">
                     ${graph.insights.map(ins => `
@@ -965,26 +983,28 @@
       <section class="report-section" style="margin-top:12px">
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
           <div>
-            <h3 style="margin:0">16 人格原创立绘收藏图鉴</h3>
-            <div class="muted">点击任意角色卡，查看专属生活道具、认知功能齿轮与关联测验</div>
+            <h3 style="margin:0">30 位原创立绘收藏图鉴（MBTI · 九型 · 灵魂动物）</h3>
+            <div class="muted">点击任意角色卡，查看专属道具、能量四维与跨题库关联测验</div>
           </div>
           <span class="micro-badge highlight">共 ${PERSONA_LIST.length} 位原创形象</span>
         </div>
         <div class="mood-strip" style="padding-bottom:8px">
           ${[
-            { id: 'all', label: '全部 16 位' },
-            { id: 'NT', label: '紫人智识派 (NT)' },
-            { id: 'NF', label: '绿人理想派 (NF)' },
-            { id: 'SJ', label: '蓝人守护派 (SJ)' },
-            { id: 'SP', label: '黄人探险派 (SP)' }
+            { id: 'all', label: `全部 ${PERSONA_LIST.length} 位` },
+            { id: 'NT', label: '紫人智识 (NT)' },
+            { id: 'NF', label: '绿人理想 (NF)' },
+            { id: 'SJ', label: '蓝人守护 (SJ)' },
+            { id: 'SP', label: '黄人探险 (SP)' },
+            { id: 'ENNEA', label: '九型动机 (9)' },
+            { id: 'ANIMAL', label: '灵魂动物 (5)' }
           ].map(g => `<button class="mood-chip ${state.personaGuild === g.id ? 'active' : ''}" data-pguild="${g.id}">${g.label}</button>`).join('')}
         </div>
         <div class="persona-gallery-grid">
           ${PERSONA_LIST.filter(ps => state.personaGuild === 'all' || ps.guild === state.personaGuild).map(ps => `
             <button class="persona-tile" data-open-persona="${ps.code}">
               <div class="persona-tile-img">
-                <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" loading="lazy" />
-                <span class="persona-tile-code" style="color:${ps.accent}">${ps.code}</span>
+                <img src="${ps.img}" alt="${esc(ps.title)}" loading="lazy" />
+                <span class="persona-tile-code" style="color:${ps.accent}">${esc(ps.displayBadge || ps.code)}</span>
               </div>
               <div class="persona-tile-body">
                 <div class="persona-tile-title">${esc(ps.title)}</div>
@@ -1004,20 +1024,20 @@
       <div class="report-shell">
         <div class="back-row">
           <button class="back-btn" id="btnBackToTab">← 返回图鉴</button>
-          <button class="btn-primary" data-open-quiz="mbti-deep" style="padding:7px 14px;font-size:12.5px">测测我是不是 ${ps.code} →</button>
+          <button class="btn-primary" data-open-quiz="${esc(ps.sourceQuizId || 'mbti-deep')}" style="padding:7px 14px;font-size:12.5px">测测我是不是 ${esc(ps.displayBadge || ps.code)} →</button>
         </div>
 
         <section class="persona-magazine-hero" style="background:${ps.bgSoft}">
           <div class="persona-portrait-col">
             <div class="persona-portrait-frame">
               <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" />
-              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.guildName)} · ${ps.code}</span>
+              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.displayBadge || (ps.guildName + ' · ' + ps.code))}</span>
               <span class="persona-nick-bar">${esc(ps.nickname)}</span>
             </div>
           </div>
           <div class="persona-meta-col">
             <div class="report-kicker" style="color:${ps.accent}">${esc(ps.guildName)} · 20–35 当代人物志</div>
-            <h1 class="report-name" style="margin:2px 0 6px;font-size:23px">${ps.code} · ${esc(ps.title)}</h1>
+            <h1 class="report-name" style="margin:2px 0 6px;font-size:23px">${esc(ps.series ? ps.title : (ps.code + ' · ' + ps.title))}</h1>
             <p class="report-quote" style="margin:0 0 8px;max-width:none">“${esc(ps.tagline)}”</p>
             <div class="prop-pill-row">
               ${ps.props.map(pr => `<span class="prop-pill">✦ ${esc(pr)}</span>`).join('')}
@@ -1037,7 +1057,7 @@
         </section>
 
         <section class="report-section">
-          <h3>荣格认知功能四阶齿轮</h3>
+          <h3>${esc(ps.stackTitle || '荣格认知功能四阶齿轮')}</h3>
           <div class="cog-stack-grid">
             ${ps.stack.map(st => `
               <div class="cog-card">
@@ -1063,7 +1083,7 @@
               return `<button class="next-link-card" data-open-persona="${code}" style="display:flex;align-items:center;gap:10px">
                 <img src="${bp.img}" alt="${esc(bp.title)}" style="width:46px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0" />
                 <div>
-                  <div style="font-size:13px;font-weight:850;color:${bp.accent}">${bp.code} · ${esc(bp.title)}</div>
+                  <div style="font-size:13px;font-weight:850;color:${bp.accent}">${esc(bp.displayBadge ? (bp.displayBadge + ' · ' + bp.title) : (bp.code + ' · ' + bp.title))}</div>
                   <div class="muted">${esc(bp.nickname)}</div>
                 </div>
               </button>`;
@@ -1294,7 +1314,7 @@
           <div class="persona-portrait-col">
             <div class="persona-portrait-frame">
               <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" />
-              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.guildName)} · ${ps.code}</span>
+              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.displayBadge || (ps.guildName + ' · ' + ps.code))}</span>
               <span class="persona-nick-bar">${esc(ps.nickname)}</span>
             </div>
           </div>
