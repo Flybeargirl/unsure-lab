@@ -60,3 +60,35 @@
   .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
   .sim-cockpit-grid { grid-template-columns: 350px 1fr; }
 }
+
+/* UNSURE LAB 6.0 · Desktop Magazine Hero & 4-Column Illustrated Gallery */
+@media (min-width: 768px) {
+  .persona-magazine-hero {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 20px 22px;
+    gap: 22px;
+  }
+  .persona-portrait-frame {
+    width: 220px;
+  }
+  .vitals-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cog-stack-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .corr-next-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .persona-gallery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .persona-tile:hover, .corr-next-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-float);
+    border-color: rgba(99, 102, 241, 0.32);
+  }
+}

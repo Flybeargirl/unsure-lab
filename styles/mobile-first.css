@@ -635,3 +635,281 @@ img { max-width: 100%; display: block; }
   border: 1px solid rgba(43, 127, 255, 0.22);
   font-size: 12.5px;
 }
+
+/* ==========================================================================
+   UNSURE LAB 6.0 · Illustrated Persona Magazine Hero, Gallery & A↔B↔C Graph
+   ========================================================================== */
+.persona-magazine-hero {
+  border-radius: var(--r-xl);
+  padding: 16px;
+  border: 1px solid rgba(24, 33, 47, 0.09);
+  box-shadow: var(--shadow-float);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.persona-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.persona-portrait-frame {
+  position: relative;
+  width: 196px;
+  aspect-ratio: 3 / 4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 28px rgba(24, 33, 47, 0.13);
+  flex-shrink: 0;
+}
+.persona-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.persona-guild-pill {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  font-weight: 850;
+  box-shadow: 0 4px 10px rgba(24, 33, 47, 0.08);
+}
+.persona-nick-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(24, 33, 47, 0.76);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 750;
+  text-align: center;
+}
+.persona-meta-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.prop-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.prop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.vitals-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(24, 33, 47, 0.06);
+}
+.vital-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vital-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+.vital-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(24, 33, 47, 0.08);
+  overflow: hidden;
+}
+.vital-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.cog-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cog-card {
+  padding: 10px 11px;
+  border-radius: var(--r-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+.cog-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 850;
+  font-family: var(--font-mono);
+}
+
+/* Cross-Test A ↔ B ↔ C Chemistry Cards */
+.corr-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.corr-card {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: linear-gradient(145deg, #FFFFFF, #F5F7FF);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+.corr-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 11.8px;
+  font-weight: 800;
+}
+.corr-chip {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+.corr-arrow { color: var(--ink-muted); font-weight: 800; }
+.corr-next-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.corr-next-card {
+  padding: 11px 13px;
+  border-radius: var(--r-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.18s, border-color 0.18s;
+}
+.corr-next-card:active { transform: scale(0.98); }
+
+/* 16-Persona Collectible Illustrated Gallery */
+.persona-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.persona-tile {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s;
+}
+.persona-tile:active { transform: scale(0.97); }
+.persona-tile-img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  position: relative;
+  background: #F8FAFC;
+}
+.persona-tile-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.persona-tile-code {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 10.5px;
+  font-weight: 850;
+  font-family: var(--font-mono);
+}
+.persona-tile-body {
+  padding: 9px 10px 10px;
+}
+.persona-tile-title {
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--ink-primary);
+  margin-bottom: 2px;
+}
+.persona-tile-nick {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* Home 4-Portrait Preview Strip */
+.home-persona-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 4px;
+}
+.home-persona-mini {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: #FFF;
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+.home-persona-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-persona-mini span {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(24, 33, 47, 0.72);
+  color: #FFF;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-align: center;
+}

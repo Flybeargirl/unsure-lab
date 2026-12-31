@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 5.1 · Main Application Controller
+ * UNSURE LAB 6.0 · Main Application Controller
  * - Zero-Canyon 2-Col Bento Homepage (eliminates horizontal eye travel)
  * - Compact High-Density 900px Report Dashboard + Pro Studio Dark-Glass Acoustic EQ
  * - Astro & Eastern Almanac (Zodiac/4 Elements/Mercury Retrograde + GanZhi/WuXing/24 Solar Terms + I-Ching)
@@ -15,6 +15,15 @@
   const ICONS = window.LabIcons || {};
   const ASTRO = window.UNSURE_ASTRO;
   const WIKI = window.UNSURE_WIKI;
+  const PERSONAS = window.UNSURE_PERSONAS || {};
+  const PERSONA_LIST = window.UNSURE_PERSONA_LIST || [];
+  const CORR = window.CorrelationEngine;
+
+  function resolvePersona(avatarKey) {
+    if (!avatarKey) return null;
+    const code = String(avatarKey).toUpperCase().slice(0, 4);
+    return PERSONAS[code] || null;
+  }
 
   const FEATURED_IDS = [
     'mbti-deep',
@@ -53,7 +62,9 @@
     hexQuestion: '',
     activeHex: null,
     wikiCat: 'all',
-    wikiOpenId: null
+    wikiOpenId: null,
+    personaGuild: 'all',
+    activePersona: null
   };
 
   function esc(s) {
@@ -142,6 +153,7 @@
     if (state.view === 'quiz' && state.activeQuiz) return `#quiz/${encodeURIComponent(state.activeQuiz.id)}/${state.qIndex}`;
     if (state.view === 'sim_run' && state.activeSim) return `#sim/${encodeURIComponent(state.activeSim.id)}`;
     if (state.view === 'report' && state.activeReport) return `#report/${encodeURIComponent(state.activeReport.quizId || 'result')}`;
+    if (state.view === 'persona_detail' && state.activePersona) return `#persona/${encodeURIComponent(state.activePersona.code)}`;
     if (state.view === 'social_editor') return '#tab/social';
     if (state.view === 'social_play') return '#tab/social';
     return `#tab/${encodeURIComponent(state.tab || 'home')}`;
@@ -158,6 +170,8 @@
       pageTitle = `${state.activeSim.shortTitle || state.activeSim.title} · 测不准研究所`;
     } else if (state.view === 'report' && state.activeReport) {
       pageTitle = `${state.activeReport.name} · 观测报告 · 测不准研究所`;
+    } else if (state.view === 'persona_detail' && state.activePersona) {
+      pageTitle = `${state.activePersona.code} ${state.activePersona.title} · 人格立绘图鉴 · 测不准研究所`;
     } else if (TAB_TITLES[state.tab]) {
       pageTitle = `${TAB_TITLES[state.tab]} · 测不准研究所`;
     }
@@ -222,6 +236,14 @@
           sim.sliders.forEach(s => { state.simVals[s.key] = s.val; });
         }
         state.view = 'sim_run';
+        return true;
+      }
+    }
+    if (head === 'persona' && parts[1]) {
+      const ps = resolvePersona(parts[1]);
+      if (ps) {
+        state.activePersona = ps;
+        state.view = 'persona_detail';
         return true;
       }
     }
@@ -402,15 +424,20 @@
 
           <div class="side-mini-card">
             <div class="row-between" style="align-items:center">
-              <div style="min-width:0;flex:1">
-                <div style="font-size:12px;font-weight:800;color:var(--ink-primary);display:flex;align-items:center;gap:5px">${ICONS.lumiDot || ''} LUMI 伴随中</div>
-                <div id="heroLumiLine" class="muted" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(lumiLine)}</div>
-              </div>
-              <div class="lumi-hero-stage" id="heroLumiBtn" style="width:52px;height:52px;flex-shrink:0" title="戳一戳 LUMI">
-                <div class="lumi-float">${window.LumiIP.renderSVG(topAvatar, 50)}</div>
-              </div>
+              <div style="font-size:12.5px;font-weight:850;color:var(--ink-primary)">16 人格原创立绘图鉴</div>
+              <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">查看全部 16 位 →</button>
             </div>
-            <div class="quick-portal-row">
+            <div class="home-persona-strip">
+              ${['INTP', 'INFJ', 'ENFP', 'ESTP'].map(code => {
+                const ps = PERSONAS[code];
+                if (!ps) return '';
+                return `<button class="home-persona-mini" data-open-persona="${code}" title="${esc(ps.title)}">
+                  <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" loading="lazy" />
+                  <span>${code}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="quick-portal-row" style="margin-top:2px">
               <button class="quick-portal-btn" data-go-tab="astro">星象/易经</button>
               <button class="quick-portal-btn" data-go-tab="wiki">心理科普</button>
               <button class="quick-portal-btn" data-go-tab="social">双人互考</button>
@@ -871,11 +898,30 @@
 
           <section class="report-section">
             <div class="row-between" style="margin-bottom:8px">
-              <h3 style="margin:0">跨测验自我星图与合批</h3>
-              <span class="muted">${esc(synth.headline)}</span>
+              <h3 style="margin:0">跨题库 A ↔ B ↔ C 关联星图</h3>
+              <span class="muted">点击任意节点直达测验</span>
             </div>
-            ${window.ChartEngine.renderStarMapSVG(uniqueArtifacts)}
-            <p class="guide-prose" style="margin:10px 0 12px">${esc(synth.body)}</p>
+            ${(() => {
+              const graph = CORR ? CORR.buildCorrelationGraph(state.history, QUIZZES) : null;
+              if (!graph) return window.ChartEngine.renderStarMapSVG(uniqueArtifacts);
+              return `
+                ${CORR.renderCorrelationGraphSVG(graph)}
+                ${graph.insights.length ? `
+                  <div class="corr-card-list" style="margin:10px 0 12px">
+                    ${graph.insights.map(ins => `
+                      <div class="corr-card">
+                        <div class="corr-formula">
+                          <span class="corr-chip">${esc(ins.aName)}</span>
+                          <span class="corr-arrow">×</span>
+                          <span class="corr-chip">${esc(ins.bName)}</span>
+                          <span class="corr-arrow">→</span>
+                          <span style="color:var(--ink-primary)">${esc(ins.cTitle)}</span>
+                        </div>
+                        <div class="muted" style="color:var(--ink-secondary);line-height:1.5">${esc(ins.cBody)}</div>
+                      </div>`).join('')}
+                  </div>` : `<p class="guide-prose" style="margin:10px 0 12px">${esc(synth.body)}</p>`}
+              `;
+            })()}
             <button class="btn-primary" id="btnGenPassport" style="width:100%">生成「全维人格护照名片」长图 →</button>
             <div id="passportPreviewWrap"></div>
           </section>
@@ -914,6 +960,129 @@
             </div>
           </section>
         </div>
+      </div>
+
+      <section class="report-section" style="margin-top:12px">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0">16 人格原创立绘收藏图鉴</h3>
+            <div class="muted">点击任意角色卡，查看专属生活道具、认知功能齿轮与关联测验</div>
+          </div>
+          <span class="micro-badge highlight">共 ${PERSONA_LIST.length} 位原创形象</span>
+        </div>
+        <div class="mood-strip" style="padding-bottom:8px">
+          ${[
+            { id: 'all', label: '全部 16 位' },
+            { id: 'NT', label: '紫人智识派 (NT)' },
+            { id: 'NF', label: '绿人理想派 (NF)' },
+            { id: 'SJ', label: '蓝人守护派 (SJ)' },
+            { id: 'SP', label: '黄人探险派 (SP)' }
+          ].map(g => `<button class="mood-chip ${state.personaGuild === g.id ? 'active' : ''}" data-pguild="${g.id}">${g.label}</button>`).join('')}
+        </div>
+        <div class="persona-gallery-grid">
+          ${PERSONA_LIST.filter(ps => state.personaGuild === 'all' || ps.guild === state.personaGuild).map(ps => `
+            <button class="persona-tile" data-open-persona="${ps.code}">
+              <div class="persona-tile-img">
+                <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" loading="lazy" />
+                <span class="persona-tile-code" style="color:${ps.accent}">${ps.code}</span>
+              </div>
+              <div class="persona-tile-body">
+                <div class="persona-tile-title">${esc(ps.title)}</div>
+                <div class="persona-tile-nick">${esc(ps.nickname)}</div>
+              </div>
+            </button>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function renderPersonaDetailView() {
+    const ps = state.activePersona;
+    if (!ps) return renderRoomTab();
+    setTheme(ps.guild === 'NF' ? 'mint' : ps.guild === 'SP' ? 'amber' : 'blue');
+    const linked = (ps.linkedQuizzes || []).map(id => QUIZZES.find(q => q.id === id)).filter(Boolean);
+    return `
+      <div class="report-shell">
+        <div class="back-row">
+          <button class="back-btn" id="btnBackToTab">← 返回图鉴</button>
+          <button class="btn-primary" data-open-quiz="mbti-deep" style="padding:7px 14px;font-size:12.5px">测测我是不是 ${ps.code} →</button>
+        </div>
+
+        <section class="persona-magazine-hero" style="background:${ps.bgSoft}">
+          <div class="persona-portrait-col">
+            <div class="persona-portrait-frame">
+              <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" />
+              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.guildName)} · ${ps.code}</span>
+              <span class="persona-nick-bar">${esc(ps.nickname)}</span>
+            </div>
+          </div>
+          <div class="persona-meta-col">
+            <div class="report-kicker" style="color:${ps.accent}">${esc(ps.guildName)} · 20–35 当代人物志</div>
+            <h1 class="report-name" style="margin:2px 0 6px;font-size:23px">${ps.code} · ${esc(ps.title)}</h1>
+            <p class="report-quote" style="margin:0 0 8px;max-width:none">“${esc(ps.tagline)}”</p>
+            <div class="prop-pill-row">
+              ${ps.props.map(pr => `<span class="prop-pill">✦ ${esc(pr)}</span>`).join('')}
+            </div>
+            <div class="vitals-grid">
+              ${ps.vitals.map(v => `
+                <div class="vital-row">
+                  <div class="vital-top">
+                    <span>${esc(v.label)}</span>
+                    <span style="color:${ps.accent};font-family:var(--font-mono)">${v.pct}%</span>
+                  </div>
+                  <div class="vital-bar"><div class="vital-fill" style="width:${v.pct}%;background:${ps.accent}"></div></div>
+                  <div class="muted" style="font-size:10.8px">${esc(v.note)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="report-section">
+          <h3>荣格认知功能四阶齿轮</h3>
+          <div class="cog-stack-grid">
+            ${ps.stack.map(st => `
+              <div class="cog-card">
+                <div class="row-between" style="margin-bottom:5px">
+                  <span class="cog-code" style="background:${ps.accent}18;color:${ps.accent}">${st.fn}</span>
+                  <strong style="font-size:12px;font-family:var(--font-mono);color:${ps.accent}">${st.pct}%</strong>
+                </div>
+                <div class="dim-mini-bar" style="margin:4px 0 5px"><div class="dim-mini-fill" style="width:${st.pct}%;background:${ps.accent}"></div></div>
+                <div class="muted" style="font-size:11.2px;color:var(--ink-secondary)">${esc(st.name)}</div>
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <section class="report-section">
+          <div class="row-between" style="margin-bottom:8px">
+            <h3 style="margin:0">灵魂共振搭档</h3>
+            <span class="muted">点击切换查看搭档立绘</span>
+          </div>
+          <div class="next-link-strip">
+            ${(ps.bestPairs || []).map(code => {
+              const bp = PERSONAS[code];
+              if (!bp) return '';
+              return `<button class="next-link-card" data-open-persona="${code}" style="display:flex;align-items:center;gap:10px">
+                <img src="${bp.img}" alt="${esc(bp.title)}" style="width:46px;height:60px;object-fit:cover;border-radius:10px;flex-shrink:0" />
+                <div>
+                  <div style="font-size:13px;font-weight:850;color:${bp.accent}">${bp.code} · ${esc(bp.title)}</div>
+                  <div class="muted">${esc(bp.nickname)}</div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>
+
+        ${linked.length ? `
+          <section class="report-section">
+            <h3>最适合 ${ps.code} 交叉印证的 3 套关联测验</h3>
+            <div class="corr-next-grid">
+              ${linked.map(lq => `
+                <button class="corr-next-card" data-open-quiz="${lq.id}">
+                  <span class="micro-badge highlight" style="align-self:flex-start">${esc(lq.categoryLabel)}</span>
+                  <div style="font-size:13.5px;font-weight:850">${esc(cleanTitle(lq))}</div>
+                  <div class="muted">${lq.questions.length}题 · 解锁与 ${ps.code} 的深度合批</div>
+                </button>`).join('')}
+            </div>
+          </section>` : ''}
       </div>`;
   }
 
@@ -1118,6 +1287,42 @@
         </section>`;
     }
 
+    const ps = resolvePersona(r.avatarKey);
+    if (ps) {
+      return `
+        <section class="persona-magazine-hero" style="background:${ps.bgSoft}">
+          <div class="persona-portrait-col">
+            <div class="persona-portrait-frame">
+              <img src="${ps.img}" alt="${esc(ps.code + ' ' + ps.title)}" />
+              <span class="persona-guild-pill" style="color:${ps.accent}">${esc(ps.guildName)} · ${ps.code}</span>
+              <span class="persona-nick-bar">${esc(ps.nickname)}</span>
+            </div>
+          </div>
+          <div class="persona-meta-col">
+            <div class="report-kicker" style="color:${ps.accent}">${esc(r.kicker)}</div>
+            <h1 class="report-name" style="margin:2px 0 5px;font-size:22px">${esc(r.name)}</h1>
+            <p class="report-quote" style="margin:0 0 8px;max-width:none">“${esc(r.quote)}”</p>
+            <div class="tag-row" style="justify-content:flex-start">
+              ${(r.tags || []).map(t => `<span class="soft-tag">${esc(t)}</span>`).join('')}
+            </div>
+            ${r.keywords && r.keywords.length ? `<div class="keyword-pill-row" style="justify-content:flex-start">${r.keywords.map(k => `<span class="keyword-pill">✦ ${esc(k)}</span>`).join('')}</div>` : ''}
+            <div class="prop-pill-row">
+              ${ps.props.map(pr => `<span class="prop-pill">✦ ${esc(pr)}</span>`).join('')}
+            </div>
+            <div class="vitals-grid">
+              ${ps.vitals.map(v => `
+                <div class="vital-row">
+                  <div class="vital-top">
+                    <span>${esc(v.label)}</span>
+                    <span style="color:${ps.accent};font-family:var(--font-mono)">${v.pct}%</span>
+                  </div>
+                  <div class="vital-bar"><div class="vital-fill" style="width:${v.pct}%;background:${ps.accent}"></div></div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>`;
+    }
+
     return `
       <section class="report-hero" style="padding:14px 16px">
         <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;text-align:left">
@@ -1251,19 +1456,64 @@
 
         ${tabBody}
 
-        <section class="report-section" style="margin-top:4px">
-          <div class="row-between" style="margin-bottom:6px">
-            <h3 style="margin:0">继续点亮下一块自我拼图</h3>
-            <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="home">查看全部 →</button>
-          </div>
-          <div class="next-link-strip">
-            ${nextRecs.map(nr => `
-              <button class="next-link-card" data-open-quiz="${nr.id}">
-                <div style="font-size:13px;font-weight:800;margin-bottom:2px">${esc(cleanTitle(nr))}</div>
-                <div class="muted">${nr.questions.length}题 · ${esc(nr.categoryLabel)}</div>
-              </button>`).join('')}
-          </div>
-        </section>
+        ${(() => {
+          const ps = resolvePersona(r.avatarKey);
+          const cogHtml = (ps && state.reportTab === 'charts') ? `
+            <section class="report-section">
+              <div class="row-between" style="margin-bottom:8px">
+                <h3 style="margin:0">底层认知功能四阶齿轮（${ps.code}）</h3>
+                <button class="muted" style="font-weight:750;color:${ps.accent}" data-open-persona="${ps.code}">查看完整人物志 →</button>
+              </div>
+              <div class="cog-stack-grid">
+                ${ps.stack.map(st => `
+                  <div class="cog-card">
+                    <div class="row-between" style="margin-bottom:5px">
+                      <span class="cog-code" style="background:${ps.accent}18;color:${ps.accent}">${st.fn}</span>
+                      <strong style="font-size:12px;font-family:var(--font-mono);color:${ps.accent}">${st.pct}%</strong>
+                    </div>
+                    <div class="dim-mini-bar" style="margin:4px 0 5px"><div class="dim-mini-fill" style="width:${st.pct}%;background:${ps.accent}"></div></div>
+                    <div class="muted" style="font-size:11px;color:var(--ink-secondary)">${esc(st.name)}</div>
+                  </div>`).join('')}
+              </div>
+            </section>` : '';
+
+          const corrData = CORR ? CORR.buildReportCorrelations(r, state.history, QUIZZES) : { unlocked: [], previews: [] };
+          const relList = CORR ? CORR.getRelatedQuizzes(r.quizId, completedSet(), QUIZZES) : nextRecs.map(q => ({ quiz: q, linkTag: '关联拼图', hook: q.categoryLabel, done: false }));
+
+          return `
+            ${cogHtml}
+            <section class="report-section" style="margin-top:4px">
+              <div class="row-between" style="margin-bottom:8px">
+                <h3 style="margin:0">跨题库 A ↔ B ↔ C 关联推导</h3>
+                <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">查看完整星图 →</button>
+              </div>
+              ${corrData.unlocked.length ? `
+                <div class="corr-card-list" style="margin-bottom:10px">
+                  ${corrData.unlocked.map(u => `
+                    <div class="corr-card">
+                      <div class="corr-formula">
+                        <span class="corr-chip">${esc(u.aName)}</span>
+                        <span class="corr-arrow">×</span>
+                        <span class="corr-chip">${esc(u.bName)}</span>
+                        <span class="corr-arrow">→</span>
+                        <span style="color:var(--ink-primary)">${esc(u.cTitle)}</span>
+                      </div>
+                      <div class="muted" style="color:var(--ink-secondary);line-height:1.5">${esc(u.cBody)}</div>
+                    </div>`).join('')}
+                </div>` : ''}
+              <div class="corr-next-grid">
+                ${relList.map(item => `
+                  <button class="corr-next-card" data-open-quiz="${item.quiz.id}">
+                    <div class="row-between">
+                      <span class="micro-badge highlight">${esc(item.linkTag)}</span>
+                      <span class="muted">${item.done ? '✓ 已测' : `${item.quiz.questions.length}题`}</span>
+                    </div>
+                    <div style="font-size:13.2px;font-weight:850;color:var(--ink-primary)">${esc(cleanTitle(item.quiz))}</div>
+                    <div class="muted" style="line-height:1.4">${esc(item.hook)}</div>
+                  </button>`).join('')}
+              </div>
+            </section>`;
+        })()}
 
         <p class="muted" style="text-align:center;margin:8px 0 4px">测不准研究所 · 仅供自我觉察与交流娱乐参考，不构成专业心理或医疗诊断。</p>
       </div>`;
@@ -1282,6 +1532,7 @@
     else if (state.view === 'sim_run') stage.innerHTML = renderSimRunner();
     else if (state.view === 'social_editor') stage.innerHTML = renderSocialEditor();
     else if (state.view === 'social_play') stage.innerHTML = renderSocialPlay();
+    else if (state.view === 'persona_detail') stage.innerHTML = renderPersonaDetailView();
     else {
       if (state.tab === 'home') stage.innerHTML = renderHome();
       else if (state.tab === 'astro') stage.innerHTML = renderAstroTab();
@@ -1505,6 +1756,25 @@
         state.qIndex = 0;
         state.compareFriend = null;
         state.view = 'guide';
+        render();
+      };
+    });
+
+    // 16-Persona Gallery filter & detail bindings
+    document.querySelectorAll('[data-pguild]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.personaGuild = btn.getAttribute('data-pguild');
+        render();
+      };
+    });
+    document.querySelectorAll('[data-open-persona]').forEach(btn => {
+      btn.onclick = () => {
+        const ps = resolvePersona(btn.getAttribute('data-open-persona'));
+        if (!ps) return;
+        window.AudioEngine.tap();
+        state.activePersona = ps;
+        state.view = 'persona_detail';
         render();
       };
     });
@@ -1854,7 +2124,7 @@
         const blob = new Blob([JSON.stringify({ nick: state.nick, history: state.history }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `unsure-lab-5.1-${state.nick}.json`;
+        a.download = `unsure-lab-6.0-${state.nick}.json`;
         a.click();
         toast('已导出 JSON 本地备份');
       };

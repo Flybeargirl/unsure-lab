@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 5.1 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
+ * UNSURE LAB 6.0 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
  * Outputs crisp DataURL <img> for WeChat built-in browser long-press save.
  */
 (function () {
@@ -114,17 +114,42 @@
       ctx.fillStyle = '#2B7FFF';
       ctx.font = '800 28px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('测不准研究所 · UNSURE LAB 5.1', 118, 146);
+      ctx.fillText('测不准研究所 · UNSURE LAB 6.0', 118, 146);
 
       ctx.fillStyle = '#7C8798';
       ctx.font = '600 24px "PingFang SC", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(`观测者：${nick || 'Biubiu'}`, W - 118, 146);
 
-      // LUMI Avatar
-      const lumiImg = window.LumiIP ? await window.LumiIP.loadImage(report.avatarKey || 'INTP') : null;
-      if (lumiImg) {
-        ctx.drawImage(lumiImg, W / 2 - 118, 178, 236, 236);
+      // Illustrated 16-Persona Portrait (fallback to LUMI SVG)
+      const pCode = String(report.avatarKey || '').toUpperCase().slice(0, 4);
+      const personaInfo = window.UNSURE_PERSONAS && window.UNSURE_PERSONAS[pCode];
+      let portraitImg = null;
+      if (personaInfo && personaInfo.img) {
+        portraitImg = await new Promise((resolve) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = personaInfo.img;
+        });
+      }
+      if (portraitImg) {
+        ctx.save();
+        roundRect(ctx, W / 2 - 102, 168, 204, 256, 28);
+        ctx.clip();
+        ctx.drawImage(portraitImg, W / 2 - 102, 168, 204, 272);
+        ctx.restore();
+        ctx.save();
+        roundRect(ctx, W / 2 - 102, 168, 204, 256, 28);
+        ctx.strokeStyle = 'rgba(24,33,47,0.12)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const lumiImg = window.LumiIP ? await window.LumiIP.loadImage(report.avatarKey || 'INTP') : null;
+        if (lumiImg) {
+          ctx.drawImage(lumiImg, W / 2 - 118, 178, 236, 236);
+        }
       }
 
       // Kicker & Archetype Title
@@ -251,7 +276,7 @@
 
       ctx.fillStyle = '#94A3B8';
       ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText(`UNSURE LAB 5.1 · ce.libiubiu.com`, 118, 1330);
+      ctx.fillText(`UNSURE LAB 6.0 · ce.libiubiu.com`, 118, 1330);
 
       return canvas.toDataURL('image/png');
     }
