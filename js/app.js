@@ -63,6 +63,7 @@
     hexQuestion: '',
     activeHex: null,
     wikiCat: 'all',
+    wikiSearch: '',
     wikiOpenId: null,
     personaGuild: 'all',
     activePersona: null
@@ -85,6 +86,7 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
+  function showToast(msg) { toast(msg); }
 
   function sanitizeNick(raw) {
     const cleaned = String(raw || '').replace(/[<>&"'\x00-\x1F\x7F]/g, '').trim().slice(0, 20);
@@ -292,6 +294,27 @@
       const t = btn.getAttribute('data-tab');
       btn.classList.toggle('active', state.view === 'tab' && t === state.tab);
     });
+    const darkBtn = document.getElementById('btnDarkMode');
+    const darkLbl = document.getElementById('darkModeLabel');
+    function syncDarkBtn() {
+      const isDark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+      if (darkBtn) darkBtn.classList.toggle('active', isDark);
+      if (darkLbl) darkLbl.textContent = isDark ? '日间' : '深夜';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#0E131B' : '#FAF8F4');
+    }
+    syncDarkBtn();
+    if (darkBtn) {
+      darkBtn.onclick = () => {
+        const nextDark = document.documentElement.getAttribute('data-color-mode') !== 'dark';
+        document.documentElement.setAttribute('data-color-mode', nextDark ? 'dark' : 'light');
+        try { localStorage.setItem('unsure_color_mode', nextDark ? 'dark' : 'light'); } catch (e) {}
+        syncDarkBtn();
+        window.AudioEngine.tap();
+        showToast(nextDark ? '已开启深夜护眼阅读模式' : '已切回暖瓷日间模式');
+      };
+    }
+
     const sfxBtn = document.getElementById('btnSfx');
     const bgmBtn = document.getElementById('btnBgm');
     if (sfxBtn) sfxBtn.classList.toggle('active', window.AudioEngine.isSfxOn());
@@ -583,32 +606,89 @@
   function renderWikiTab() {
     setTheme('mint');
     window.AudioEngine.setBgmScene('quiet');
-    const items = state.wikiCat === 'all' ? WIKI.items : WIKI.items.filter(x => x.cat === state.wikiCat);
+    const q = (state.wikiSearch || '').trim().toLowerCase();
+    const catCount = (cid) => cid === 'all' ? WIKI.items.length : WIKI.items.filter(x => x.cat === cid).length;
+    let items = state.wikiCat === 'all' ? WIKI.items : WIKI.items.filter(x => x.cat === state.wikiCat);
+    if (q) {
+      items = WIKI.items.filter(x =>
+        (x.title + ' ' + (x.enTitle || '') + ' ' + x.tag + ' ' + x.summary + ' ' + x.detail + ' ' + (x.origin || '')).toLowerCase().includes(q)
+      );
+    }
     return `
       <div class="sec-head" style="margin-top:2px">
-        <h2 class="sec-title">${ICONS.spark || ''} 心理学与 MBTI 科普馆</h2>
-        <span class="sec-sub">点击任意卡片展开生活案例与反制心法</span>
+        <h2 class="sec-title">${ICONS.spark || ''} 深度心理科普大典</h2>
+        <span class="sec-sub">共 ${WIKI.items.length} 篇深度词条 · 理论溯源 · 生活切片 · 3 步反制心法</span>
+      </div>
+      <div class="cockpit-search-bar" style="margin:6px 0 10px">
+        <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
+        <input id="wikiSearchInput" type="search" aria-label="搜索心理科普词条" placeholder="搜索词条：八维 / 死循环 / 巴纳姆 / 依恋 / 高敏 / 拖延 / 多巴胺 / 熬夜..." value="${esc(state.wikiSearch)}" />
+        ${state.wikiSearch ? `<button id="btnClearWikiSearch" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>` : ''}
       </div>
       <div class="mood-strip">
-        ${WIKI.categories.map(c => `<button class="mood-chip ${state.wikiCat === c.id ? 'active' : ''}" data-wikicat="${c.id}">${esc(c.label)}</button>`).join('')}
+        ${WIKI.categories.map(c => `<button class="mood-chip ${!q && state.wikiCat === c.id ? 'active' : ''}" data-wikicat="${c.id}">${esc(c.label)} (${catCount(c.id)})</button>`).join('')}
       </div>
-      <div class="wiki-grid">
-        ${items.map(item => {
-          const open = state.wikiOpenId === item.id;
-          return `
-            <button class="wiki-card" data-wiki-toggle="${item.id}">
-              <div class="row-between" style="margin-bottom:5px">
-                <span class="micro-badge highlight">${esc(item.tag)}</span>
-                <span class="muted">${open ? '收起 ▲' : '展开 ▼'}</span>
-              </div>
-              <div style="font-size:14.5px;font-weight:850;margin-bottom:4px;color:var(--ink-primary)">${esc(item.title)}</div>
-              <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.45">${esc(item.summary)}</div>
-              ${open ? `
-                <div class="w-detail">${esc(item.detail)}</div>
-                <div class="w-tip">实用心法：${esc(item.tip)}</div>` : ''}
-            </button>`;
-        }).join('')}
-      </div>`;
+      <div class="muted" style="font-size:11.8px;margin:2px 0 10px">
+        ${q ? `关键词「${esc(state.wikiSearch)}」命中 ${items.length} 篇词条` : `当前展示 ${items.length} 篇深度词条 · 点击任意卡片展开完整深读`}
+      </div>
+      ${items.length ? `
+        <div class="wiki-grid">
+          ${items.map(item => {
+            const open = state.wikiOpenId === item.id;
+            const linkedQ = item.linkedQuiz ? QUIZZES.find(qz => qz.id === item.linkedQuiz) : null;
+            return `
+              <article class="wiki-card ${open ? 'is-open' : ''}">
+                <button class="wiki-card-head" data-wiki-toggle="${item.id}" aria-expanded="${open ? 'true' : 'false'}">
+                  <div class="row-between" style="margin-bottom:6px;gap:8px">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span class="micro-badge highlight">${esc(item.tag)}</span>
+                      ${item.readTime ? `<span class="muted" style="font-size:11px">${esc(item.readTime)}</span>` : ''}
+                    </div>
+                    <span class="muted" style="font-weight:750;color:${open ? 'var(--accent)' : 'var(--ink-muted)'}">${open ? '收起 ▲' : '展开深读 ▼'}</span>
+                  </div>
+                  <div style="font-size:15.5px;font-weight:850;margin-bottom:3px;color:var(--ink-primary);line-height:1.38">${esc(item.title)}</div>
+                  ${item.enTitle ? `<div style="font-size:11px;font-family:var(--font-mono);color:var(--ink-muted);margin-bottom:5px">${esc(item.enTitle)}</div>` : ''}
+                  <div style="font-size:12.8px;color:var(--ink-secondary);line-height:1.52">${esc(item.summary)}</div>
+                </button>
+                ${open ? `
+                  <div class="wiki-article-body">
+                    ${item.origin ? `
+                      <div class="wiki-block">
+                        <div class="wiki-block-title">✦ 理论来源与底层机制</div>
+                        <p class="wiki-prose">${esc(item.origin)}</p>
+                      </div>` : ''}
+                    <div class="wiki-block">
+                      <div class="wiki-block-title">✦ 深度拆解</div>
+                      <p class="wiki-prose">${esc(item.detail)}</p>
+                    </div>
+                    ${item.scenarios && item.scenarios.length ? `
+                      <div class="wiki-block">
+                        <div class="wiki-block-title">✦ 真实生活切片</div>
+                        <ul class="wiki-scenario-list">
+                          ${item.scenarios.map(sc => `<li>${esc(sc)}</li>`).join('')}
+                        </ul>
+                      </div>` : ''}
+                    ${item.myth ? `<div class="wiki-myth-box"><strong>常见避坑：</strong>${esc(item.myth)}</div>` : ''}
+                    ${item.actions && item.actions.length ? `
+                      <div class="wiki-block">
+                        <div class="wiki-block-title">✦ 可落地反制心法</div>
+                        <ol class="wiki-action-list">
+                          ${item.actions.map(ac => `<li>${esc(ac)}</li>`).join('')}
+                        </ol>
+                      </div>` : (item.tip ? `<div class="w-tip">实用心法：${esc(item.tip)}</div>` : '')}
+                    ${linkedQ ? `
+                      <div class="wiki-quiz-bridge">
+                        <div>
+                          <div style="font-size:11px;font-weight:750;color:var(--ink-muted)">关联实测验证</div>
+                          <div style="font-size:13.2px;font-weight:850;color:var(--ink-primary)">${esc(linkedQ.shortTitle || linkedQ.title)}</div>
+                        </div>
+                        <button class="btn-primary" data-open-quiz="${esc(linkedQ.id)}" style="padding:7px 14px;font-size:12.5px">立刻测一测 →</button>
+                      </div>` : ''}
+                  </div>` : ''}
+              </article>`;
+          }).join('')}
+        </div>` : `
+        <div class="report-section" style="text-align:center;color:var(--ink-muted)">没有找到匹配的科普词条，换个关键词试试～</div>`}
+    `;
   }
 
   /* =========================================================================
@@ -1748,9 +1828,21 @@
     }
 
     // Wiki bindings
+    const wikiSearchEl = document.getElementById('wikiSearchInput');
+    if (wikiSearchEl) {
+      wikiSearchEl.addEventListener('input', (e) => {
+        state.wikiSearch = e.target.value;
+        render();
+        const fresh = document.getElementById('wikiSearchInput');
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+    }
+    const clearWikiBtn = document.getElementById('btnClearWikiSearch');
+    if (clearWikiBtn) clearWikiBtn.onclick = () => { state.wikiSearch = ''; render(); };
     document.querySelectorAll('[data-wikicat]').forEach(btn => {
       btn.onclick = () => {
         window.AudioEngine.tap();
+        state.wikiSearch = '';
         state.wikiCat = btn.getAttribute('data-wikicat');
         render();
       };

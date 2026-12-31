@@ -114,7 +114,7 @@
       ctx.fillStyle = '#2B7FFF';
       ctx.font = '800 28px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('测不准研究所 · UNSURE LAB 6.1', 118, 146);
+      ctx.fillText('测不准研究所 · UNSURE LAB 6.2', 118, 146);
 
       ctx.fillStyle = '#7C8798';
       ctx.font = '600 24px "PingFang SC", sans-serif';

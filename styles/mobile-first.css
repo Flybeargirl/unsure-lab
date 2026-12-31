@@ -946,3 +946,204 @@ img { max-width: 100%; display: block; }
   font-size: 12px;
   color: #92400E;
 }
+
+/* v6.2 Deep Psychology Encyclopedia Reader */
+.wiki-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.wiki-card.is-open {
+  grid-column: 1 / -1;
+  border-color: var(--accent);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+.wiki-card-head {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 14px 16px;
+  cursor: pointer;
+  color: inherit;
+}
+.wiki-article-body {
+  padding: 4px 16px 16px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wiki-block-title {
+  font-size: 12.2px;
+  font-weight: 850;
+  color: var(--accent);
+  letter-spacing: 0.3px;
+  margin-bottom: 5px;
+}
+.wiki-prose {
+  margin: 0;
+  font-size: 13.4px;
+  line-height: 1.72;
+  color: var(--ink-primary);
+}
+.wiki-scenario-list,
+.wiki-action-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+.wiki-action-list {
+  color: var(--ink-primary);
+}
+.wiki-myth-box {
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 12.8px;
+  line-height: 1.6;
+  color: #9A3412;
+}
+.wiki-quiz-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
+  border: 1px solid #E0E7FF;
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Midnight Reading Mode · Surface, Card, Portrait & SVG Polish
+   ========================================================================== */
+[data-color-mode="dark"] .top-bar,
+[data-color-mode="dark"] .bottom-nav {
+  background: var(--bg-glass);
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .pill-toggle,
+[data-color-mode="dark"] .soft-tag,
+[data-color-mode="dark"] .prop-pill,
+[data-color-mode="dark"] .telemetry-cell,
+[data-color-mode="dark"] .voice-script-box,
+[data-color-mode="dark"] .likert-dot,
+[data-color-mode="dark"] .visual-opt-art,
+[data-color-mode="dark"] .visual-opt-card.selected,
+[data-color-mode="dark"] .poster-frame,
+[data-color-mode="dark"] .input-field:focus,
+[data-color-mode="dark"] .cog-card {
+  background: var(--bg-tint);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .mood-chip.active,
+[data-color-mode="dark"] .r-tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B1120;
+}
+[data-color-mode="dark"] .cockpit-hero {
+  background: linear-gradient(145deg, #161F2E 0%, #182235 58%, #1E1C2E 100%);
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .side-mini-card.spring {
+  background: linear-gradient(135deg, #271822 0%, #241D18 55%, #162032 100%);
+  border-color: rgba(251, 113, 133, 0.24);
+}
+[data-color-mode="dark"] .bento-card.accent-mbti   { background: linear-gradient(155deg, #151C28 50%, #18243A 100%); }
+[data-color-mode="dark"] .bento-card.accent-love   { background: linear-gradient(155deg, #151C28 50%, #291A24 100%); }
+[data-color-mode="dark"] .bento-card.accent-depth  { background: linear-gradient(155deg, #151C28 50%, #201A33 100%); }
+[data-color-mode="dark"] .bento-card.accent-anchor { background: linear-gradient(155deg, #151C28 50%, #142725 100%); }
+[data-color-mode="dark"] .bento-card.accent-scale  { background: linear-gradient(155deg, #151C28 50%, #1C2432 100%); }
+[data-color-mode="dark"] .swipe-opt-card.left-card  { background: linear-gradient(160deg, #162338, #151C28); }
+[data-color-mode="dark"] .swipe-opt-card.right-card { background: linear-gradient(160deg, #291923, #151C28); }
+[data-color-mode="dark"] .report-hero,
+[data-color-mode="dark"] .voice-studio-card {
+  background: linear-gradient(150deg, #151C28 0%, #192336 60%, #221B2B 100%);
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .persona-magazine-hero {
+  background: linear-gradient(150deg, #161E2C 0%, #1B2436 60%, #1E1D30 100%) !important;
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .persona-portrait-frame img,
+[data-color-mode="dark"] .persona-tile-img img,
+[data-color-mode="dark"] .home-persona-mini img {
+  filter: brightness(0.91) contrast(1.03);
+}
+[data-color-mode="dark"] .persona-guild-pill,
+[data-color-mode="dark"] .persona-tile-code {
+  background: rgba(14, 19, 27, 0.84);
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .terrarium-canvas-wrap {
+  background: linear-gradient(175deg, #131E2E 0%, #1A1B2E 52%, #221D1A 100%);
+}
+[data-color-mode="dark"] .corr-card,
+[data-color-mode="dark"] .next-link-card,
+[data-color-mode="dark"] .astro-hero,
+[data-color-mode="dark"] .astro-card {
+  background: linear-gradient(145deg, #161E2C, #1A2334);
+  border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .corr-chip {
+  background: rgba(99, 102, 241, 0.2);
+  color: #C7D2FE;
+  border-color: rgba(129, 140, 248, 0.35);
+}
+[data-color-mode="dark"] .corr-triangle-card {
+  background: linear-gradient(145deg, #241E14 0%, #191D28 60%, #261F14 100%);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+[data-color-mode="dark"] .corr-tri-hint {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #FCD34D;
+}
+[data-color-mode="dark"] .wiki-myth-box {
+  background: rgba(234, 88, 12, 0.12);
+  border-color: rgba(251, 146, 60, 0.3);
+  color: #FDBA74;
+}
+[data-color-mode="dark"] .wiki-quiz-bridge {
+  background: linear-gradient(135deg, #182234 0%, #1E2036 100%);
+  border-color: rgba(129, 140, 248, 0.25);
+}
+[data-color-mode="dark"] .w-detail,
+[data-color-mode="dark"] .w-tip {
+  background: var(--bg-tint);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .corr-svg rect[fill^="url("] {
+  fill: #131B29;
+}
+[data-color-mode="dark"] .corr-svg circle[fill="#FFFFFF"],
+[data-color-mode="dark"] .corr-svg rect[fill="#FFFFFF"] {
+  fill: #1A2334;
+}
+[data-color-mode="dark"] .corr-svg circle[fill="#F8FAFC"] {
+  fill: #1C2536;
+}
+[data-color-mode="dark"] .corr-svg text[fill="#18212F"] {
+  fill: #E7EDF6;
+}
+[data-color-mode="dark"] .timeline-item::before {
+  border-color: var(--bg-elevated);
+}
+[data-color-mode="dark"] .toast {
+  background: rgba(231, 237, 246, 0.94);
+  color: #0E131B;
+}

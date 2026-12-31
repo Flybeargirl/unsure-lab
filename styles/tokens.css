@@ -70,3 +70,39 @@
 [data-theme="violet"] { --accent: var(--violet); --accent-soft: var(--violet-soft); }
 [data-theme="amber"]  { --accent: var(--amber);  --accent-soft: var(--amber-soft); }
 [data-theme="quiet"]  { --accent: var(--slate-calm); --accent-soft: rgba(71, 96, 120, 0.12); }
+
+/* ==========================================================================
+   Midnight Reading Mode (深夜护眼阅读模式 · 低眩光暖曜石)
+   ========================================================================== */
+[data-color-mode="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0E131B;
+  --bg-elevated: #151C28;
+  --bg-glass: rgba(14, 19, 27, 0.88);
+  --bg-tint: #1C2536;
+  --bg-quiet: #182030;
+
+  --ink-primary: #E7EDF6;
+  --ink-secondary: #A6B4C8;
+  --ink-muted: #7C8CA4;
+  --ink-inverse: #0E131B;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+
+  --tide-blue: #60A5FA;
+  --tide-blue-soft: rgba(96, 165, 250, 0.16);
+  --coral: #FB7185;
+  --coral-soft: rgba(251, 113, 133, 0.16);
+  --mint: #34D399;
+  --mint-soft: rgba(52, 211, 153, 0.16);
+  --violet: #A78BFA;
+  --violet-soft: rgba(167, 139, 250, 0.16);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.16);
+  --slate-calm: #94A3B8;
+
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 10px 28px rgba(96, 165, 250, 0.22);
+}
