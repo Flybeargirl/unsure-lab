@@ -1,0 +1,1743 @@
+/**
+ * UNSURE LAB 5.0 · Main Application Controller
+ * - Zero-Canyon 2-Col Bento Homepage (eliminates horizontal eye travel)
+ * - Compact High-Density 900px Report Dashboard + Pro Studio Dark-Glass Acoustic EQ
+ * - Astro & Eastern Almanac (Zodiac/4 Elements/Mercury Retrograde + GanZhi/WuXing/24 Solar Terms + I-Ching)
+ * - Psychology & MBTI Knowledge Wiki (compact expandable cards)
+ * - 5 Reality Simulators Cockpit + 30 Merged Quizzes (404 Questions)
+ */
+(function () {
+  const CFG = window.UNSURE_CONFIG;
+  const QUIZZES = window.UNSURE_QUIZZES || [];
+  const SIMS = window.UNSURE_SIMULATORS || [];
+  const SOCIAL_TPLS = window.UNSURE_SOCIAL_TEMPLATES || [];
+  const CAT = window.UNSURE_CATALOG;
+  const ICONS = window.LabIcons || {};
+  const ASTRO = window.UNSURE_ASTRO;
+  const WIKI = window.UNSURE_WIKI;
+
+  const FEATURED_IDS = [
+    'mbti-deep',
+    'newyear-2027',
+    'twelve-love',
+    'enneagram',
+    'work-battery',
+    'attachment',
+    'hsp-sensory',
+    'animal-archetype'
+  ];
+
+  const state = {
+    tab: 'home',            // home | astro | sim | voice | wiki | social | room
+    view: 'tab',            // tab | guide | quiz | report | sim_run | social_editor | social_play
+    search: '',
+    mood: 'featured',
+    reportTab: 'charts',
+    nick: CFG.defaultProfile.nick,
+    history: [],
+    activeQuiz: null,
+    answers: [],
+    qIndex: 0,
+    activeReport: null,
+    compareFriend: null,
+    activeSim: null,
+    simVals: {},
+    voiceScriptIdx: 0,
+    voiceSilentMode: false,
+    voiceSilentAns: [50, 56, 54, 62],
+    lumiMsgIdx: 0,
+    socialDraft: null,
+    socialPlay: null,
+    socialPlayAns: [],
+    astroInput: { year: 1998, month: 6, day: 18, shichen: 6 },
+    hexQuestion: '',
+    activeHex: null,
+    wikiCat: 'all',
+    wikiOpenId: null
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function cleanTitle(item) {
+    const raw = (item.shortTitle || item.title || '').trim();
+    return raw.replace(/\s*[×x]\s*$/i, '').replace(/\s+vs\s*$/i, ' vs 内核');
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toastBox');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function loadStorage() {
+    try {
+      const raw = localStorage.getItem(CFG.storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.nick) state.nick = parsed.nick;
+        if (Array.isArray(parsed.history)) state.history = parsed.history;
+      }
+    } catch (_) {}
+  }
+
+  function saveStorage() {
+    try {
+      localStorage.setItem(CFG.storageKey, JSON.stringify({
+        nick: state.nick,
+        history: state.history.slice(0, 60)
+      }));
+    } catch (_) {}
+  }
+
+  function recordResult(report) {
+    const entry = {
+      id: 'rec_' + Date.now(),
+      quizId: report.quizId,
+      quizTitle: report.quizTitle,
+      resultName: report.name,
+      avatarKey: report.avatarKey,
+      artifactName: report.artifactName || '微光标本',
+      artifactEmoji: report.artifactEmoji || '✦',
+      scores: report.scores || [],
+      date: new Date().toLocaleDateString('zh-CN')
+    };
+    state.history.unshift(entry);
+    saveStorage();
+  }
+
+  function completedSet() {
+    return new Set(state.history.map(h => h.quizId));
+  }
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme || 'blue');
+  }
+
+  function syncNavUI() {
+    document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
+      const t = btn.getAttribute('data-tab');
+      btn.classList.toggle('active', state.view === 'tab' && t === state.tab);
+    });
+    const sfxBtn = document.getElementById('btnSfx');
+    const bgmBtn = document.getElementById('btnBgm');
+    if (sfxBtn) sfxBtn.classList.toggle('active', window.AudioEngine.isSfxOn());
+    if (bgmBtn) bgmBtn.classList.toggle('active', window.AudioEngine.isBgmOn());
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg || '链接已复制')).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg || '链接已复制'); } catch (_) { toast('请手动复制地址栏链接'); }
+    document.body.removeChild(ta);
+  }
+
+  function pickNextRecommendations(currentQuizId) {
+    const done = completedSet();
+    const candidates = QUIZZES.filter(q => q.id !== currentQuizId && !done.has(q.id));
+    const pool = candidates.length >= 2 ? candidates : QUIZZES.filter(q => q.id !== currentQuizId);
+    return pool.slice(0, 2);
+  }
+
+  /* =========================================================================
+     VIEW 1: ZERO-CANYON 2-COL BENTO HOMEPAGE (测验馆)
+     ========================================================================= */
+  function renderHome() {
+    setTheme('blue');
+    window.AudioEngine.setBgmScene('daylight');
+    const done = completedSet();
+    const topAvatar = (state.history[0] && state.history[0].avatarKey) || CFG.defaultProfile.avatarKey;
+    const q = state.search.trim().toLowerCase();
+
+    const lumiLine = state.history.length
+      ? `已点亮 ${done.size} 件 · 最新：${state.history[0].resultName}`
+      : CAT.lumiLines[state.lumiMsgIdx % CAT.lumiLines.length];
+
+    const countByCat = (cat) => QUIZZES.filter(x => x.category === cat).length;
+    const tabs = [
+      { id: 'featured', label: `今日精选 (${FEATURED_IDS.length})` },
+      { id: 'mbti', label: `MBTI (${countByCat('mbti')})` },
+      { id: 'depth', label: `人格与职场 (${countByCat('depth')})` },
+      { id: 'love', label: `情感关系 (${countByCat('love')})` },
+      { id: 'anchor', label: `人格锚定 (${countByCat('anchor')})` },
+      { id: 'scale', label: `静默量表 (${countByCat('scale')})` },
+      { id: 'all', label: `全部 (${QUIZZES.length})` }
+    ];
+
+    let displayList = [];
+    let secTitle = '今日精选 · 8 套高人气观测';
+    let secSub = '切换分类胶囊免长滚';
+
+    if (q) {
+      displayList = QUIZZES.filter(item =>
+        (item.title + item.shortTitle + item.categoryLabel + (item.guideIntro || '')).toLowerCase().includes(q)
+      );
+      secTitle = `搜索结果（${displayList.length}）`;
+      secSub = `关键词「${state.search.trim()}」`;
+    } else if (state.mood === 'featured') {
+      displayList = FEATURED_IDS.map(id => QUIZZES.find(x => x.id === id)).filter(Boolean);
+      if (displayList.length < 8) {
+        QUIZZES.forEach(x => { if (displayList.length < 8 && !displayList.includes(x)) displayList.push(x); });
+      }
+    } else if (state.mood === 'all') {
+      displayList = QUIZZES;
+      secTitle = `全部观测目录（${QUIZZES.length}）`;
+      secSub = '心理学模型 · 情感关系 · 社交洞察';
+    } else {
+      displayList = QUIZZES.filter(x => x.category === state.mood);
+      const foundCat = (CAT.categories || []).find(c => c.id === state.mood);
+      secTitle = foundCat ? foundCat.title : '测验分类';
+      secSub = foundCat ? foundCat.sub : `共 ${displayList.length} 套`;
+    }
+
+    return `
+      <div class="home-bento-top">
+        <section class="hero-cockpit">
+          <div>
+            <div class="hero-badge-row">
+              <span class="micro-badge highlight">永久免费 · 0广告 · 0登录</span>
+              <span class="micro-badge">${QUIZZES.length}套测验 · ${SIMS.length}大推演 · 星象历法</span>
+            </div>
+            <h1 class="hero-title">把模糊的情绪与人格，折射成可触摸的微光</h1>
+            <p class="hero-desc">滑选、左右推卡、声纹实验室、星象历法与现实推演驾驶舱。</p>
+            <div class="hero-actions">
+              <button class="btn-primary" data-open-quiz="mbti-deep">开始 MBTI 深度观测 →</button>
+              <button class="btn-secondary" data-go-tab="voice">${ICONS.mic || ''} 声纹实验室</button>
+              <button class="btn-secondary" data-go-tab="sim">现实推演</button>
+            </div>
+          </div>
+
+          <div class="cockpit-search-bar">
+            <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
+            <input id="searchInput" type="search" placeholder="快速定位 MBTI / 九型 / 依恋 / 工位电量 / 睡眠..." value="${esc(state.search)}" />
+            ${state.search ? `<button id="btnClearSearch" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>` : ''}
+          </div>
+        </section>
+
+        <div class="hero-side-stack">
+          <div class="side-mini-card spring">
+            <div>
+              <div style="font-size:13.2px;font-weight:850;color:#BE123C;margin-bottom:2px">2027 春节聚会精选 · 新年三大关键词</div>
+              <div style="font-size:11.5px;color:#64748B">12 题测出新年能量底色，聚会破冰长按存图</div>
+            </div>
+            <div>
+              <button class="sp-btn" data-open-quiz="newyear-2027">立即测新年关键词 →</button>
+            </div>
+          </div>
+
+          <div class="side-mini-card">
+            <div class="row-between" style="align-items:center">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:12px;font-weight:800;color:var(--ink-primary);display:flex;align-items:center;gap:5px">${ICONS.lumiDot || ''} LUMI 伴随中</div>
+                <div id="heroLumiLine" class="muted" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(lumiLine)}</div>
+              </div>
+              <div class="lumi-hero-stage" id="heroLumiBtn" style="width:52px;height:52px;flex-shrink:0" title="戳一戳 LUMI">
+                <div class="lumi-float">${window.LumiIP.renderSVG(topAvatar, 50)}</div>
+              </div>
+            </div>
+            <div class="quick-portal-row">
+              <button class="quick-portal-btn" data-go-tab="astro">星象/易经</button>
+              <button class="quick-portal-btn" data-go-tab="wiki">心理科普</button>
+              <button class="quick-portal-btn" data-go-tab="social">双人互考</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mood-strip">
+        ${tabs.map(t => `<button class="mood-chip ${!q && state.mood === t.id ? 'active' : ''}" data-mood="${t.id}">${esc(t.label)}</button>`).join('')}
+      </div>
+
+      <div class="sec-head" style="margin-top:6px">
+        <h2 class="sec-title">${ICONS.spark || ''} ${esc(secTitle)}</h2>
+        <span class="sec-sub">${esc(secSub)}</span>
+      </div>
+
+      ${displayList.length ? `
+        <div class="bento-grid">
+          ${displayList.map(item => renderBentoCard(item, done.has(item.id))).join('')}
+        </div>` : `
+        <div class="report-section" style="text-align:center;color:var(--ink-muted)">没有找到匹配的测验，换个关键词试试～</div>`}
+
+      ${!q && state.mood === 'featured' ? `
+        <div style="text-align:center;margin-top:12px">
+          <button class="btn-secondary" data-mood="all">展开全部 ${QUIZZES.length} 套测验目录 →</button>
+        </div>` : ''}
+    `;
+  }
+
+  function renderBentoCard(item, isDone) {
+    const engineTag = item.engine === 'swipe' ? '滑卡' : item.engine === 'visual' ? '图卡' : item.engine === 'scale' ? '量表' : '滑选';
+    const cat = item.category || 'mbti';
+    const subtitle = (item.badge && item.badge.length <= 16) ? item.badge : (item.guideIntro || '').slice(0, 18) + '…';
+    return `
+      <button class="bento-card accent-${cat} ${isDone ? 'done' : ''}" data-open-quiz="${item.id}">
+        ${isDone ? '<span class="done-dot" title="已观测"></span>' : ''}
+        <div class="bento-top">
+          ${ICONS.catBadge ? ICONS.catBadge(cat) : ''}
+          <span class="engine-pill">${item.questions.length}题 · ${engineTag}</span>
+        </div>
+        <div>
+          <div class="bento-title">${esc(cleanTitle(item))}</div>
+          <div class="bento-sub">${esc(subtitle)}</div>
+        </div>
+      </button>`;
+  }
+
+  /* =========================================================================
+     VIEW 2: ASTROLOGY & EASTERN ALMANAC (星座四象 · 干支五行 · 节气 · 易经摇卦)
+     ========================================================================= */
+  function renderAstroTab() {
+    setTheme('violet');
+    window.AudioEngine.setBgmScene('voice');
+    const a = state.astroInput;
+    const prof = ASTRO.computeEasternProfile(a.year, a.month, a.day, a.shichen);
+    const hex = state.activeHex || ASTRO.HEXAGRAMS[0];
+
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 星象历法与赛博易经</h2>
+        <span class="sec-sub">星座四象 · 干支生肖五行 · 二十四节气 · 每日一卦</span>
+      </div>
+
+      <div class="astro-split">
+        <section class="report-section" style="margin-bottom:0">
+          <h3>生日星象 × 东方五行节气推演</h3>
+          <div class="astro-input-grid">
+            <div>
+              <label class="muted">出生年份</label>
+              <input id="astroYear" class="input-field" type="number" min="1940" max="2035" value="${a.year}" />
+            </div>
+            <div>
+              <label class="muted">月份</label>
+              <input id="astroMonth" class="input-field" type="number" min="1" max="12" value="${a.month}" />
+            </div>
+            <div>
+              <label class="muted">日期（公历）</label>
+              <input id="astroDay" class="input-field" type="number" min="1" max="31" value="${a.day}" />
+            </div>
+            <div>
+              <label class="muted">出生时辰</label>
+              <select id="astroShichen" class="input-field">
+                ${ASTRO.SHICHEN.map(sc => `<option value="${sc.idx}" ${sc.idx === a.shichen ? 'selected' : ''}>${esc(sc.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="scene-box" style="margin-bottom:10px;background:linear-gradient(145deg,#FFFFFF,#F5F3FF)">
+            <div class="row-between" style="margin-bottom:4px">
+              <strong style="font-size:16px;color:${prof.zodiac.color}">${esc(prof.zodiac.name)} · ${esc(prof.zodiac.el)}</strong>
+              <span class="micro-badge highlight">${esc(prof.ganZhi)}年 · 属${esc(prof.animal)} · ${esc(prof.term.name)}</span>
+            </div>
+            <p class="sb" style="margin:4px 0 6px">${esc(prof.zodiac.desc)}</p>
+            <div style="font-size:11.8px;color:#475569"><strong>水逆生存指南：</strong>${esc(prof.zodiac.retroTip)}</div>
+          </div>
+
+          <div class="chart-grid" style="align-items:center">
+            <div>${window.ChartEngine.renderFiveElementsSVG(prof.wuxing)}</div>
+            <div class="stack-sm">
+              <div class="scene-box">
+                <div class="st">节气意象 · ${esc(prof.term.name)}</div>
+                <div class="sb">${esc(prof.term.trait)}</div>
+              </div>
+              <div class="scene-box">
+                <div class="st">五行主能量 · ${esc(prof.dominant)}旺</div>
+                <div class="sb">${esc(prof.dominantDesc)} ${esc(prof.balanceTip)}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="report-section" style="margin-bottom:0">
+          <h3>赛博易经 · 每日灵感摇卦</h3>
+          <p class="muted" style="margin:0 0 8px">心里默念一件拿不准的事（可选填），点击起卦获取六爻现代决策启示。</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input id="hexQuestionInput" class="input-field" placeholder="例如：这周要不要主动提加薪 / 换赛道？" value="${esc(state.hexQuestion)}" />
+            <button class="btn-primary" id="btnDrawHex" style="flex-shrink:0">摇一卦</button>
+          </div>
+
+          <div class="hexagram-box">
+            <div style="font-size:11px;letter-spacing:1.2px;color:#94A3B8">I-CHING HEXAGRAM · 六爻灵感签</div>
+            <div class="hex-lines">
+              ${hex.lines.map(l => l === 1 ? `<div class="hex-line"></div>` : `<div class="hex-line yin"><span></span><span></span><span></span></div>`).join('')}
+            </div>
+            <div style="font-size:21px;font-weight:900;margin-bottom:3px">${esc(hex.name)} · ${esc(hex.verdict)}</div>
+            <div style="font-size:12px;color:#38BDF8;font-weight:750;margin-bottom:8px">${esc(hex.tag)}</div>
+            <p style="margin:0 0 10px;font-size:12.8px;color:#E2E8F0;line-height:1.55;text-align:left">${esc(hex.modern)}</p>
+            <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);font-size:12px;color:#FDE68A;text-align:left">
+              <strong>今日行动签：</strong>${esc(hex.advice)}
+            </div>
+          </div>
+          <p class="muted" style="margin:8px 0 0;text-align:center">仅供传统文化体验与自我觉察参考，理性决策由你掌舵。</p>
+        </section>
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 3: PSYCHOLOGY & MBTI WIKI (心理科普馆)
+     ========================================================================= */
+  function renderWikiTab() {
+    setTheme('mint');
+    window.AudioEngine.setBgmScene('quiet');
+    const items = state.wikiCat === 'all' ? WIKI.items : WIKI.items.filter(x => x.cat === state.wikiCat);
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 心理学与 MBTI 科普馆</h2>
+        <span class="sec-sub">点击任意卡片展开生活案例与反制心法</span>
+      </div>
+      <div class="mood-strip">
+        ${WIKI.categories.map(c => `<button class="mood-chip ${state.wikiCat === c.id ? 'active' : ''}" data-wikicat="${c.id}">${esc(c.label)}</button>`).join('')}
+      </div>
+      <div class="wiki-grid">
+        ${items.map(item => {
+          const open = state.wikiOpenId === item.id;
+          return `
+            <button class="wiki-card" data-wiki-toggle="${item.id}">
+              <div class="row-between" style="margin-bottom:5px">
+                <span class="micro-badge highlight">${esc(item.tag)}</span>
+                <span class="muted">${open ? '收起 ▲' : '展开 ▼'}</span>
+              </div>
+              <div style="font-size:14.5px;font-weight:850;margin-bottom:4px;color:var(--ink-primary)">${esc(item.title)}</div>
+              <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.45">${esc(item.summary)}</div>
+              ${open ? `
+                <div class="w-detail">${esc(item.detail)}</div>
+                <div class="w-tip">实用心法：${esc(item.tip)}</div>` : ''}
+            </button>`;
+        }).join('')}
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 4: ACOUSTIC LAB VOICE STUDIO (声纹实验室)
+     ========================================================================= */
+  function renderVoiceTab() {
+    setTheme('violet');
+    window.AudioEngine.setBgmScene('voice');
+    const script = window.VoiceEngine.scripts[state.voiceScriptIdx % window.VoiceEngine.scripts.length];
+
+    if (state.voiceSilentMode) {
+      const qs = [
+        { k: 0, t: '平时说话的基频音高更偏哪一端？', l: '低沉磁感 (~110Hz)', r: '清亮高透 (~260Hz)' },
+        { k: 1, t: '语音条里的泛音质感更接近？', l: '温润雾面/天鹅绒', r: '干净清泉/玻璃感' },
+        { k: 2, t: '表达时的语速与停顿节奏？', l: '慢条斯理有留白', r: '利落清晰干脆' },
+        { k: 3, t: '轻声交谈时带气声的柔和度？', l: '清晰直率穿透', r: '轻柔气声治愈' }
+      ];
+      return `
+        <div class="voice-studio-card">
+          <div class="row-between" style="margin-bottom:10px">
+            <span class="micro-badge highlight">听觉直觉标定（静音模式）</span>
+            <button class="btn-secondary" id="btnToggleVoiceMode" style="padding:5px 11px;font-size:12px">切回麦克风实时采样</button>
+          </div>
+          <h2 style="margin:4px 0 4px;font-size:19px">手动标定 4 维声学特征</h2>
+          <p class="muted" style="margin-bottom:12px">拖动 4 项声学滑块，生成专属黑胶声纹诊断与专业均衡器分析图。</p>
+          <div class="sim-controls-grid" style="text-align:left;margin-bottom:14px">
+            ${qs.map(q => `
+              <div class="sim-control-card">
+                <div class="sim-slider-top">
+                  <span>${q.t}</span>
+                  <span class="sim-val-pill">${state.voiceSilentAns[q.k]}</span>
+                </div>
+                <input class="sim-range voice-silent-range" data-vk="${q.k}" type="range" min="15" max="95" value="${state.voiceSilentAns[q.k]}" />
+                <div class="row-between muted" style="font-size:11px;margin-top:5px"><span>${q.l}</span><span>${q.r}</span></div>
+              </div>`).join('')}
+          </div>
+          <button class="btn-primary" id="btnFinishVoiceSilent" style="width:100%">生成黑胶声纹报告 →</button>
+        </div>`;
+    }
+
+    return `
+      <div class="voice-studio-card">
+        <div class="hero-badge-row" style="justify-content:center">
+          <span class="micro-badge highlight">纯本地 Web Audio FFT 实时分析</span>
+          <span class="micro-badge">绝不上传录音</span>
+        </div>
+        <h2 style="margin:4px 0 4px;font-size:19.5px">声纹实验室 · 声音质感与人格鉴定</h2>
+        <p class="muted" style="margin:0 0 8px">朗读 5 秒，浏览器本地实时测算你的基频(Hz)、泛音质心、语速活跃度与气声柔和度。</p>
+
+        <div class="voice-script-box" id="voiceScriptText">${esc(script)}</div>
+        <button class="muted" id="btnNextScript" style="font-weight:750;color:var(--accent)">↻ 换一句朗读台词</button>
+
+        <canvas id="voiceCanvas" class="voice-wave-canvas" width="560" height="145"></canvas>
+
+        <div class="telemetry-row">
+          <div class="telemetry-cell"><div class="tk">实时基频 F0</div><div class="tv" id="telHz">-- Hz</div></div>
+          <div class="telemetry-cell"><div class="tk">泛音质心</div><div class="tv" id="telCent">-- Hz</div></div>
+          <div class="telemetry-cell"><div class="tk">语速活跃</div><div class="tv" id="telCad">-- %</div></div>
+          <div class="telemetry-cell"><div class="tk">气息柔和</div><div class="tv" id="telWarm">-- %</div></div>
+        </div>
+
+        <div id="voiceStatus" class="muted" style="min-height:20px;margin-bottom:6px">声学传感器就绪 · 点击下方按钮开始 5 秒采样</div>
+        <button class="voice-mic-btn" id="btnStartVoice">开始<br>采样 5s</button>
+
+        <div style="margin-top:10px">
+          <button class="btn-secondary" id="btnToggleVoiceMode">此刻在安静场合？切为听觉直觉模式 →</button>
+        </div>
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 5: 5 REALITY SIMULATORS & COCKPIT (模拟器驾驶舱)
+     ========================================================================= */
+  function renderSimTab() {
+    setTheme('amber');
+    window.AudioEngine.setBgmScene('daylight');
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 现实推演模拟器（${SIMS.length} 大驾驶舱）</h2>
+        <span class="sec-sub">涵盖职场 · 伴侣 · 人生轨迹 · 职业转型 · 家庭温度</span>
+      </div>
+      <div class="card-grid-2">
+        ${SIMS.map(s => `
+          <button class="feature-card" data-open-sim="${s.id}">
+            <div class="row-between">
+              <span class="micro-badge highlight">${esc(s.badge)}</span>
+              <span style="font-size:20px">${s.artifactEmoji}</span>
+            </div>
+            <h3>${esc(s.title)}</h3>
+            <p>${esc(s.desc)}</p>
+          </button>`).join('')}
+      </div>`;
+  }
+
+  function renderSimGaugeInner(sim, res) {
+    const maxVal = sim.id === 'sim-partner-prob' ? 50 : 100;
+    return `
+      <div style="font-size:11px;letter-spacing:1px;opacity:0.7;font-weight:750;margin-bottom:4px">REAL-TIME COCKPIT · 实时推演</div>
+      ${window.ChartEngine.renderGaugeSVG(res.score, maxVal, res.unit, res.tier)}
+      <p style="margin:6px 0 12px;font-size:12.5px;opacity:0.9;line-height:1.5;text-align:left">${esc(res.quote)}</p>
+      <div class="guide-meta-grid" style="margin:0 0 12px">
+        ${res.metrics.map(m => `
+          <div class="guide-meta-item" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14)">
+            <div class="k" style="color:rgba(255,255,255,0.72)">${esc(m.k)}</div>
+            <div class="v" style="color:#FFF">${esc(m.v)}</div>
+          </div>`).join('')}
+      </div>
+      <button class="btn-primary" id="btnLockSimReport" style="width:100%">锁定推演诊断并生成票根 →</button>`;
+  }
+
+  function renderSimRunner() {
+    const sim = state.activeSim;
+    setTheme(sim.theme || 'amber');
+    const res = sim.evaluate(state.simVals);
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnBackToTab">← 返回模拟器</button>
+        <span class="muted">${esc(sim.shortTitle)}</span>
+      </div>
+      <div class="sim-cockpit-grid">
+        <div class="sim-gauge-panel" id="simGaugePanel">
+          ${renderSimGaugeInner(sim, res)}
+        </div>
+        <div class="sim-controls-grid">
+          ${sim.sliders.map(sl => `
+            <div class="sim-control-card">
+              <div class="sim-slider-top">
+                <span>${esc(sl.label)}</span>
+                <span class="sim-val-pill" id="simVal_${sl.key}">${state.simVals[sl.key]}${sl.unit}</span>
+              </div>
+              <input class="sim-range sim-live-input" data-skey="${sl.key}" data-unit="${sl.unit}" type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${state.simVals[sl.key]}" />
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 6: SOCIAL LAB (双人局)
+     ========================================================================= */
+  function renderSocialTab() {
+    setTheme('coral');
+    window.AudioEngine.setBgmScene('daylight');
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">情侣 / 好友默契互考问卷</h2>
+        <span class="sec-sub">纯 URL 零后端 · 你出题 TA 来猜</span>
+      </div>
+      <div class="card-grid-2" style="margin-bottom:14px">
+        ${SOCIAL_TPLS.map(t => `
+          <button class="feature-card" data-open-social-tpl="${t.id}">
+            <div style="font-size:22px">${t.emoji}</div>
+            <h3>${esc(t.title)}</h3>
+            <p>${esc(t.subtitle)}（${t.questions.length}题可改写）</p>
+          </button>`).join('')}
+      </div>
+
+      <div class="sec-head">
+        <h2 class="sec-title">好友盲评 & 双人合盘</h2>
+      </div>
+      <div class="dim-card-grid">
+        <div class="report-section" style="margin-bottom:0">
+          <h3>发起「好友盲评版 MBTI」</h3>
+          <p class="muted" style="margin:0 0 12px">发给朋友凭印象选 8 题，立刻看到「你以为的自己 vs TA 眼中的你」反差雷达。</p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="btnCopyBlindLink">复制我的盲评链接</button>
+            <button class="btn-secondary" data-open-quiz="mbti-blind">直接体验</button>
+          </div>
+        </div>
+        <div class="report-section" style="margin-bottom:0">
+          <h3>一键体验「双人合盘对比」</h3>
+          <p class="muted" style="margin:0 0 12px">与默认示例观测员 <strong>${esc(CFG.defaultProfile.nick)} (${CFG.defaultProfile.mbti})</strong> 试跑双人叠图雷达。</p>
+          <button class="btn-secondary" id="btnDemoCompare">与 ${esc(CFG.defaultProfile.nick)} 试跑合盘 →</button>
+        </div>
+      </div>`;
+  }
+
+  function renderSocialEditor() {
+    const d = state.socialDraft;
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnBackToTab">← 返回双人局</button>
+        <span class="muted">可自由修改题干与你的标准答案</span>
+      </div>
+      <div class="report-shell">
+        <div class="report-section">
+          <label class="muted" style="display:block;margin-bottom:4px">问卷标题</label>
+          <input id="socTitleInput" class="input-field" value="${esc(d.title)}" style="margin-bottom:10px" />
+          <label class="muted" style="display:block;margin-bottom:4px">出题人昵称</label>
+          <input id="socAuthorInput" class="input-field" value="${esc(d.author)}" />
+        </div>
+        ${d.questions.map((item, qi) => `
+          <div class="report-section">
+            <div class="row-between" style="margin-bottom:8px">
+              <span class="micro-badge highlight">第 ${qi + 1} 题</span>
+              <span class="muted">点选你的真实答案</span>
+            </div>
+            <input class="input-field soc-q-input" data-qi="${qi}" value="${esc(item.q)}" style="margin-bottom:8px" />
+            <div class="stack-sm">
+              ${item.opts.map((o, oi) => `
+                <button class="list-opt-btn soc-ans-btn ${item.ans === oi ? 'selected' : ''}" data-qi="${qi}" data-oi="${oi}">
+                  <span>${String.fromCharCode(65 + oi)}. ${esc(o)}</span>
+                  <span>${item.ans === oi ? '✓ 我的答案' : ''}</span>
+                </button>`).join('')}
+            </div>
+          </div>`).join('')}
+        <button class="btn-primary" id="btnGenChallengeLink" style="width:100%">生成专属互考链接发给 TA →</button>
+      </div>`;
+  }
+
+  function renderSocialPlay() {
+    const p = state.socialPlay;
+    const allAnswered = state.socialPlayAns.length === p.questions.length && !state.socialPlayAns.includes(undefined);
+    let scoreHtml = '';
+    if (p.finished) {
+      let hit = 0;
+      p.questions.forEach((q, i) => { if (state.socialPlayAns[i] === q.ans) hit++; });
+      const pct = Math.round((hit / p.questions.length) * 100);
+      scoreHtml = `
+        <div class="report-hero">
+          <div class="report-kicker">${esc(p.author)} 发来的默契大考</div>
+          <div class="report-name">默契度 ${pct}%（答对 ${hit}/${p.questions.length} 题）</div>
+          <p class="report-quote">${pct >= 80 ? '灵魂同步级选手，连小习惯都拿捏得死死的！' : pct >= 50 ? '很有默契，剩下那几道反差题刚好适合今晚拿来聊聊～' : '原来彼此还有这么多隐藏盲区，快把结果截图发给 TA！'}</p>
+        </div>`;
+    }
+    return `
+      <div class="report-shell">
+        <div class="back-row">
+          <button class="back-btn" id="btnBackToTab">← 回到首页</button>
+          <span class="muted">来自 ${esc(p.author)} 的问卷</span>
+        </div>
+        ${scoreHtml}
+        <div class="report-section">
+          <h3>${esc(p.title)}</h3>
+          ${p.questions.map((item, qi) => `
+            <div style="margin-bottom:14px">
+              <div style="font-weight:750;margin-bottom:7px">${qi + 1}. ${esc(item.q)}</div>
+              <div class="stack-sm">
+                ${item.opts.map((o, oi) => {
+                  const picked = state.socialPlayAns[qi] === oi;
+                  const isRight = p.finished && item.ans === oi;
+                  return `<button class="list-opt-btn soc-play-opt ${picked ? 'selected' : ''}" data-qi="${qi}" data-oi="${oi}">
+                    <span>${esc(o)}</span>
+                    <span>${isRight ? '★ TA的答案' : (picked ? '已选' : '')}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>`).join('')}
+          ${!p.finished ? `<button class="btn-primary" id="btnSubmitSocialPlay" style="width:100%" ${allAnswered ? '' : 'disabled'}>交卷看默契分 →</button>` : ''}
+        </div>
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 7: LUMI'S TERRARIUM (我的生态缸)
+     ========================================================================= */
+  function renderRoomTab() {
+    setTheme('blue');
+    window.AudioEngine.setBgmScene('terrarium');
+    const uniqueArtifacts = [];
+    const seen = new Set();
+    state.history.forEach(h => {
+      if (!seen.has(h.quizId)) { seen.add(h.quizId); uniqueArtifacts.push(h); }
+    });
+    const topAvatar = (state.history[0] && state.history[0].avatarKey) || CFG.defaultProfile.avatarKey;
+    const synth = window.ScoringEngine.synthesizeCrossTests(state.history);
+
+    return `
+      <div class="terrarium-desktop-grid">
+        <div>
+          <section class="terrarium-stage">
+            <div class="row-between" style="margin-bottom:8px">
+              <span class="micro-badge highlight" style="gap:5px">${ICONS.lumiDot || ''} ${esc(state.nick)} 的微光观测缸</span>
+              <span class="muted">已点亮 ${uniqueArtifacts.length} 件物件</span>
+            </div>
+            <div class="terrarium-canvas-wrap">
+              <div class="lumi-hero-stage" id="roomLumiBtn" style="width:118px;height:118px">
+                <div class="lumi-float">${window.LumiIP.renderSVG(topAvatar, 114)}</div>
+              </div>
+              <div class="cockpit-lumi-tip" style="width:100%;justify-content:center;margin-top:6px">
+                <span id="roomLumiLine">${esc(synth.unlocked ? `我记住了你的 ${synth.comboNames}，戳我听听我的悄悄话～` : '完成任意测验，这只玻璃缸就会亮起属于你的第一件微光物件。')}</span>
+              </div>
+              <div class="artifact-shelf">
+                ${uniqueArtifacts.length
+                  ? uniqueArtifacts.map(a => `<span class="artifact-pill">${a.artifactEmoji} ${esc(a.artifactName)}</span>`).join('')
+                  : `<span class="artifact-pill" style="opacity:0.65">望远镜（待点亮）</span><span class="artifact-pill" style="opacity:0.65">声纹黑胶（待点亮）</span><span class="artifact-pill" style="opacity:0.65">心动贝壳（待点亮）</span>`}
+              </div>
+            </div>
+          </section>
+
+          <section class="report-section">
+            <div class="row-between" style="margin-bottom:8px">
+              <h3 style="margin:0">跨测验自我星图与合批</h3>
+              <span class="muted">${esc(synth.headline)}</span>
+            </div>
+            ${window.ChartEngine.renderStarMapSVG(uniqueArtifacts)}
+            <p class="guide-prose" style="margin:10px 0 12px">${esc(synth.body)}</p>
+            <button class="btn-primary" id="btnGenPassport" style="width:100%">生成「全维人格护照名片」长图 →</button>
+            <div id="passportPreviewWrap"></div>
+          </section>
+        </div>
+
+        <div>
+          <section class="report-section">
+            <h3>观测者昵称</h3>
+            <div style="display:flex;gap:8px">
+              <input id="nickInput" class="input-field" value="${esc(state.nick)}" placeholder="输入你的昵称" />
+              <button class="btn-secondary" id="btnSaveNick" style="flex-shrink:0">保存</button>
+            </div>
+          </section>
+
+          <section class="report-section">
+            <div class="row-between" style="margin-bottom:10px">
+              <h3 style="margin:0">人格时间线（成长与流动）</h3>
+              <span class="muted">共 ${state.history.length} 次记录</span>
+            </div>
+            ${state.history.length ? state.history.slice(0, 10).map(h => `
+              <div class="timeline-item">
+                <div class="row-between">
+                  <strong style="font-size:13.5px">${h.artifactEmoji} ${esc(h.resultName)}</strong>
+                  <span class="muted">${esc(h.date)}</span>
+                </div>
+                <div class="muted" style="margin-top:2px">${esc(h.quizTitle)}</div>
+              </div>`).join('')
+              : `<p class="muted">还没有观测记录，去测验馆挑一个最感兴趣的开始吧。</p>`}
+          </section>
+
+          <section class="report-section">
+            <h3>本地数据备份</h3>
+            <div class="hero-actions">
+              <button class="btn-secondary" id="btnExportJson">导出 JSON 档案</button>
+              <button class="btn-secondary" id="btnClearHistory" style="color:var(--coral)">清空本地记录</button>
+            </div>
+          </section>
+        </div>
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 8: GUIDE PAGE & ACTIVE QUIZ STAGE
+     ========================================================================= */
+  function renderGuidePage() {
+    const q = state.activeQuiz;
+    setTheme(q.theme || 'blue');
+    window.AudioEngine.setBgmScene(q.category === 'scale' ? 'quiet' : 'daylight');
+    const engineName = q.engine === 'swipe' ? '左右直觉滑卡' : q.engine === 'visual' ? '图文直觉多选' : q.engine === 'scale' ? '静默自评量表' : '5点连续光带滑选';
+    const previewChart = q.chartType === 'quadrant_spectrum'
+      ? window.ChartEngine.renderQuadrantSVG(68, 64, q.quadrantCfg)
+      : window.ChartEngine.renderRadarSVG(q.dims, q.dims.map((_, i) => 55 + ((i * 13) % 32)), { size: 175 });
+
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnBackToTab">← 返回测验馆</button>
+        <span class="micro-badge highlight">${esc(q.categoryLabel)}</span>
+      </div>
+      <div class="guide-card">
+        <div style="text-align:center">
+          <div style="width:76px;margin:0 auto 4px">${window.LumiIP.renderSVG(q.avatarKey, 76)}</div>
+          <h1 style="margin:0 0 4px;font-size:20px;font-weight:900">${esc(q.title)}</h1>
+          <div class="muted">完成后点亮生态缸物件：${q.artifactEmoji} ${esc(q.artifactName)}</div>
+        </div>
+
+        <div class="guide-preview-box">
+          <div class="muted" style="margin-bottom:4px;font-weight:700">结果可视化预览（${q.chartType === 'quadrant_spectrum' ? '二维象限 + 双向光谱' : '多维雷达 + 双向光谱'}）</div>
+          ${previewChart}
+        </div>
+
+        <div class="guide-meta-grid">
+          <div class="guide-meta-item"><div class="k">测验题量</div><div class="v">${q.questions.length} 题</div></div>
+          <div class="guide-meta-item"><div class="k">预计耗时</div><div class="v">${esc(q.duration)}</div></div>
+          <div class="guide-meta-item"><div class="k">交互方式</div><div class="v">${engineName}</div></div>
+        </div>
+
+        <p class="guide-prose">${esc(q.guideIntro)}</p>
+        <div class="guide-tips" style="display:flex;align-items:flex-start;gap:7px">
+          <span style="flex-shrink:0;margin-top:2px">${ICONS.lumiDot || ''}</span>
+          <span><strong>作答建议：</strong>${esc(q.guideTip)}</span>
+        </div>
+
+        <button class="btn-primary" id="btnStartQuiz" style="width:100%;height:48px;font-size:15px">开始本次观测 →</button>
+      </div>`;
+  }
+
+  function renderQuizStage() {
+    const q = state.activeQuiz;
+    const total = q.questions.length;
+    const idx = state.qIndex;
+    const item = q.questions[idx];
+    const pct = Math.round(((idx + 1) / total) * 100);
+    const curAns = state.answers[idx];
+    const isLast = idx === total - 1;
+    const dimLabel = (item.dim != null && q.dims[item.dim]) ? q.dims[item.dim].name : q.categoryLabel;
+
+    let bodyHtml = '';
+    if (q.engine === 'likert') {
+      const labels = ['很不符合', '不太符合', '中立', '比较符合', '非常符合'];
+      bodyHtml = `
+        <div class="likert-track-box" id="likertTrack">
+          <div class="likert-poles"><span>← 很不符合</span><span>非常符合 →</span></div>
+          <div class="likert-nodes">
+            ${[1, 2, 3, 4, 5].map(v => `
+              <div class="likert-node ${curAns === v ? 'active' : ''}" data-lv="${v}">
+                <div class="likert-dot">${v}</div>
+                <span class="likert-node-label">${labels[v - 1]}</span>
+              </div>`).join('')}
+          </div>
+          <div class="likert-hint">手指左右滑动或直接点击选分，松手自动进入下一题</div>
+        </div>`;
+    } else if (q.engine === 'swipe') {
+      bodyHtml = `
+        <div class="swipe-stage" id="swipeStage">
+          <div class="swipe-dual-grid">
+            <button class="swipe-opt-card left-card ${curAns === 'L' ? 'selected' : ''}" data-swipe-pick="L">
+              <span class="swipe-opt-badge">← 左滑 / 点选 A</span>
+              <span class="swipe-opt-text">${esc(item.left.text)}</span>
+            </button>
+            <button class="swipe-opt-card right-card ${curAns === 'R' ? 'selected' : ''}" data-swipe-pick="R">
+              <span class="swipe-opt-badge">右滑 / 点选 B →</span>
+              <span class="swipe-opt-text">${esc(item.right.text)}</span>
+            </button>
+          </div>
+        </div>`;
+    } else if (q.engine === 'visual') {
+      bodyHtml = `
+        <div class="visual-opt-grid">
+          ${(item.options || []).map((opt, oi) => `
+            <button class="visual-opt-card ${curAns === oi ? 'selected' : ''}" data-opt-pick="${oi}">
+              <div class="visual-opt-art">${opt.art || ''}</div>
+              <div class="visual-opt-label">${esc(opt.label)}</div>
+              ${opt.sub ? `<div class="visual-opt-sub">${esc(opt.sub)}</div>` : ''}
+            </button>`).join('')}
+        </div>`;
+    } else {
+      bodyHtml = `
+        <div class="list-opt-stack">
+          ${(item.options || []).map((opt, oi) => `
+            <button class="list-opt-btn ${curAns === oi ? 'selected' : ''}" data-opt-pick="${oi}">
+              <span>${esc(opt.label)}</span>
+              <span>${curAns === oi ? '✓' : ''}</span>
+            </button>`).join('')}
+        </div>`;
+    }
+
+    const ritualHtml = (isLast && curAns != null) ? `
+      <div class="ritual-box">
+        <button class="ritual-btn" id="ritualBtn">
+          <div class="ritual-fill" id="ritualFill"></div>
+          <span class="ritual-label">长按 0.75 秒蓄力 · 揭晓微光报告</span>
+        </button>
+        <button class="muted" id="btnInstantReveal" style="margin-top:8px;font-weight:700">或点这里直接揭晓 →</button>
+      </div>` : '';
+
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnPrevQ">${idx > 0 ? '← 上一题' : '← 退出测验'}</button>
+        <span class="muted">${esc(q.shortTitle)}</span>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-meta">
+          <span>${esc(dimLabel)}</span>
+          <strong>${idx + 1} / ${total}</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:${pct}%"></div>
+          <div class="progress-lumi-dot" style="left:${pct}%">${ICONS.lumiDot || ''}</div>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <span class="q-dim-tag">Q${idx + 1} · ${esc(dimLabel)}</span>
+        <h2 class="q-title">${esc(item.text)}</h2>
+        ${bodyHtml}
+        ${ritualHtml}
+      </div>`;
+  }
+
+  /* =========================================================================
+     VIEW 9: COMPACT 900PX HIGH-DENSITY 3-TAB VISUAL RESULT DASHBOARD
+     ========================================================================= */
+  function renderReportHero(r) {
+    if (r.reportKind === 'voice') {
+      const tel = r.rawTelemetry || { avgHz: 172, centroidHz: 1950, speechPct: 58, warmthPct: 68 };
+      return `
+        <section class="vinyl-report-card">
+          <div class="row-between" style="margin-bottom:8px">
+            <span class="micro-badge" style="background:rgba(255,255,255,0.12);color:#E2E8F0;border-color:rgba(255,255,255,0.18)">${esc(r.kicker)}</span>
+            <span style="font-size:11px;color:#94A3B8;font-family:var(--font-mono)">${tel.isLive ? 'LIVE MIC FFT' : 'AUDITORY MODEL'}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap">
+            <svg viewBox="0 0 80 80" width="66" height="66" style="flex-shrink:0">
+              <circle cx="40" cy="40" r="38" fill="#0B1120" stroke="#38BDF8" stroke-width="2"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+              <circle cx="40" cy="40" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+              <circle cx="40" cy="40" r="13" fill="url(#hdr_lg)"/>
+              <circle cx="40" cy="40" r="3.5" fill="#0B1120"/>
+            </svg>
+            <div style="flex:1;min-width:200px">
+              <h1 style="margin:0 0 4px;font-size:21px;font-weight:900;color:#FFF">${esc(r.name)}</h1>
+              <p style="margin:0;font-size:12.8px;color:#CBD5E1;line-height:1.48">“${esc(r.quote)}”</p>
+            </div>
+          </div>
+          <div class="telemetry-row" style="margin-bottom:8px">
+            <div class="telemetry-cell" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14)">
+              <div class="tk" style="color:#94A3B8">主基频 F0</div>
+              <div class="tv" style="color:#38BDF8">${tel.avgHz} Hz</div>
+            </div>
+            <div class="telemetry-cell" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14)">
+              <div class="tk" style="color:#94A3B8">泛音质心</div>
+              <div class="tv" style="color:#A5B4FC">${tel.centroidHz} Hz</div>
+            </div>
+            <div class="telemetry-cell" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14)">
+              <div class="tk" style="color:#94A3B8">语速活跃</div>
+              <div class="tv" style="color:#34D399">${tel.speechPct}%</div>
+            </div>
+            <div class="telemetry-cell" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.14)">
+              <div class="tk" style="color:#94A3B8">气息柔和</div>
+              <div class="tv" style="color:#F472B6">${tel.warmthPct}%</div>
+            </div>
+          </div>
+          <div class="tag-row" style="justify-content:flex-start">
+            ${(r.tags || []).map(t => `<span class="soft-tag" style="background:rgba(255,255,255,0.1);color:#F1F5F9;border-color:rgba(255,255,255,0.18)">${esc(t)}</span>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    if (r.reportKind === 'sim') {
+      const maxVal = r.quizId === 'sim-partner-prob' ? 50 : 100;
+      return `
+        <section class="sim-gauge-panel" style="margin-bottom:10px">
+          <div style="font-size:11px;letter-spacing:1px;opacity:0.7;font-weight:750">${esc(r.kicker)}</div>
+          ${window.ChartEngine.renderGaugeSVG(r.simScore, maxVal, r.simUnit, r.name)}
+          <p style="margin:4px auto 10px;max-width:520px;font-size:12.8px;opacity:0.92;line-height:1.5">“${esc(r.quote)}”</p>
+          <div class="tag-row">
+            ${(r.tags || []).map(t => `<span class="soft-tag" style="background:rgba(255,255,255,0.12);color:#FFF;border-color:rgba(255,255,255,0.2)">${esc(t)}</span>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    return `
+      <section class="report-hero" style="padding:14px 16px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;text-align:left">
+          <div style="width:74px;flex-shrink:0">${window.LumiIP.renderSVG(r.avatarKey, 74)}</div>
+          <div style="flex:1;min-width:220px">
+            <div class="report-kicker">${esc(r.kicker)}</div>
+            <h1 class="report-name" style="margin:2px 0 4px;font-size:21px">${esc(r.name)}</h1>
+            <p class="report-quote" style="margin:0 0 8px;max-width:none">“${esc(r.quote)}”</p>
+            <div class="tag-row" style="justify-content:flex-start">
+              ${(r.tags || []).map(t => `<span class="soft-tag">${esc(t)}</span>`).join('')}
+            </div>
+            ${r.stack ? `<div style="margin-top:7px;font-size:11.8px;font-weight:800;color:var(--accent)">荣格认知功能栈：${esc(r.stack)}</div>` : ''}
+            ${r.keywords && r.keywords.length ? `<div class="keyword-pill-row" style="justify-content:flex-start">${r.keywords.map(k => `<span class="keyword-pill">✦ ${esc(k)}</span>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function renderReportView() {
+    const r = state.activeReport;
+    const q = state.activeQuiz;
+    const dims = r.dims || (q && q.dims) || [];
+    const cmp = state.compareFriend;
+    const compat = cmp ? window.ScoringEngine.computeCompatibility(r.scores, cmp.scores) : null;
+    const nextRecs = pickNextRecommendations(r.quizId);
+
+    let primaryChart = '';
+    if (r.reportKind === 'voice') {
+      primaryChart = window.ChartEngine.renderQuadrantSVG(r.voiceXY.x, r.voiceXY.y, r.voiceQuadCfg);
+    } else if (r.quadrantXY && q && q.quadrantCfg) {
+      const cmpXY = cmp ? { x: cmp.scores[0] || 50, y: cmp.scores[1] || 50 } : null;
+      primaryChart = window.ChartEngine.renderQuadrantSVG(r.quadrantXY.x, r.quadrantXY.y, q.quadrantCfg, cmpXY);
+    } else {
+      primaryChart = window.ChartEngine.renderRadarSVG(dims, r.scores, { compareScores: cmp ? cmp.scores : null });
+    }
+
+    const rightChart = r.reportKind === 'voice'
+      ? window.ChartEngine.renderVoiceSpectrumSVG(r.voiceMetrics, r.rawTelemetry)
+      : window.ChartEngine.renderSpectrumBars(dims, r.scores, cmp ? cmp.scores : null);
+
+    let tabBody = '';
+    if (state.reportTab === 'charts') {
+      tabBody = `
+        <section class="report-section">
+          <h3>${r.reportKind === 'voice' ? '二维音色坐标 × 录音室四段均衡器' : r.quadrantXY ? '二维象限 × 双向光谱' : '多维雷达 × 双向光谱'}</h3>
+          <div class="chart-grid">
+            <div>${primaryChart}</div>
+            <div>${rightChart}</div>
+          </div>
+        </section>
+
+        <section class="report-section">
+          <h3>逐维图形化拆解</h3>
+          <div class="dim-card-grid">
+            ${(r.dimBreakdown || []).map(d => `
+              <div class="dim-mini-card">
+                <div class="row-between">
+                  <strong style="font-size:13px">${esc(d.name)}</strong>
+                  <span style="font-weight:850;color:var(--accent);font-family:var(--font-mono)">${d.score}%</span>
+                </div>
+                <div class="dim-mini-bar"><div class="dim-mini-fill" style="width:${Math.max(4, Math.min(100, d.score))}%"></div></div>
+                <div class="muted" style="color:var(--ink-secondary);line-height:1.4">${esc(d.text)}</div>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    } else if (state.reportTab === 'insights') {
+      tabBody = `
+        <section class="report-section">
+          <h3>内在反差张力</h3>
+          <p class="guide-prose" style="margin:0">${esc(r.tension)}</p>
+        </section>
+
+        <section class="report-section">
+          <h3>三个真实生活切片</h3>
+          <div class="scene-grid">
+            ${(r.scenes || []).map(s => `
+              <div class="scene-box">
+                <div class="st">${esc(s.title)}</div>
+                <div class="sb">${esc(s.body)}</div>
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <section class="report-section">
+          <h3>高光天赋 · 隐秘耗电 · 今日微行动</h3>
+          <div class="scene-grid">
+            <div class="scene-box"><div class="st">天然高光</div><div class="sb">${esc(r.gift)}</div></div>
+            <div class="scene-box"><div class="st">隐秘耗电点</div><div class="sb">${esc(r.friction)}</div></div>
+            <div class="scene-box"><div class="st">今日微建议</div><div class="sb">${esc(r.advice)}</div></div>
+          </div>
+        </section>`;
+    } else {
+      tabBody = `
+        <section class="report-section" style="text-align:center">
+          <h3>专属光影票根（微信长按直接存图）</h3>
+          <div id="ticketSlot" class="poster-frame">
+            <div style="padding:36px 12px" class="muted">正在渲染 1080×1440 高清票根...</div>
+          </div>
+          <div class="poster-tip">手机端长按上方图片即可保存 · 已点亮生态缸物件「${r.artifactEmoji} ${esc(r.artifactName)}」</div>
+          <div class="hero-actions" style="justify-content:center;margin-top:12px">
+            <button class="btn-primary" id="btnCopyShareCompare">复制好友双人合盘链接</button>
+            <button class="btn-secondary" id="btnCompareDemo">与 ${esc(CFG.defaultProfile.nick)} 叠图对比</button>
+          </div>
+        </section>`;
+    }
+
+    return `
+      <div class="report-shell">
+        <div class="back-row">
+          <button class="back-btn" id="btnBackToTab">← 返回${r.reportKind === 'sim' ? '模拟器' : r.reportKind === 'voice' ? '声纹实验室' : '测验馆'}</button>
+          <button class="btn-secondary" data-go-tab="room" style="padding:6px 12px;font-size:12px;gap:5px">${ICONS.lumiDot || ''} 查看生态缸</button>
+        </div>
+
+        ${renderReportHero(r)}
+
+        ${compat ? `
+          <section class="report-section" style="border-color:rgba(242,95,115,0.35);background:linear-gradient(145deg,#FFFFFF,#FFF5F7)">
+            <div class="row-between" style="margin-bottom:5px">
+              <strong style="font-size:17px;color:var(--coral)">双人合盘 ${compat.pct}% · ${esc(compat.label)}</strong>
+              <span class="muted">蓝线=${esc(state.nick)} / 粉虚线=${esc(cmp.nick)}</span>
+            </div>
+            <p class="guide-prose" style="margin:0">${esc(compat.note)}</p>
+          </section>` : ''}
+
+        <div class="report-tabs">
+          <button class="r-tab-btn ${state.reportTab === 'charts' ? 'active' : ''}" data-rtab="charts">${ICONS.chart || ''} 图谱与维度</button>
+          <button class="r-tab-btn ${state.reportTab === 'insights' ? 'active' : ''}" data-rtab="insights">${ICONS.spark || ''} 深度洞察</button>
+          <button class="r-tab-btn ${state.reportTab === 'ticket' ? 'active' : ''}" data-rtab="ticket">${ICONS.ticket || ''} 光影票根</button>
+        </div>
+
+        ${tabBody}
+
+        <section class="report-section" style="margin-top:4px">
+          <div class="row-between" style="margin-bottom:6px">
+            <h3 style="margin:0">继续点亮下一块自我拼图</h3>
+            <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="home">查看全部 →</button>
+          </div>
+          <div class="next-link-strip">
+            ${nextRecs.map(nr => `
+              <button class="next-link-card" data-open-quiz="${nr.id}">
+                <div style="font-size:13px;font-weight:800;margin-bottom:2px">${esc(cleanTitle(nr))}</div>
+                <div class="muted">${nr.questions.length}题 · ${esc(nr.categoryLabel)}</div>
+              </button>`).join('')}
+          </div>
+        </section>
+
+        <p class="muted" style="text-align:center;margin:8px 0 4px">测不准研究所 · 仅供自我觉察与交流娱乐参考，不构成专业心理或医疗诊断。</p>
+      </div>`;
+  }
+
+  /* =========================================================================
+     MASTER RENDER & EVENT BINDING
+     ========================================================================= */
+  function render() {
+    const stage = document.getElementById('mainStage');
+    if (!stage) return;
+
+    if (state.view === 'guide') stage.innerHTML = renderGuidePage();
+    else if (state.view === 'quiz') stage.innerHTML = renderQuizStage();
+    else if (state.view === 'report') stage.innerHTML = renderReportView();
+    else if (state.view === 'sim_run') stage.innerHTML = renderSimRunner();
+    else if (state.view === 'social_editor') stage.innerHTML = renderSocialEditor();
+    else if (state.view === 'social_play') stage.innerHTML = renderSocialPlay();
+    else {
+      if (state.tab === 'home') stage.innerHTML = renderHome();
+      else if (state.tab === 'astro') stage.innerHTML = renderAstroTab();
+      else if (state.tab === 'wiki') stage.innerHTML = renderWikiTab();
+      else if (state.tab === 'voice') stage.innerHTML = renderVoiceTab();
+      else if (state.tab === 'sim') stage.innerHTML = renderSimTab();
+      else if (state.tab === 'social') stage.innerHTML = renderSocialTab();
+      else if (state.tab === 'room') stage.innerHTML = renderRoomTab();
+    }
+
+    syncNavUI();
+    bindViewEvents();
+    if (state.view === 'report' && state.reportTab === 'ticket' && state.activeReport) {
+      renderPosterAsync(state.activeReport, state.activeQuiz);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function advanceOrStay() {
+    const total = state.activeQuiz.questions.length;
+    if (state.qIndex < total - 1) {
+      setTimeout(() => {
+        state.qIndex++;
+        render();
+      }, 210);
+    } else {
+      render();
+    }
+  }
+
+  function finishQuizAndShowReport() {
+    const q = state.activeQuiz;
+    const scores = window.ScoringEngine.computeScores(q, state.answers);
+    const report = window.ScoringEngine.buildReport(q, scores);
+    state.activeReport = report;
+    state.reportTab = 'charts';
+    recordResult(report);
+    state.view = 'report';
+    render();
+  }
+
+  async function renderPosterAsync(report, quiz) {
+    const slot = document.getElementById('ticketSlot');
+    if (!slot || !window.PosterEngine) return;
+    const url = await window.PosterEngine.generateTicket(report, quiz, state.nick);
+    slot.innerHTML = `<img src="${url}" alt="测不准研究所光影票根" />`;
+  }
+
+  function bindLockSimButton() {
+    const lockSim = document.getElementById('btnLockSimReport');
+    if (!lockSim) return;
+    lockSim.onclick = () => {
+      window.AudioEngine.reveal();
+      const sim = state.activeSim;
+      const res = sim.evaluate(state.simVals);
+      let minIdx = 0;
+      res.scores.forEach((sc, i) => { if (sc < res.scores[minIdx]) minIdx = i; });
+      const dragDim = res.dims[minIdx] ? res.dims[minIdx].name : '核心变量';
+
+      const rep = {
+        reportKind: 'sim',
+        simScore: res.score,
+        simUnit: res.unit,
+        quizId: sim.id,
+        quizTitle: sim.title,
+        avatarKey: sim.avatarKey,
+        kicker: `现实推演诊断 · ${sim.shortTitle}`,
+        name: res.tier,
+        quote: res.quote,
+        tags: res.metrics.map(m => `${m.k} ${m.v}`),
+        dims: res.dims,
+        scores: res.scores,
+        tension: `综合推演得分 ${res.score}${res.unit}。当前最明显的拖累杠杆是「${dragDim}」（仅 ${res.scores[minIdx]}%），只需针对性优化这一项，整体体感就会明显回升。`,
+        scenes: [
+          { title: '现实坐标定位', body: `综合推演处于「${res.tier}」区间，${res.metrics.map(m => `${m.k}为${m.v}`).join('，')}。` },
+          { title: '第一优先杠杆', body: `当前「${dragDim}」权重得分最低（${res.scores[minIdx]}%），是眼下投入产出比最高的改善切口。` },
+          { title: '同频对照玩法', body: '切换到「光影票根」标签页长按存图，发给朋友或同事比比大家的真实水位。' }
+        ],
+        gift: '你愿意用透明参数直面现实，而不是靠模糊焦虑内耗。',
+        friction: '单一指标过高时容易掩盖隐性情绪成本，建议每季度回来复测一次。',
+        advice: `本周先盯住「${dragDim}」这一条滑块，设定一个可量化改善 10% 的小动作。`,
+        artifactName: sim.artifactName,
+        artifactEmoji: sim.artifactEmoji,
+        dimBreakdown: res.dims.map((d, i) => ({
+          name: d.name,
+          short: d.short,
+          score: res.scores[i],
+          text: i === minIdx ? `当前主要短板项（${res.scores[i]}%），优先改善此项收益最高。` : `当前分项表现 ${res.scores[i]}%。`
+        }))
+      };
+      state.activeQuiz = null;
+      state.activeReport = rep;
+      state.reportTab = 'charts';
+      state.compareFriend = null;
+      recordResult(rep);
+      state.view = 'report';
+      render();
+    };
+  }
+
+  function bindViewEvents() {
+    // Search input
+    const searchEl = document.getElementById('searchInput');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+        const fresh = document.getElementById('searchInput');
+        if (fresh) { fresh.focus(); fresh.setSelectionRange(fresh.value.length, fresh.value.length); }
+      });
+    }
+    const clearBtn = document.getElementById('btnClearSearch');
+    if (clearBtn) clearBtn.onclick = () => { state.search = ''; render(); };
+
+    // Mood / Category tabs
+    document.querySelectorAll('[data-mood]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.search = '';
+        state.mood = btn.getAttribute('data-mood');
+        render();
+      };
+    });
+
+    // Report 3-tab switcher
+    document.querySelectorAll('[data-rtab]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.reportTab = btn.getAttribute('data-rtab');
+        render();
+      };
+    });
+
+    // Astro & I-Ching bindings
+    ['astroYear', 'astroMonth', 'astroDay', 'astroShichen'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.onchange = () => {
+        state.astroInput = {
+          year: Number(document.getElementById('astroYear').value) || 1998,
+          month: Number(document.getElementById('astroMonth').value) || 6,
+          day: Number(document.getElementById('astroDay').value) || 18,
+          shichen: Number(document.getElementById('astroShichen').value) || 6
+        };
+        window.AudioEngine.tap();
+        render();
+      };
+    });
+    const hexInp = document.getElementById('hexQuestionInput');
+    if (hexInp) hexInp.oninput = (e) => { state.hexQuestion = e.target.value; };
+    const drawHex = document.getElementById('btnDrawHex');
+    if (drawHex) {
+      drawHex.onclick = () => {
+        window.AudioEngine.reveal();
+        state.activeHex = ASTRO.drawHexagram(state.hexQuestion + Math.random());
+        render();
+      };
+    }
+
+    // Wiki bindings
+    document.querySelectorAll('[data-wikicat]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.wikiCat = btn.getAttribute('data-wikicat');
+        render();
+      };
+    });
+    document.querySelectorAll('[data-wiki-toggle]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        const id = btn.getAttribute('data-wiki-toggle');
+        state.wikiOpenId = state.wikiOpenId === id ? null : id;
+        render();
+      };
+    });
+
+    // Open Quiz Guide
+    document.querySelectorAll('[data-open-quiz]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        const id = btn.getAttribute('data-open-quiz');
+        const found = QUIZZES.find(x => x.id === id);
+        if (!found) return;
+        state.activeQuiz = found;
+        state.answers = [];
+        state.qIndex = 0;
+        state.compareFriend = null;
+        state.view = 'guide';
+        render();
+      };
+    });
+
+    // Switch tab buttons inside content
+    document.querySelectorAll('[data-go-tab]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.tab = btn.getAttribute('data-go-tab');
+        state.view = 'tab';
+        render();
+      };
+    });
+
+    // Interactive LUMI poke
+    const heroLumi = document.getElementById('heroLumiBtn');
+    if (heroLumi) {
+      heroLumi.onclick = () => {
+        window.AudioEngine.lumiPoke();
+        state.lumiMsgIdx++;
+        const line = document.getElementById('heroLumiLine');
+        if (line) line.textContent = CAT.lumiLines[state.lumiMsgIdx % CAT.lumiLines.length];
+      };
+    }
+    const roomLumi = document.getElementById('roomLumiBtn');
+    if (roomLumi) {
+      roomLumi.onclick = () => {
+        window.AudioEngine.lumiPoke();
+        state.lumiMsgIdx++;
+        const line = document.getElementById('roomLumiLine');
+        if (line) line.textContent = CAT.lumiLines[state.lumiMsgIdx % CAT.lumiLines.length];
+      };
+    }
+
+    // Back button
+    const backTab = document.getElementById('btnBackToTab');
+    if (backTab) backTab.onclick = () => { window.AudioEngine.back(); state.view = 'tab'; render(); };
+
+    // Start quiz from guide
+    const startBtn = document.getElementById('btnStartQuiz');
+    if (startBtn) {
+      startBtn.onclick = () => {
+        window.AudioEngine.unlock();
+        window.AudioEngine.tap();
+        state.view = 'quiz';
+        render();
+      };
+    }
+
+    // Prev question
+    const prevQ = document.getElementById('btnPrevQ');
+    if (prevQ) {
+      prevQ.onclick = () => {
+        window.AudioEngine.back();
+        if (state.qIndex > 0) { state.qIndex--; render(); }
+        else { state.view = 'guide'; render(); }
+      };
+    }
+
+    // Engine 1: Likert slide + click fallback
+    const likertTrack = document.getElementById('likertTrack');
+    if (likertTrack) {
+      window.GestureEngine.bindLikertSlide(
+        likertTrack,
+        (val) => {
+          likertTrack.querySelectorAll('.likert-node').forEach(n => {
+            n.classList.toggle('active', Number(n.getAttribute('data-lv')) === val);
+          });
+        },
+        (val) => {
+          state.answers[state.qIndex] = val;
+          advanceOrStay();
+        }
+      );
+    }
+
+    // Engine 2: Swipe dual cards
+    const swipeStage = document.getElementById('swipeStage');
+    if (swipeStage) {
+      window.GestureEngine.bindSwipeDual(swipeStage, (dir) => {
+        state.answers[state.qIndex] = dir;
+        advanceOrStay();
+      });
+      swipeStage.querySelectorAll('[data-swipe-pick]').forEach(btn => {
+        btn.onclick = () => {
+          const dir = btn.getAttribute('data-swipe-pick');
+          window.AudioEngine.swipe(dir === 'L' ? 'left' : 'right');
+          state.answers[state.qIndex] = dir;
+          advanceOrStay();
+        };
+      });
+    }
+
+    // Engine 3 & Scale: Option cards
+    document.querySelectorAll('[data-opt-pick]').forEach(btn => {
+      btn.onclick = () => {
+        const oi = Number(btn.getAttribute('data-opt-pick'));
+        window.AudioEngine.select(oi + 1);
+        state.answers[state.qIndex] = oi;
+        advanceOrStay();
+      };
+    });
+
+    // 750ms Ritual Reveal
+    const ritualBtn = document.getElementById('ritualBtn');
+    if (ritualBtn) {
+      window.GestureEngine.bindLongPressRitual(ritualBtn, document.getElementById('ritualFill'), finishQuizAndShowReport);
+    }
+    const instantBtn = document.getElementById('btnInstantReveal');
+    if (instantBtn) instantBtn.onclick = () => { window.AudioEngine.reveal(); finishQuizAndShowReport(); };
+
+    // Voice Studio bindings
+    const nextScript = document.getElementById('btnNextScript');
+    if (nextScript) nextScript.onclick = () => { window.AudioEngine.tap(); state.voiceScriptIdx++; render(); };
+    const toggleVoiceMode = document.getElementById('btnToggleVoiceMode');
+    if (toggleVoiceMode) toggleVoiceMode.onclick = () => { window.AudioEngine.tap(); state.voiceSilentMode = !state.voiceSilentMode; render(); };
+
+    document.querySelectorAll('.voice-silent-range').forEach(inp => {
+      inp.oninput = (e) => {
+        const k = Number(inp.getAttribute('data-vk'));
+        state.voiceSilentAns[k] = Number(e.target.value);
+        inp.previousElementSibling.lastElementChild.textContent = e.target.value;
+      };
+    });
+    const finishVoiceSilent = document.getElementById('btnFinishVoiceSilent');
+    if (finishVoiceSilent) {
+      finishVoiceSilent.onclick = () => {
+        window.AudioEngine.reveal();
+        const [pitch, brightness, cadence, warmth] = state.voiceSilentAns;
+        const rep = window.VoiceEngine.buildVoiceReport({ pitch, brightness, cadence, warmth }, '听觉直觉标定');
+        state.activeQuiz = null;
+        state.activeReport = rep;
+        state.reportTab = 'charts';
+        state.compareFriend = null;
+        recordResult(rep);
+        state.view = 'report';
+        render();
+      };
+    }
+
+    const micBtn = document.getElementById('btnStartVoice');
+    if (micBtn) {
+      micBtn.onclick = async () => {
+        window.AudioEngine.unlock();
+        if (micBtn.classList.contains('recording')) return;
+        micBtn.classList.add('recording');
+        micBtn.innerHTML = '采集中<br>5.0s';
+        const statusEl = document.getElementById('voiceStatus');
+        const canvasEl = document.getElementById('voiceCanvas');
+        const telHz = document.getElementById('telHz');
+        const telCent = document.getElementById('telCent');
+        const telCad = document.getElementById('telCad');
+        const telWarm = document.getElementById('telWarm');
+
+        await window.VoiceEngine.startRecording(
+          canvasEl,
+          (pct, tel) => {
+            const left = Math.max(0, (5 * (1 - pct))).toFixed(1);
+            micBtn.innerHTML = `采集中<br>${left}s`;
+            if (statusEl) statusEl.textContent = '实时提取基频与泛音谱中...';
+            if (tel && telHz && tel.liveHz) telHz.textContent = `${tel.liveHz} Hz`;
+            if (tel && telCent && tel.liveCentroidHz) telCent.textContent = `${tel.liveCentroidHz} Hz`;
+            if (tel && telCad) telCad.textContent = `${tel.speechPct}%`;
+            if (tel && telWarm) telWarm.textContent = `${tel.warmthPct}%`;
+          },
+          (metrics) => {
+            micBtn.classList.remove('recording');
+            window.AudioEngine.reveal();
+            const rep = window.VoiceEngine.buildVoiceReport(metrics, '实时 Web Audio 采样');
+            state.activeQuiz = null;
+            state.activeReport = rep;
+            state.reportTab = 'charts';
+            state.compareFriend = null;
+            recordResult(rep);
+            state.view = 'report';
+            render();
+          },
+          (errMsg) => {
+            micBtn.classList.remove('recording');
+            micBtn.innerHTML = '开始<br>采样 5s';
+            if (statusEl) statusEl.textContent = errMsg;
+            toast('可切换下方听觉直觉模式继续体验');
+          }
+        );
+      };
+    }
+
+    // Simulator bindings
+    document.querySelectorAll('[data-open-sim]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        const sim = SIMS.find(x => x.id === btn.getAttribute('data-open-sim'));
+        if (!sim) return;
+        state.activeSim = sim;
+        state.simVals = {};
+        sim.sliders.forEach(s => { state.simVals[s.key] = s.val; });
+        state.view = 'sim_run';
+        render();
+      };
+    });
+    document.querySelectorAll('.sim-live-input').forEach(inp => {
+      inp.oninput = (e) => {
+        const k = inp.getAttribute('data-skey');
+        const unit = inp.getAttribute('data-unit') || '';
+        state.simVals[k] = Number(e.target.value);
+        const valPill = document.getElementById('simVal_' + k);
+        if (valPill) valPill.textContent = `${state.simVals[k]}${unit}`;
+        const panel = document.getElementById('simGaugePanel');
+        if (panel && state.activeSim) {
+          const res = state.activeSim.evaluate(state.simVals);
+          panel.innerHTML = renderSimGaugeInner(state.activeSim, res);
+          bindLockSimButton();
+        }
+        window.AudioEngine.slideTick(3);
+      };
+    });
+    bindLockSimButton();
+
+    // Social Lab bindings
+    document.querySelectorAll('[data-open-social-tpl]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        const tpl = SOCIAL_TPLS.find(t => t.id === btn.getAttribute('data-open-social-tpl'));
+        if (!tpl) return;
+        state.socialDraft = {
+          title: tpl.title,
+          author: state.nick,
+          questions: JSON.parse(JSON.stringify(tpl.questions))
+        };
+        state.view = 'social_editor';
+        render();
+      };
+    });
+    const socTitle = document.getElementById('socTitleInput');
+    if (socTitle) socTitle.oninput = (e) => { state.socialDraft.title = e.target.value; };
+    const socAuthor = document.getElementById('socAuthorInput');
+    if (socAuthor) socAuthor.oninput = (e) => { state.socialDraft.author = e.target.value; };
+    document.querySelectorAll('.soc-q-input').forEach(inp => {
+      inp.oninput = (e) => { state.socialDraft.questions[Number(inp.getAttribute('data-qi'))].q = e.target.value; };
+    });
+    document.querySelectorAll('.soc-ans-btn').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.select(4);
+        state.socialDraft.questions[Number(btn.getAttribute('data-qi'))].ans = Number(btn.getAttribute('data-oi'));
+        render();
+      };
+    });
+    const genChal = document.getElementById('btnGenChallengeLink');
+    if (genChal) {
+      genChal.onclick = () => {
+        window.AudioEngine.reveal();
+        const url = window.SocialEngine.buildChallengeUrl(state.socialDraft);
+        copyText(url, '互考问卷链接已复制！发给 TA 即可直接答题');
+      };
+    }
+    document.querySelectorAll('.soc-play-opt').forEach(btn => {
+      btn.onclick = () => {
+        if (state.socialPlay.finished) return;
+        window.AudioEngine.select(3);
+        state.socialPlayAns[Number(btn.getAttribute('data-qi'))] = Number(btn.getAttribute('data-oi'));
+        render();
+      };
+    });
+    const submitPlay = document.getElementById('btnSubmitSocialPlay');
+    if (submitPlay) {
+      submitPlay.onclick = () => {
+        window.AudioEngine.reveal();
+        state.socialPlay.finished = true;
+        render();
+      };
+    }
+
+    const copyBlind = document.getElementById('btnCopyBlindLink');
+    if (copyBlind) {
+      copyBlind.onclick = () => {
+        window.AudioEngine.tap();
+        const latestMbti = state.history.find(h => h.quizId === 'mbti-deep' || h.quizId === 'mbti-quick');
+        const url = window.SocialEngine.buildBlindMbtiUrl(state.nick, latestMbti ? latestMbti.scores : CFG.defaultProfile.scores);
+        copyText(url, '好友盲评链接已复制！丢进微信群试试');
+      };
+    }
+    const demoCompare = document.getElementById('btnDemoCompare');
+    if (demoCompare) {
+      demoCompare.onclick = () => {
+        window.AudioEngine.reveal();
+        const mbti = QUIZZES.find(x => x.id === 'mbti-deep');
+        const selfScores = [42, 74, 62, 68, 58];
+        state.activeQuiz = mbti;
+        state.activeReport = window.ScoringEngine.buildReport(mbti, selfScores);
+        state.reportTab = 'charts';
+        state.compareFriend = { nick: CFG.defaultProfile.nick, scores: CFG.defaultProfile.scores };
+        state.view = 'report';
+        render();
+      };
+    }
+
+    // Report Share & Compare
+    const copyCmp = document.getElementById('btnCopyShareCompare');
+    if (copyCmp) {
+      copyCmp.onclick = () => {
+        window.AudioEngine.tap();
+        const url = window.SocialEngine.buildCompareUrl(state.activeReport.quizId, state.activeReport.scores, state.nick);
+        copyText(url, '双人合盘链接已复制，发给好友测完即刻叠图！');
+      };
+    }
+    const cmpDemo = document.getElementById('btnCompareDemo');
+    if (cmpDemo) {
+      cmpDemo.onclick = () => {
+        window.AudioEngine.tap();
+        const len = (state.activeReport.scores || []).length;
+        const demoScores = Array.from({ length: len }, (_, i) => CFG.defaultProfile.scores[i % CFG.defaultProfile.scores.length]);
+        state.compareFriend = { nick: CFG.defaultProfile.nick, scores: demoScores };
+        state.reportTab = 'charts';
+        render();
+      };
+    }
+
+    // Terrarium Room bindings
+    const saveNick = document.getElementById('btnSaveNick');
+    if (saveNick) {
+      saveNick.onclick = () => {
+        const val = (document.getElementById('nickInput').value || '').trim();
+        if (!val) return;
+        state.nick = val;
+        saveStorage();
+        window.AudioEngine.tap();
+        toast(`昵称已更新为「${val}」`);
+        render();
+      };
+    }
+    const genPassport = document.getElementById('btnGenPassport');
+    if (genPassport) {
+      genPassport.onclick = async () => {
+        window.AudioEngine.reveal();
+        const wrap = document.getElementById('passportPreviewWrap');
+        if (!wrap) return;
+        wrap.innerHTML = `<div class="muted" style="text-align:center;padding:16px">正在绘制 1080×1440 全维人格护照...</div>`;
+        const synth = window.ScoringEngine.synthesizeCrossTests(state.history);
+        const url = await window.PosterEngine.generatePassportPoster(state.history, state.nick, synth);
+        wrap.innerHTML = `<div class="poster-frame" style="margin-top:12px"><img src="${url}" alt="全维人格护照" /></div><div class="poster-tip">长按上方护照即可保存分享</div>`;
+      };
+    }
+    const expBtn = document.getElementById('btnExportJson');
+    if (expBtn) {
+      expBtn.onclick = () => {
+        const blob = new Blob([JSON.stringify({ nick: state.nick, history: state.history }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `unsure-lab-5.0-${state.nick}.json`;
+        a.click();
+        toast('已导出 JSON 本地备份');
+      };
+    }
+    const clrBtn = document.getElementById('btnClearHistory');
+    if (clrBtn) {
+      clrBtn.onclick = () => {
+        if (!confirm('确定清空本地所有观测记录与生态缸物件吗？')) return;
+        state.history = [];
+        saveStorage();
+        toast('已重置生态缸');
+        render();
+      };
+    }
+  }
+
+  function initGlobalShell() {
+    document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.AudioEngine.unlock();
+        window.AudioEngine.tap();
+        state.tab = btn.getAttribute('data-tab');
+        state.view = 'tab';
+        render();
+      });
+    });
+
+    const brandBtn = document.getElementById('brandHomeBtn');
+    if (brandBtn) {
+      brandBtn.addEventListener('click', () => {
+        window.AudioEngine.tap();
+        state.tab = 'home';
+        state.view = 'tab';
+        render();
+      });
+    }
+
+    const sfxBtn = document.getElementById('btnSfx');
+    if (sfxBtn) {
+      sfxBtn.addEventListener('click', () => {
+        const on = window.AudioEngine.toggleSfx();
+        syncNavUI();
+        toast(on ? '交互音效已开启' : '交互音效已静音');
+      });
+    }
+    const bgmBtn = document.getElementById('btnBgm');
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', () => {
+        const on = window.AudioEngine.toggleBgm();
+        syncNavUI();
+        toast(on ? '微光氛围 BGM 已开启' : '氛围 BGM 已关闭');
+      });
+    }
+
+    const intent = window.SocialEngine.parseUrlIntent();
+    if (intent) {
+      if (intent.type === 'challenge') {
+        state.socialPlay = { ...intent.payload, finished: false };
+        state.socialPlayAns = [];
+        state.view = 'social_play';
+      } else if (intent.type === 'blind_mbti') {
+        const q = QUIZZES.find(x => x.id === 'mbti-blind');
+        if (q) {
+          state.activeQuiz = q;
+          state.compareFriend = { nick: intent.nick, scores: intent.selfScores };
+          state.view = 'guide';
+          toast(`正在为「${intent.nick}」进行好友盲评观测`);
+        }
+      } else if (intent.type === 'compare') {
+        const q = QUIZZES.find(x => x.id === intent.quizId);
+        if (q) {
+          state.activeQuiz = q;
+          state.compareFriend = { nick: intent.friendNick, scores: intent.friendScores };
+          state.view = 'guide';
+          toast(`测完后将自动与「${intent.friendNick}」生成双人合盘`);
+        }
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadStorage();
+    initGlobalShell();
+    render();
+  });
+})();

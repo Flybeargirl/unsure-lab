@@ -1,0 +1,15 @@
+# Temp files
+_*.js
+_*.png
+chrome_v/
+_chrome_*/
+
+# Backups
+*_backup_*/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
