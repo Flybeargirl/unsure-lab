@@ -181,6 +181,7 @@
     SHICHEN,
     HEXAGRAMS,
     computeEasternProfile,
-    drawHexagram
+    drawHexagram,
+    getZodiac
   };
 })();

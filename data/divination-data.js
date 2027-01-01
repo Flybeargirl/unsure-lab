@@ -1,0 +1,112 @@
+/**
+ * UNSURE LAB 8.0 · 轻占卜仪式馆数据（大阿卡纳塔罗 + 灵签答书）
+ * 纯本地数据 · 结果仅供自我觉察与娱乐参考，不构成专业心理或医疗诊断。
+ */
+(function () {
+  const TAROT = [
+    { id: 'fool', num: 0, name: '愚者', en: 'The Fool', keywords: '开始 · 跳跃 · 天真', upright: '把犹豫留在岸上，轻装跳下去。', reversed: '冲动不是勇气，先看清悬崖在哪。' },
+    { id: 'magician', num: 1, name: '魔术师', en: 'The Magician', keywords: '创造 · 专注 · 万事俱备', upright: '工具都在你手里，缺的只是「现在就开始」。', reversed: '点子多落地少，先挑一件做深。' },
+    { id: 'priestess', num: 2, name: '女祭司', en: 'The High Priestess', keywords: '直觉 · 静默 · 暗流', upright: '答案在安静处，别用噪音盖过它。', reversed: '过度内耗，先让身体动起来。' },
+    { id: 'empress', num: 3, name: '皇后', en: 'The Empress', keywords: '滋养 · 丰盛 · 生长', upright: '好事正在自然发生，别催熟它。', reversed: '照顾别人之前，先喂饱自己。' },
+    { id: 'emperor', num: 4, name: '皇帝', en: 'The Emperor', keywords: '结构 · 掌控 · 边界', upright: '立好规则，混乱自然退场。', reversed: '控制欲过载，松绑一点反而更强。' },
+    { id: 'hierophant', num: 5, name: '教皇', en: 'The Hierophant', keywords: '传统 · 指引 · 传承', upright: '向有经验的人请教，少走弯路。', reversed: '别被「应该」绑架，你可以自成一派。' },
+    { id: 'lovers', num: 6, name: '恋人', en: 'The Lovers', keywords: '选择 · 契合 · 真心', upright: '忠于内心的选择，契合感会自己浮现。', reversed: '别用别人的尺子量自己的幸福。' },
+    { id: 'chariot', num: 7, name: '战车', en: 'The Chariot', keywords: '前进 · 意志 · 胜利', upright: '方向定了就别回头，踩油门。', reversed: '方向没定就猛冲，只会绕远路。' },
+    { id: 'strength', num: 8, name: '力量', en: 'Strength', keywords: '温柔 · 驯服 · 韧性', upright: '真正的强大，是温柔地坚持。', reversed: '疲惫不是失败，允许自己歇一歇。' },
+    { id: 'hermit', num: 9, name: '隐者', en: 'The Hermit', keywords: '独处 · 内省 · 提灯', upright: '一个人待会儿，答案会自己浮上来。', reversed: '别把「独处」变成「孤岛」。' },
+    { id: 'wheel', num: 10, name: '命运之轮', en: 'Wheel of Fortune', keywords: '转机 · 循环 · 顺势', upright: '风来了，借力比对抗划算。', reversed: '低谷是循环的一部分，别急着判终身。' },
+    { id: 'justice', num: 11, name: '正义', en: 'Justice', keywords: '平衡 · 因果 · 清算', upright: '把账算清，关系才清爽。', reversed: '别只算别人的账，先看看自己的。' },
+    { id: 'hangedman', num: 12, name: '倒吊人', en: 'The Hanged Man', keywords: '换视角 · 暂停 · 顿悟', upright: '换个角度看，卡住的事就通了。', reversed: '别用「等一等」逃避必须做的决定。' },
+    { id: 'death', num: 13, name: '死神', en: 'Death', keywords: '结束 · 重生 · 断舍', upright: '旧的结束，是新的入场券。', reversed: '拖着的旧事物，比想象中更耗电。' },
+    { id: 'temperance', num: 14, name: '节制', en: 'Temperance', keywords: '调和 · 耐心 · 中道', upright: '慢火细炖，比猛攻更入味。', reversed: '节奏失衡了，先找回日常秩序。' },
+    { id: 'devil', num: 15, name: '恶魔', en: 'The Devil', keywords: '执念 · 依赖 · 锁链', upright: '看清那根锁链，其实没上锁。', reversed: '承认欲望不丢人，被欲望牵着走才累。' },
+    { id: 'tower', num: 16, name: '高塔', en: 'The Tower', keywords: '剧变 · 崩塌 · 真相', upright: '塌的是幻觉，留下的是真东西。', reversed: '预警已经出现，别再硬撑旧结构。' },
+    { id: 'star', num: 17, name: '星星', en: 'The Star', keywords: '希望 · 疗愈 · 灵感', upright: '低谷之后，星星才看得见。', reversed: '别把希望外包给别人，自己点灯。' },
+    { id: 'moon', num: 18, name: '月亮', en: 'The Moon', keywords: '迷雾 · 潜意识 · 梦境', upright: '看不清的时候，先分清「事实」和「想象」。', reversed: '焦虑在放大事实，写下来会减半。' },
+    { id: 'sun', num: 19, name: '太阳', en: 'The Sun', keywords: '喜悦 · 坦荡 · 圆满', upright: '大大方方晒出来，光明正大赢。', reversed: '别把开心藏起来，分享会加倍。' },
+    { id: 'judgement', num: 20, name: '审判', en: 'Judgement', keywords: '召唤 · 清算 · 觉醒', upright: '听见内心的召唤，就别再装没听见。', reversed: '别拿旧账审判现在的自己。' },
+    { id: 'world', num: 21, name: '世界', en: 'The World', keywords: '完成 · 整合 · 圆满', upright: '这一章可以翻篇了，带着收获出发。', reversed: '差最后一块拼图，补上它。' }
+  ];
+
+  const CATS = [
+    { id: 'love', name: '感情', emoji: '💗' },
+    { id: 'career', name: '事业', emoji: '🚀' },
+    { id: 'life', name: '生活', emoji: '🌿' },
+    { id: 'wealth', name: '财运', emoji: '🧧' },
+    { id: 'health', name: '身心', emoji: '🫧' }
+  ];
+
+  const ANSWERS = [
+    { cat: 'love', title: '春风信', verse: '桃花不赶路，它只是刚好同路。', advice: '别追着关系跑，把自己过好的人自带引力。' },
+    { cat: 'love', title: '月下帖', verse: '你等的不是那个人，是敢伸手的那一刻。', advice: '把「如果 TA 主动」换成「我先递一杯水」。' },
+    { cat: 'love', title: '合卺签', verse: '同频的人，连沉默都不尴尬。', advice: '别用改变自己去留住谁，筛选比打磨省力。' },
+    { cat: 'love', title: '鹊桥令', verse: '距离考验的不是爱，是表达。', advice: '异地期把「有空吗」换成具体的小约定。' },
+    { cat: 'love', title: '旧梦笺', verse: '放不下的不是人，是没说完的话。', advice: '给过去写一封不寄出的信，然后合上。' },
+    { cat: 'love', title: '同心锁', verse: '爱是动词，不是名词。', advice: '今天做一件让 TA 感到「被看见」的小事。' },
+    { cat: 'love', title: '红线引', verse: '缘分像地铁，错过一班还有下一班。', advice: '别把一次拒绝当终身判决。' },
+    { cat: 'love', title: '并蒂莲', verse: '最好的关系，是各自发光又互相照亮。', advice: '保留各自的爱好，边界感就是新鲜感。' },
+    { cat: 'love', title: '重逢契', verse: '兜兜转转，答案还是那一句。', advice: '旧人旧事回访前，先确认自己已经往前走。' },
+    { cat: 'love', title: '两小无猜', verse: '心动是本能，相处是选择。', advice: '把「喜欢」落实成「每周一次共同的小事」。' },
+    { cat: 'love', title: '长相思', verse: '想念不必说出口，行动就是回音。', advice: '想联系就联系，别让「赌气」赢了「想念」。' },
+    { cat: 'love', title: '红绳记', verse: '承诺不在婚礼上兑现，在 everyday。', advice: '把大承诺拆成小约定，一个个打勾。' },
+    { cat: 'love', title: '比翼签', verse: '吵架不可怕，怕的是不吵也不说。', advice: '把「你总是」换成「我感觉」，冲突降温一半。' },
+    { cat: 'love', title: '定情物', verse: '仪式感不是贵，是「我记得你」。', advice: '今天给在意的人发一条只属于 TA 的消息。' },
+    { cat: 'love', title: '百年好', verse: '爱是慢慢看清楚后，依然选择。', advice: '别在热恋期做重大承诺，热度会退，选择不会。' },
+    { cat: 'love', title: '月老笺', verse: '强扭的瓜不甜，顺水的船不慢。', advice: '把「我要 TA」换成「我们是否合适」。' },
+    { cat: 'career', title: '青云梯', verse: '你的积累正在被看见，别在这个节骨眼收手。', advice: '主动汇报一次成果，让好运气找到你。' },
+    { cat: 'career', title: '点将令', verse: '机会偏爱已经准备好的人。', advice: '把想做的事拆成今天能做的 10 分钟。' },
+    { cat: 'career', title: '磨剑石', verse: '低谷不是终点，是淬火。', advice: '复盘一次失败，找出其中一个可复用的经验。' },
+    { cat: 'career', title: '顺风帆', verse: '风来了就张帆，别在岸上调船。', advice: '本周主动争取一次「露脸」的机会。' },
+    { cat: 'career', title: '跳槽契', verse: '换赛道之前，先确认是路不平还是鞋不合脚。', advice: '列一张「必须离开」和「可以留下」的清单。' },
+    { cat: 'career', title: '伯乐帖', verse: '被看见的前提，是先把自己摊开。', advice: '更新一次作品集/简历，让实力可检索。' },
+    { cat: 'career', title: '独木桥', verse: '压力大的时候，砍需求比加时间有效。', advice: '把「必须全都要」降级为「先交付 80%」。' },
+    { cat: 'career', title: '金榜题', verse: '努力会延迟，但不会缺席。', advice: '把目标写下来贴在视线内，本周打卡一次。' },
+    { cat: 'career', title: '薪火传', verse: '教别人一次，自己懂十次。', advice: '把最熟的东西讲给一个人听，卡点会现形。' },
+    { cat: 'career', title: '面试符', verse: '面试官问的不是答案，是你思考的方式。', advice: '用 STAR 结构准备三个自己的故事。' },
+    { cat: 'career', title: '回炉签', verse: '学新东西不丢人，停在原地才亏。', advice: '报名一门小课，给「学习」一个固定时段。' },
+    { cat: 'career', title: '创业令', verse: '先验证，再投入；先小步，再大步。', advice: '用一周做一个最小可行版本，别憋大招。' },
+    { cat: 'career', title: '贵人引', verse: '贵人不是等来的，是「值得帮」吸引来的。', advice: '帮别人一个小忙，贵人常在受益者名单里。' },
+    { cat: 'career', title: '工位安', verse: '把工位理顺，把心绪理顺。', advice: '今天清理一次桌面和收件箱，微小的秩序感。' },
+    { cat: 'career', title: '加薪券', verse: '谈薪之前，先把成果变成数字。', advice: '整理三个可量化的贡献，约个正式谈的时间。' },
+    { cat: 'career', title: '卷王解', verse: '内卷的解药，是差异化。', advice: '找一件别人懒得做、你做起来有快感的事。' },
+    { cat: 'life', title: '晴雨伞', verse: '生活不是等雨停，是学会在雨里散步。', advice: '给一个「糟糕计划」准备一个 B 方案。' },
+    { cat: 'life', title: '慢递信', verse: '好东西都在来的路上，包括你自己的状态。', advice: '今天留 20 分钟什么都不干地待着。' },
+    { cat: 'life', title: '搬家契', verse: '换环境之前，先换的是心里的杂物。', advice: '断舍离三件物品，问问自己「留着为什么」。' },
+    { cat: 'life', title: '旅人帖', verse: '陌生感是重启系统最便宜的方式。', advice: '去一条没走过的路回家，换个视角看日常。' },
+    { cat: 'life', title: '烟火签', verse: '幸福藏在具体的小事里。', advice: '今晚认真做一顿饭，别刷手机地吃完。' },
+    { cat: 'life', title: '邻里约', verse: '附近的三公里，藏着生活的答案。', advice: '认识一个新邻居，或常去的小店老板。' },
+    { cat: 'life', title: '宠物缘', verse: '被需要的感觉，是治愈的一部分。', advice: '照顾一个生命，植物也行。' },
+    { cat: 'life', title: '老友书', verse: '别让「改天」变成「再也不」。', advice: '今天给一位老朋友发条不用礼貌回复的消息。' },
+    { cat: 'life', title: '夜航灯', verse: '睡好觉，比任何鸡汤都管用。', advice: '今晚提前一小时放下手机。' },
+    { cat: 'life', title: '晨光券', verse: '把早晨还给自己，一天就赢了一半。', advice: '醒来后先喝水再看手机，给大脑 10 分钟缓冲。' },
+    { cat: 'life', title: '四季账', verse: '允许自己「没在进步」，停下来也是节奏。', advice: '列一张「什么都不做也值得」的清单。' },
+    { cat: 'life', title: '归乡签', verse: '根不是地址，是让你放松的那口气。', advice: '给家人打一个电话，不谈正事。' },
+    { cat: 'life', title: '即兴派', verse: '计划外的快乐，往往最难忘。', advice: '本周故意取消一个「应该」，做一个「想」。' },
+    { cat: 'life', title: '旧物缘', verse: '旧物是时间的存折。', advice: '翻出一件老物件，给它拍张照记个故事。' },
+    { cat: 'life', title: '周末帖', verse: '休息不是奖励，是必需品。', advice: '给周末安排一件「只取悦自己」的事。' },
+    { cat: 'life', title: '小确幸', verse: '幸福的能力，是注意力的分配。', advice: '睡前写下今天三个具体的好瞬间。' },
+    { cat: 'life', title: '新技能', verse: '玩着学，学着玩，最不易弃坑。', advice: '学一样「没用但好玩」的东西。' },
+    { cat: 'wealth', title: '聚宝匣', verse: '小钱攒得住，大钱才敢来。', advice: '设一个自动转存的零钱计划。' },
+    { cat: 'wealth', title: '开源签', verse: '主动要价的人，先赢一半。', advice: '把技能清单写下来，挑一项去报价。' },
+    { cat: 'wealth', title: '节流契', verse: '省钱的最高级，是分清「想要」和「需要」。', advice: '今晚复盘一笔非必要开销，问三个为什么。' },
+    { cat: 'wealth', title: '投资帖', verse: '不懂的钱，宁可睡在活期里。', advice: '给「不懂的投资」设一条铁律：不碰。' },
+    { cat: 'wealth', title: '记账本', verse: '看不见的钱流，是焦虑的最大来源。', advice: '连续记账 7 天，流向会自己现形。' },
+    { cat: 'wealth', title: '副业令', verse: '副业的第一性原理是兴趣×技能×市场。', advice: '列出三个交集点，选最小的一个试跑两周。' },
+    { cat: 'wealth', title: '意外财', verse: '横财考验的是你已有的秩序。', advice: '先建应急金，再谈其他。' },
+    { cat: 'wealth', title: '分期符', verse: '分期免息不等于免费。', advice: '付款前默念一句：这是我第几次为它心动。' },
+    { cat: 'health', title: '深呼吸', verse: '焦虑是吸多了，呼少了。', advice: '做三次 4-7-8 呼吸：吸 4 秒，屏 7 秒，呼 8 秒。' },
+    { cat: 'health', title: '早睡帖', verse: '熬夜偷走的，是明天的清醒。', advice: '把手机充电器移出卧室一步的距离。' },
+    { cat: 'health', title: '喝水签', verse: '很多疲惫，只是渴了。', advice: '桌上放个大水杯，今天喝满 8 杯。' },
+    { cat: 'health', title: '拉伸契', verse: '久坐的痛，是身体在举手。', advice: '每 50 分钟起身一次，接杯水走两步。' },
+    { cat: 'health', title: '情绪出口', verse: '情绪需要出口，不是隔断。', advice: '写三行「我最近烦的是……」，写完撕掉也行。' },
+    { cat: 'health', title: '晒太阳', verse: '免费的维生素 D，别浪费。', advice: '中午晒 10 分钟太阳，比咖啡提神。' },
+    { cat: 'health', title: '散步令', verse: '想不通的事，散步时自己解开。', advice: '今晚不带耳机散步 15 分钟。' },
+    { cat: 'health', title: '体检帖', verse: '预防一次的花费，是治疗一次的零头。', advice: '把拖着的体检约上日历，别再改期。' }
+  ];
+
+  window.UNSURE_DIVINATION = {
+    tarot: TAROT,
+    answerCats: CATS,
+    answers: ANSWERS
+  };
+})();

@@ -1,11 +1,11 @@
 {
-  "name": "测不准研究所 · UNSURE LAB 7.2.1",
+  "name": "测不准研究所 · UNSURE LAB 8.0",
   "short_name": "测不准研究所",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FAF8F4",
   "theme_color": "#FAF8F4",
-  "description": "永久免费、0广告、0登录。102套全维心理与社会观察测验、5大现实推演驾驶舱、星象历法、42篇心理科普馆与声纹实验室。",
+  "description": "永久免费、0广告、0登录。102套全维心理测验、星座殿堂、生肖图腾馆、占卜仪式馆、现实推演与声纹实验室、42篇心理科普馆与微光生态缸。",
   "icons": [
     {
       "src": "./favicon.svg",

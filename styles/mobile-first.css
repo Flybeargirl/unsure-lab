@@ -2413,3 +2413,452 @@ button.muted[data-open-persona] {
 .wiki-disclaimer strong {
   color: var(--ink-secondary);
 }
+
+/* =========================================================================
+   UNSURE LAB 8.0 · Lab Sub-tabs / Zodiac / Shengxiao / Divination
+   ========================================================================= */
+.lab-subtabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.lab-subtabs::-webkit-scrollbar { display: none; }
+.lab-subtab {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+  min-height: 48px;
+}
+.lab-subtab .lab-subtab-label { font-size: 14px; font-weight: 800; color: var(--ink-primary); }
+.lab-subtab .lab-subtab-note { font-size: 11px; color: var(--ink-muted); }
+.lab-subtab.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.lab-subtab.active .lab-subtab-label { color: var(--accent); }
+
+.zodiac-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.zodiac-filter-chip {
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 36px;
+}
+.zodiac-filter-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.zodiac-card-grid,
+.shengxiao-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.zodiac-card,
+.shengxiao-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  min-height: 48px;
+}
+.zodiac-card:hover,
+.shengxiao-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(24, 33, 47, 0.12);
+}
+.zodiac-card-matched,
+.shengxiao-card-matched {
+  border-color: var(--zc, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--zc, var(--accent)) 30%, transparent);
+}
+.zodiac-card-img-wrap,
+.shengxiao-card-img-wrap {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(160deg, var(--bg-quiet), var(--bg-tint));
+  overflow: hidden;
+}
+.zodiac-card-img-wrap img,
+.shengxiao-card-img-wrap img,
+.zodiac-detail-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zodiac-card-symbol,
+.zodiac-detail-symbol {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  font-size: 22px;
+  color: #FFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.zodiac-detail-symbol {
+  font-size: 34px;
+  right: 14px;
+  top: 14px;
+}
+.shengxiao-card-branch {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #FFF;
+  background: rgba(217, 119, 6, 0.78);
+  border-radius: var(--r-sm);
+  padding: 2px 8px;
+}
+.zodiac-card-body,
+.shengxiao-card-body {
+  padding: 10px 12px 12px;
+}
+.zodiac-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.zodiac-traits span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--bg-tint);
+  border-radius: var(--r-pill);
+  padding: 2px 8px;
+}
+
+.zodiac-detail-hero {
+  display: grid;
+  grid-template-columns: 3fr 4fr;
+  gap: 16px;
+  align-items: start;
+}
+.zodiac-detail-img-wrap {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: 0 14px 34px rgba(24, 33, 47, 0.16);
+}
+.zodiac-detail-info { min-width: 0; }
+.zodiac-detail-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+}
+.zodiac-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.zodiac-keyword {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--r-pill);
+  padding: 4px 11px;
+}
+
+.zodiac-compat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.zodiac-compat-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s, border-color 0.2s;
+  min-height: 48px;
+}
+.zodiac-compat-card:hover { transform: translateY(-2px); border-color: var(--zc, var(--accent)); }
+.zodiac-compat-card img {
+  width: 64px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+}
+.zodiac-compat-meta { min-width: 0; }
+
+.tarot-spread {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tarot-slot { text-align: center; }
+.tarot-slot-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  margin-bottom: 8px;
+}
+.tarot-card {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  perspective: 900px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  min-height: 48px;
+}
+.tarot-card:disabled { cursor: default; }
+.tarot-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tarot-card.flipped .tarot-inner { transform: rotateY(180deg); }
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  text-align: center;
+}
+.tarot-back {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(124, 58, 237, 0.35), transparent 60%),
+    repeating-linear-gradient(45deg, #2A2145 0 10px, #241C3A 10px 20px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tarot-back-glyph { font-size: 26px; color: #C4B5FD; }
+.tarot-back-text { font-size: 9px; letter-spacing: 1.6px; color: #8B7DB8; font-weight: 700; }
+.tarot-front {
+  transform: rotateY(180deg);
+  background: linear-gradient(165deg, #FFFFFF, var(--bg-quiet));
+  border: 1px solid color-mix(in srgb, var(--tc, #7C3AED) 35%, transparent);
+}
+.tarot-num { font-size: 11px; font-weight: 800; color: var(--tc, #7C3AED); letter-spacing: 1px; }
+.tarot-name { font-size: 15px; font-weight: 900; color: var(--ink-primary); }
+.tarot-en { font-size: 9.5px; color: var(--ink-muted); }
+.tarot-keywords { font-size: 10px; color: var(--tc, #7C3AED); font-weight: 700; line-height: 1.4; }
+.tarot-empty span { font-size: 30px; color: var(--ink-muted); opacity: 0.4; }
+.tarot-meaning {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  text-align: left;
+}
+
+.coin-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 6px 0 4px;
+}
+.coin {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #FFF;
+  background: linear-gradient(145deg, #94A3B8, #475569);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.coin-heads { background: linear-gradient(145deg, #FBBF24, #D97706); }
+.coin-tails { background: linear-gradient(145deg, #64748B, #334155); }
+
+.answer-draw-card {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.answer-draw-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.answer-draw-head strong { font-size: 16px; color: var(--ink-primary); }
+.answer-verse {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 0 0 6px;
+  line-height: 1.6;
+}
+.answer-advice { font-size: 13px; color: var(--ink-secondary); margin: 0; line-height: 1.6; }
+
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.answer-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, transform 0.2s;
+  min-height: 48px;
+}
+.answer-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+.answer-item-drawn {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.answer-cat { font-size: 10px; font-weight: 800; color: var(--ink-muted); }
+.answer-item strong { font-size: 13.5px; color: var(--ink-primary); }
+.answer-verse-mini { font-size: 11px; line-height: 1.5; }
+
+.poster-canvas {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 14px auto 0;
+  border-radius: var(--r-md);
+  box-shadow: 0 18px 44px rgba(24, 33, 47, 0.22);
+}
+
+@media (min-width: 768px) {
+  .zodiac-card-grid,
+  .shengxiao-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zodiac-card-grid .zodiac-card,
+  .shengxiao-card-grid .shengxiao-card { max-width: 300px; }
+  .zodiac-detail-hero { grid-template-columns: 5fr 6fr; }
+  .answer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tarot-spread { gap: 18px; }
+  .tarot-card { max-width: 210px; margin: 0 auto; }
+}
+
+@media (min-width: 1100px) {
+  .zodiac-card-grid,
+  .shengxiao-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .answer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* v8.0 · 三联身份卡 */
+.triple-identity-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.triple-card {
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--zc, var(--accent));
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  padding: 12px 14px;
+}
+.triple-card-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.triple-card-main { font-size: 18px; font-weight: 900; color: var(--ink-primary); }
+.triple-card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.triple-card-row img {
+  width: 56px;
+  height: 74px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+}
+.btn-tri-claim.claimed {
+  border-color: var(--mint);
+  color: var(--mint);
+  background: rgba(5, 150, 105, 0.10);
+}
+.fusion-egg {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--accent);
+  background:
+    radial-gradient(circle at 12% 20%, var(--accent-soft), transparent 55%),
+    radial-gradient(circle at 88% 85%, rgba(244, 114, 182, 0.14), transparent 55%),
+    var(--bg-elevated);
+}
+.fusion-egg-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.fusion-egg p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-secondary); }
+.fusion-egg strong { color: var(--ink-primary); }
+
+@media (min-width: 768px) {
+  .triple-identity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

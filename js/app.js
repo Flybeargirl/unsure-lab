@@ -42,8 +42,8 @@
   ];
 
   const state = {
-    tab: 'home',            // home | astro | sim | voice | wiki | social | room
-    view: 'tab',            // tab | guide | quiz | report | sim_run | social_editor | social_play
+    tab: 'home',            // home | zodiac | shengxiao | divination | lab | wiki | room (v8.0 7-tab IA)
+    view: 'tab',            // tab | guide | quiz | report | sim_run | social_editor | social_play | zodiac_detail | shengxiao_detail
     search: '',
     mood: 'featured',
     reportTab: 'charts',
@@ -73,11 +73,38 @@
     wikiSearch: '',
     wikiOpenId: null,
     personaGuild: 'all',
-    activePersona: null
+    activePersona: null,
+    // v8.0 · 星座 / 生肖 / 占卜 殿堂状态
+    labSub: 'sim',           // lab 子页签：sim | voice | social
+    zodiacEl: 'all',         // 星座四象筛选：all | fire | earth | air | water
+    zodiacMatch: null,       // 生日匹配结果 { id } 或 null
+    activeZodiac: null,      // 当前查看的星座详情
+    zodiacClaimed: {},       // 已领取星座徽章 { id: true }
+    shengxiaoYear: null,     // 生肖年匹配
+    activeShengxiao: null,   // 当前查看的生肖详情
+    shengxiaoClaimed: {},    // 已领取生肖徽章
+    divTarot: [],            // 已抽塔罗 { card, pos }
+    divTarotDrawn: false,
+    divAnswerCat: 'all',     // 灵签分类
+    divCoins: null,          // 六爻铜钱 1=正 0=反
+    divHex: null,            // 起卦结果
+    divAnswer: null,         // 已抽灵签
+    triClaims: { mbti: false, zodiac: false, shengxiao: false } // 三联身份卡领取状态
   };
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
   }
 
   function cleanTitle(item) {
@@ -155,13 +182,16 @@
 
   const TAB_TITLES = {
     home: '测验馆',
-    astro: '星象历法与易经',
-    sim: '现实推演模拟器',
-    voice: '声纹实验室',
+    zodiac: '星座殿堂',
+    shengxiao: '生肖图腾馆',
+    divination: '占卜仪式馆',
+    lab: '测不准实验室',
     wiki: '心理学与 MBTI 科普馆',
-    social: '双人合盘与互考',
     room: '微光生态缸'
   };
+
+  // v8.0 legacy tab routes → new IA (100% compatibility)
+  const LEGACY_TAB_MAP = { astro: 'zodiac', sim: 'lab', voice: 'lab', social: 'lab' };
 
   let _suppressHashSync = false;
   function buildCurrentHash() {
@@ -170,8 +200,10 @@
     if (state.view === 'sim_run' && state.activeSim) return `#sim/${encodeURIComponent(state.activeSim.id)}`;
     if (state.view === 'report' && state.activeReport) return `#report/${encodeURIComponent(state.activeReport.quizId || 'result')}`;
     if (state.view === 'persona_detail' && state.activePersona) return `#persona/${encodeURIComponent(state.activePersona.code)}`;
-    if (state.view === 'social_editor') return '#tab/social';
-    if (state.view === 'social_play') return '#tab/social';
+    if (state.view === 'social_editor') return '#tab/lab';
+    if (state.view === 'social_play') return '#tab/lab';
+    if (state.view === 'zodiac_detail' && state.activeZodiac) return `#zodiac/${encodeURIComponent(state.activeZodiac.id)}`;
+    if (state.view === 'shengxiao_detail' && state.activeShengxiao) return `#shengxiao/${encodeURIComponent(state.activeShengxiao.id)}`;
     return `#tab/${encodeURIComponent(state.tab || 'home')}`;
   }
 
@@ -188,6 +220,10 @@
       pageTitle = `${state.activeReport.name} · 观测报告 · 测不准研究所`;
     } else if (state.view === 'persona_detail' && state.activePersona) {
       pageTitle = `${state.activePersona.code} ${state.activePersona.title} · 人格立绘图鉴 · 测不准研究所`;
+    } else if (state.view === 'zodiac_detail' && state.activeZodiac) {
+      pageTitle = `${state.activeZodiac.name} · 星座殿堂 · 测不准研究所`;
+    } else if (state.view === 'shengxiao_detail' && state.activeShengxiao) {
+      pageTitle = `${state.activeShengxiao.name}生肖 · 图腾馆 · 测不准研究所`;
     } else if (TAB_TITLES[state.tab]) {
       pageTitle = `${TAB_TITLES[state.tab]} · 测不准研究所`;
     }
@@ -215,10 +251,38 @@
     }
     const parts = raw.split('/').map(s => { try { return decodeURIComponent(s); } catch (_) { return s; } });
     const head = parts[0];
-    if (head === 'tab' && TAB_TITLES[parts[1]]) {
-      state.tab = parts[1];
-      state.view = 'tab';
-      return true;
+    if (head === 'tab') {
+      let tabName = parts[1];
+      // v8.0 legacy route compatibility: #tab/astro→#tab/zodiac, #tab/sim|voice|social→#tab/lab
+      if (LEGACY_TAB_MAP[tabName]) {
+        const mapped = LEGACY_TAB_MAP[tabName];
+        state.tab = mapped;
+        state.view = 'tab';
+        if (mapped === 'lab') state.labSub = tabName;
+        try { history.replaceState(null, '', `#tab/${mapped}`); } catch (_) {}
+        return true;
+      }
+      if (TAB_TITLES[tabName]) {
+        state.tab = tabName;
+        state.view = 'tab';
+        return true;
+      }
+    }
+    if (head === 'zodiac' && parts[1]) {
+      const sign = (window.UNSURE_ZODIAC_SIGNS || []).find(x => x.id === parts[1]);
+      if (sign) {
+        state.activeZodiac = sign;
+        state.view = 'zodiac_detail';
+        return true;
+      }
+    }
+    if (head === 'shengxiao' && parts[1]) {
+      const animal = (window.UNSURE_SHENGXIAO || []).find(x => x.id === parts[1]);
+      if (animal) {
+        state.activeShengxiao = animal;
+        state.view = 'shengxiao_detail';
+        return true;
+      }
     }
     if (head === 'guide' && parts[1]) {
       const q = QUIZZES.find(x => x.id === parts[1]);
@@ -1155,17 +1219,35 @@
   }
 
   /* =========================================================================
-     VIEW 5: 5 REALITY SIMULATORS & COCKPIT (模拟器驾驶舱)
+     VIEW 5: LAB SANCTUARY (现实推演 · 声纹实验 · 双人互考 三舱整合)
      ========================================================================= */
-  function renderSimTab() {
+  function renderLabTab() {
     setTheme('amber');
     window.AudioEngine.setBgmScene('daylight');
+    const subs = [
+      { id: 'sim', label: '现实推演', note: `${SIMS.length} 大驾驶舱` },
+      { id: 'voice', label: '声纹实验', note: '本地 FFT / 听觉标定' },
+      { id: 'social', label: '双人互考', note: '默契出题 · 合盘' }
+    ];
     return `
       <div class="sec-head" style="margin-top:2px">
-        <h2 class="sec-title">${ICONS.spark || ''} 现实推演模拟器（${SIMS.length} 大驾驶舱）</h2>
-        <span class="sec-sub">涵盖职场 · 伴侣 · 人生轨迹 · 职业转型 · 家庭温度</span>
+        <h2 class="sec-title">${ICONS.spark || ''} 测不准实验室</h2>
+        <span class="sec-sub">现实推演 · 声纹实验 · 双人互考</span>
       </div>
-      <div class="card-grid-2">
+      <div class="lab-subtabs" role="tablist" aria-label="实验室子舱">
+        ${subs.map(s => `
+          <button class="lab-subtab ${state.labSub === s.id ? 'active' : ''}" data-lab-sub="${s.id}" role="tab" aria-selected="${state.labSub === s.id}">
+            <span class="lab-subtab-label">${s.label}</span>
+            <span class="lab-subtab-note">${s.note}</span>
+          </button>`).join('')}
+      </div>
+      ${state.labSub === 'sim' ? renderSimTab() : state.labSub === 'voice' ? renderVoiceTab() : renderSocialTab()}
+      <p class="muted" style="text-align:center;margin:10px 0 4px">测不准研究所 · 仅供自我觉察与交流娱乐参考，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function renderSimTab() {
+    return `
+      <div class="card-grid-2" style="margin-top:12px">
         ${SIMS.map(s => `
           <button class="feature-card" data-open-sim="${s.id}">
             <div class="row-between">
@@ -1227,11 +1309,7 @@
     setTheme('coral');
     window.AudioEngine.setBgmScene('daylight');
     return `
-      <div class="sec-head" style="margin-top:2px">
-        <h2 class="sec-title">情侣 / 好友默契互考问卷</h2>
-        <span class="sec-sub">纯 URL 零后端 · 你出题 TA 来猜</span>
-      </div>
-      <div class="card-grid-2" style="margin-bottom:14px">
+      <div class="card-grid-2" style="margin-top:12px;margin-bottom:14px">
         ${SOCIAL_TPLS.map(t => `
           <button class="feature-card" data-open-social-tpl="${t.id}">
             <div style="font-size:22px">${t.emoji}</div>
@@ -1468,6 +1546,62 @@
       </div>
 
       ${renderCollectionWall()}
+
+      <section class="report-section" style="margin-top:12px">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
+          <h3 style="margin:0">三联身份卡</h3>
+          <span class="muted">MBTI × 星座 × 生肖 · 三重观测样本</span>
+        </div>
+        ${(() => {
+          const SIGNS = window.UNSURE_ZODIAC_SIGNS || [];
+          const ANIMALS = window.UNSURE_SHENGXIAO || [];
+          const sign = (typeof ASTRO !== 'undefined' && ASTRO.getZodiac) ? ASTRO.getZodiac(state.astroInput.month, state.astroInput.day) : null;
+          const signFull = sign ? SIGNS.find(s => s.id === sign.id) : null;
+          const aIdx = shengxiaoIndexForYear(state.astroInput.year);
+          const animal = ANIMALS[aIdx] || null;
+          const mbtiEntry = state.history.find(h => /mbti/i.test(h.quizId || ''));
+          const mbtiCode = mbtiEntry ? mbtiEntry.resultName : CFG.defaultProfile.mbti;
+          const claims = state.triClaims;
+          return `
+          <div class="triple-identity-grid">
+            <div class="triple-card">
+              <div class="triple-card-kicker">MBTI 人格</div>
+              <div class="triple-card-main">${esc(mbtiCode)}</div>
+              <div class="muted" style="font-size:11.5px">${mbtiEntry ? '来自你的观测记录' : '默认示例 · 完成 MBTI 测验后自动同步'}</div>
+              <button class="btn-secondary btn-tri-claim ${claims.mbti ? 'claimed' : ''}" data-tri-claim="mbti" ${claims.mbti ? 'disabled' : ''} style="width:100%;margin-top:8px">${claims.mbti ? '✓ 已领取' : '领取人格徽章'}</button>
+            </div>
+            ${signFull ? `
+            <div class="triple-card" style="--zc:${signFull.color}">
+              <div class="triple-card-kicker">星座</div>
+              <div class="triple-card-row">
+                <img src="${signFull.img}" alt="${esc(signFull.name)}徽章" width="72" height="96" loading="lazy" />
+                <div>
+                  <div class="triple-card-main" style="color:${signFull.color}">${signFull.symbol} ${esc(signFull.name)}</div>
+                  <div class="muted" style="font-size:11.5px">${esc(signFull.element)} · ${esc(signFull.dates)}</div>
+                </div>
+              </div>
+              <button class="btn-secondary btn-tri-claim ${claims.zodiac ? 'claimed' : ''}" data-tri-claim="zodiac" ${claims.zodiac ? 'disabled' : ''} style="width:100%;margin-top:8px">${claims.zodiac ? '✓ 已领取' : '领取星座徽章'}</button>
+            </div>` : ''}
+            ${animal ? `
+            <div class="triple-card" style="--zc:#D97706">
+              <div class="triple-card-kicker">生肖</div>
+              <div class="triple-card-row">
+                <img src="${animal.img}" alt="${esc(animal.name)}生肖" width="72" height="96" loading="lazy" />
+                <div>
+                  <div class="triple-card-main" style="color:#D97706">${animal.emoji} ${esc(animal.name)}生肖</div>
+                  <div class="muted" style="font-size:11.5px">${esc(animal.branch)}支 · ${esc(animal.wuxing)}行 · ${state.astroInput.year} 年</div>
+                </div>
+              </div>
+              <button class="btn-secondary btn-tri-claim ${claims.shengxiao ? 'claimed' : ''}" data-tri-claim="shengxiao" ${claims.shengxiao ? 'disabled' : ''} style="width:100%;margin-top:8px">${claims.shengxiao ? '✓ 已领取' : '领取生肖徽章'}</button>
+            </div>` : ''}
+          </div>
+          ${claims.mbti && claims.zodiac && claims.shengxiao ? `
+          <div class="fusion-egg" role="status">
+            <span class="fusion-egg-badge">✦ 三重观测样本已封存</span>
+            <p>「<strong>${esc(state.nick)}</strong>」的跨维度档案：<strong>${esc(mbtiCode)}</strong> × <strong>${esc(signFull ? signFull.name : '')}</strong> × <strong>${esc(animal ? animal.name : '')}生肖</strong>。测不准研究所认证：人格、星辰与图腾三重观测已合流，微光生态缸为你点亮第 ${uniqueArtifacts.length + 3} 件融合标本。</p>
+          </div>` : `<p class="muted" style="margin:10px 0 0">集齐三枚徽章，解锁跨维度融合彩蛋。</p>`}
+        `;})()}
+      </section>
 
       <section class="report-section" style="margin-top:12px">
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
@@ -2032,6 +2166,556 @@
   }
 
   /* =========================================================================
+     VIEW 8: ZODIAC SANCTUARY (星座殿堂 · 12 Q-cute 徽章立绘)
+     ========================================================================= */
+  function renderZodiacTab() {
+    setTheme('violet');
+    window.AudioEngine.setBgmScene('voice');
+    const SIGNS = window.UNSURE_ZODIAC_SIGNS || [];
+    const ELEMENTS = window.UNSURE_ZODIAC_ELEMENTS || {};
+    const els = [
+      { key: 'all', name: '全部' },
+      { key: 'fire', name: '火象' },
+      { key: 'earth', name: '土象' },
+      { key: 'air', name: '风象' },
+      { key: 'water', name: '水象' }
+    ];
+    const matched = state.zodiacMatch ? SIGNS.find(s => s.id === state.zodiacMatch.id) : null;
+    const list = state.zodiacEl === 'all' ? SIGNS : SIGNS.filter(s => s.elementKey === state.zodiacEl);
+
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 星座殿堂</h2>
+        <span class="sec-sub">十二星座 · 四象徽章 · 生日速配</span>
+      </div>
+
+      <section class="report-section">
+        <h3>生日星象速配</h3>
+        <p class="muted" style="margin:0 0 10px">输入生日，一键定位你的星座徽章。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+          <input id="zodiacMatchMonth" class="input-field" type="number" min="1" max="12" value="${state.astroInput.month}" style="width:88px" aria-label="出生月份" />
+          <span class="muted">月</span>
+          <input id="zodiacMatchDay" class="input-field" type="number" min="1" max="31" value="${state.astroInput.day}" style="width:88px" aria-label="出生日期" />
+          <span class="muted">日</span>
+          <button class="btn-primary" id="btnZodiacMatch" style="flex-shrink:0">定位我的星座</button>
+          ${matched ? `<button class="btn-secondary" id="btnZodiacMatchClear" style="flex-shrink:0">清除定位</button>` : ''}
+        </div>
+        ${matched ? `
+          <div class="scene-box astro-zodiac-card" style="border-color:${matched.color}">
+            <div class="row-between" style="margin-bottom:4px">
+              <strong style="font-size:16px;color:${matched.color}">${matched.symbol} ${esc(matched.name)} · ${esc(matched.element)}</strong>
+              <span class="micro-badge highlight">${esc(matched.dates)}</span>
+            </div>
+            <p class="sb" style="margin:4px 0 8px">${esc(matched.desc)}</p>
+            <button class="btn-primary" data-open-zodiac="${matched.id}" style="width:100%">查看完整徽章档案 →</button>
+          </div>` : `<p class="muted" style="margin:0">输入生日后，这里会亮起你的专属星座卡。</p>`}
+      </section>
+
+      <div class="zodiac-filter-row" role="group" aria-label="四象筛选">
+        ${els.map(e => `<button class="zodiac-filter-chip ${state.zodiacEl === e.key ? 'active' : ''}" data-zodiac-el="${e.key}" aria-pressed="${state.zodiacEl === e.key}">${e.name}${e.key !== 'all' && ELEMENTS[e.key] ? ` · ${esc(ELEMENTS[e.key].signs)}` : ''}</button>`).join('')}
+      </div>
+
+      <div class="zodiac-card-grid">
+        ${list.map(s => `
+          <button class="zodiac-card ${matched && matched.id === s.id ? 'zodiac-card-matched' : ''}" data-open-zodiac="${s.id}" style="--zc:${s.color}" aria-label="${esc(s.name)}徽章详情">
+            <div class="zodiac-card-img-wrap">
+              <img src="${s.img}" alt="${esc(s.name)}徽章立绘" loading="lazy" width="270" height="360" />
+              <span class="zodiac-card-symbol" aria-hidden="true">${s.symbol}</span>
+            </div>
+            <div class="zodiac-card-body">
+              <div class="row-between">
+                <strong style="color:${s.color}">${esc(s.name)}</strong>
+                <span class="micro-badge">${esc(s.element)}</span>
+              </div>
+              <div class="muted" style="font-size:11.5px">${esc(s.dates)} · 守护星 ${esc(s.ruler)}</div>
+              <div class="zodiac-traits">${s.traits.slice(0, 2).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+
+      <p class="muted" style="text-align:center;margin:10px 0 4px">星座内容仅为文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function renderZodiacDetail() {
+    const s = state.activeZodiac;
+    if (!s) return renderZodiacTab();
+    setTheme('violet');
+    window.AudioEngine.setBgmScene('voice');
+    const claimed = !!state.zodiacClaimed[s.id];
+    const compat = (s.compat || []).map(id => (window.UNSURE_ZODIAC_SIGNS || []).find(x => x.id === id)).filter(Boolean);
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnBackToTab">← 返回星座殿堂</button>
+        <span class="muted">${esc(s.en)} · ${esc(s.dates)}</span>
+      </div>
+      <div class="zodiac-detail-hero">
+        <div class="zodiac-detail-img-wrap" style="--zc:${s.color}">
+          <img src="${s.img}" alt="${esc(s.name)}徽章立绘" width="390" height="520" />
+          <span class="zodiac-detail-symbol" aria-hidden="true">${s.symbol}</span>
+        </div>
+        <div class="zodiac-detail-info">
+          <div class="zodiac-detail-kicker">${esc(s.element)} · 守护星 ${esc(s.ruler)}</div>
+          <h2 style="margin:4px 0 8px;font-size:24px;color:${s.color}">${esc(s.name)} <span class="muted" style="font-size:14px">${esc(s.en)}</span></h2>
+          <p class="guide-prose">${esc(s.desc)}</p>
+          <div class="zodiac-keywords">${s.keywords.map(k => `<span class="zodiac-keyword">${esc(k)}</span>`).join('')}</div>
+          <div class="zodiac-traits">${s.traits.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+          <div class="astro-retro-tip"><strong>水逆生存指南：</strong>${esc(s.retroTip)}</div>
+          <div class="hero-actions" style="margin-top:14px">
+            <button class="btn-primary" id="btnClaimZodiac" ${claimed ? 'disabled' : ''}>${claimed ? '✓ 已领取星座徽章' : '领取我的星座徽章'}</button>
+            <button class="btn-secondary" id="btnZodiacPoster">生成星座海报 →</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="report-section" style="margin-top:14px">
+        <h3>天生合拍</h3>
+        <p class="muted" style="margin:0 0 10px">同象互补与风火相生的四张合拍徽章，点击直达。</p>
+        <div class="zodiac-compat-grid">
+          ${compat.map(c => `
+            <button class="zodiac-compat-card" data-open-zodiac="${c.id}" style="--zc:${c.color}" aria-label="查看${esc(c.name)}">
+              <img src="${c.img}" alt="${esc(c.name)}徽章" loading="lazy" width="120" height="160" />
+              <div class="zodiac-compat-meta">
+                <strong style="color:${c.color}">${c.symbol} ${esc(c.name)}</strong>
+                <div class="muted" style="font-size:11.5px">${esc(c.element)} · ${esc(c.dates)}</div>
+              </div>
+            </button>`).join('')}
+        </div>
+      </section>
+
+      <div id="zodiacPosterWrap"></div>
+      <p class="muted" style="text-align:center;margin:10px 0 4px">星座内容仅为文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function drawZodiacPoster(sign, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap || !sign) return;
+    const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+    const W = 1080, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    canvas.className = 'poster-canvas';
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (dark) {
+      bg.addColorStop(0, '#090F1A'); bg.addColorStop(0.55, '#141B2E'); bg.addColorStop(1, '#1B1430');
+    } else {
+      bg.addColorStop(0, '#FAF8F4'); bg.addColorStop(0.55, '#EEF3FF'); bg.addColorStop(1, '#FFF1F5');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const orb = ctx.createRadialGradient(W - 180, 200, 20, W - 180, 200, 420);
+    orb.addColorStop(0, sign.color + '33');
+    orb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
+
+    // Giant watermark glyph
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.10 : 0.08;
+    ctx.fillStyle = sign.color;
+    ctx.font = '520px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sign.symbol, W / 2, 700);
+    ctx.restore();
+
+    // Portrait card
+    const cardX = 90, cardY = 150, cardW = W - 180, cardH = 940;
+    ctx.save();
+    ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(24,33,47,0.12)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    const img = new Image();
+    img.onload = () => {
+      const imgW = cardW - 80, imgH = imgW * (img.height / img.width || 1.333);
+      const imgX = cardX + 40, imgY = cardY + 40;
+      ctx.save();
+      roundRectPath(ctx, imgX, imgY, imgW, imgH, 28);
+      ctx.clip();
+      ctx.drawImage(img, imgX, imgY, imgW, imgH);
+      ctx.restore();
+      finishPosterText();
+    };
+    img.onerror = finishPosterText;
+    img.src = sign.img;
+
+    function finishPosterText() {
+      const ty = cardY + cardH - 210;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = sign.color;
+      ctx.font = 'bold 84px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${sign.symbol} ${sign.name}`, W / 2, ty);
+      ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
+      ctx.font = '34px sans-serif';
+      ctx.fillText(`${sign.en} · ${sign.dates} · ${sign.element} · 守护星 ${sign.ruler}`, W / 2, ty + 56);
+      ctx.fillStyle = dark ? '#E2E8F0' : '#18212F';
+      ctx.font = '30px sans-serif';
+      const traits = sign.traits.join(' · ');
+      ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
+      ctx.fillStyle = dark ? '#7C8DB0' : '#94A3B8';
+      ctx.font = '26px sans-serif';
+      ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      wrap.innerHTML = '';
+      wrap.appendChild(canvas);
+      toast('星座海报已生成，长按或右键可保存');
+    }
+  }
+
+  /* =========================================================================
+     VIEW 9: CHINESE ZODIAC SANCTUARY (生肖图腾馆 · 12 Q-cute 立绘)
+     ========================================================================= */
+  function shengxiaoIndexForYear(year) {
+    return ((Number(year) - 2020) % 12 + 12) % 12;
+  }
+
+  function renderShengxiaoTab() {
+    setTheme('amber');
+    window.AudioEngine.setBgmScene('daylight');
+    const ANIMALS = window.UNSURE_SHENGXIAO || [];
+    const yearVal = state.shengxiaoYear != null ? Number(state.shengxiaoYear) : '';
+    const matchedIdx = yearVal ? shengxiaoIndexForYear(yearVal) : -1;
+    const matched = matchedIdx >= 0 ? ANIMALS[matchedIdx] : null;
+    const LIUHE = window.UNSURE_SHENGXIAO_LIUHE || {};
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 生肖图腾馆</h2>
+        <span class="sec-sub">十二生肖 · 三合六合 · 年份速配</span>
+      </div>
+
+      <section class="report-section">
+        <h3>属相年份速配</h3>
+        <p class="muted" style="margin:0 0 10px">输入出生年份（公历），一键定位你的生肖图腾。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+          <input id="shengxiaoYearInput" class="input-field" type="number" min="1940" max="2035" value="${yearVal || ''}" placeholder="如 1998" style="width:130px" aria-label="出生年份" />
+          <button class="btn-primary" id="btnShengxiaoMatch" style="flex-shrink:0">定位我的生肖</button>
+          ${matched ? `<button class="btn-secondary" id="btnShengxiaoMatchClear" style="flex-shrink:0">清除定位</button>` : ''}
+        </div>
+        ${matched ? `
+          <div class="scene-box" style="border-color:var(--accent)">
+            <div class="row-between" style="margin-bottom:4px">
+              <strong style="font-size:16px">${matched.emoji} ${esc(matched.name)}生肖 · ${esc(matched.branch)}支 · ${esc(matched.wuxing)}行</strong>
+              <span class="micro-badge highlight">${esc(yearVal)} 年</span>
+            </div>
+            <p class="sb" style="margin:4px 0 8px">${esc(matched.desc)}</p>
+            <div class="row-between" style="flex-wrap:wrap;gap:6px">
+              <span class="micro-badge">三合：${(matched.sanhe || []).map(id => `${LIUHE[id] || id}`).join(' · ')}</span>
+              <span class="micro-badge">六合：${LIUHE[matched.liuhe] || matched.liuhe}</span>
+            </div>
+            <button class="btn-primary" data-open-shengxiao="${matched.id}" style="width:100%;margin-top:10px">查看完整图腾档案 →</button>
+          </div>` : `<p class="muted" style="margin:0">输入年份后，这里会亮起你的专属生肖卡。</p>`}
+      </section>
+
+      <div class="shengxiao-card-grid">
+        ${ANIMALS.map((a, i) => `
+          <button class="shengxiao-card ${matchedIdx === i ? 'shengxiao-card-matched' : ''}" data-open-shengxiao="${a.id}" aria-label="${esc(a.name)}生肖详情">
+            <div class="shengxiao-card-img-wrap">
+              <img src="${a.img}" alt="${esc(a.name)}生肖立绘" loading="lazy" width="270" height="360" />
+              <span class="shengxiao-card-branch" aria-hidden="true">${a.branch}</span>
+            </div>
+            <div class="shengxiao-card-body">
+              <div class="row-between">
+                <strong>${a.emoji} ${esc(a.name)}</strong>
+                <span class="micro-badge">${esc(a.wuxing)}行</span>
+              </div>
+              <div class="muted" style="font-size:11.5px">${esc(a.en)} · ${esc(a.branch)}支</div>
+              <div class="zodiac-traits">${a.traits.slice(0, 2).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+
+      <p class="muted" style="text-align:center;margin:10px 0 4px">生肖内容仅为传统文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function renderShengxiaoDetail() {
+    const a = state.activeShengxiao;
+    if (!a) return renderShengxiaoTab();
+    setTheme('amber');
+    window.AudioEngine.setBgmScene('daylight');
+    const claimed = !!state.shengxiaoClaimed[a.id];
+    const ANIMALS = window.UNSURE_SHENGXIAO || [];
+    const LIUHE = window.UNSURE_SHENGXIAO_LIUHE || {};
+    const SANHE_LIST = [a, ...(a.sanhe || []).map(id => ANIMALS.find(x => x.id === id))].filter(Boolean);
+    const liuheAnimal = ANIMALS.find(x => x.id === a.liuhe);
+    return `
+      <div class="back-row">
+        <button class="back-btn" id="btnBackToTab">← 返回生肖图腾馆</button>
+        <span class="muted">${esc(a.en)} · ${esc(a.branch)}支 · ${esc(a.wuxing)}行</span>
+      </div>
+      <div class="zodiac-detail-hero">
+        <div class="zodiac-detail-img-wrap" style="--zc:#D97706">
+          <img src="${a.img}" alt="${esc(a.name)}生肖立绘" width="390" height="520" />
+          <span class="zodiac-detail-symbol" aria-hidden="true">${a.branch}</span>
+        </div>
+        <div class="zodiac-detail-info">
+          <div class="zodiac-detail-kicker">${a.emoji} ${esc(a.name)}生肖 · ${esc(a.wuxing)}行属${esc(a.branch)}</div>
+          <h2 style="margin:4px 0 8px;font-size:24px;color:#D97706">${esc(a.name)}生肖</h2>
+          <p class="guide-prose">${esc(a.desc)}</p>
+          <div class="zodiac-keywords">${a.lucky.map(k => `<span class="zodiac-keyword">${esc(k)}</span>`).join('')}</div>
+          <div class="zodiac-traits">${a.traits.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+          <div class="hero-actions" style="margin-top:14px">
+            <button class="btn-primary" id="btnClaimShengxiao" ${claimed ? 'disabled' : ''}>${claimed ? '✓ 已领取生肖徽章' : '领取我的生肖徽章'}</button>
+            <button class="btn-secondary" id="btnShengxiaoPoster">生成生肖海报 →</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="report-section" style="margin-top:14px">
+        <div class="dim-card-grid">
+          <div class="report-section" style="margin-bottom:0">
+            <h3>三合贵人</h3>
+            <p class="muted" style="margin:0 0 12px">三合局与你天然同频，相处起来省力又开心。</p>
+            <div class="zodiac-compat-grid">
+              ${SANHE_LIST.map(s => `
+                <button class="zodiac-compat-card" data-open-shengxiao="${s.id}" style="--zc:#D97706" aria-label="查看${esc(s.name)}生肖">
+                  <img src="${s.img}" alt="${esc(s.name)}生肖" loading="lazy" width="120" height="160" />
+                  <div class="zodiac-compat-meta">
+                    <strong>${s.emoji} ${esc(s.name)}</strong>
+                    <div class="muted" style="font-size:11.5px">${esc(s.branch)}支 · ${esc(s.wuxing)}行</div>
+                  </div>
+                </button>`).join('')}
+            </div>
+          </div>
+          <div class="report-section" style="margin-bottom:0">
+            <h3>六合天选</h3>
+            <p class="muted" style="margin:0 0 12px">六合是你命中注定的默契搭子。</p>
+            ${liuheAnimal ? `
+              <button class="zodiac-compat-card" data-open-shengxiao="${liuheAnimal.id}" style="--zc:#D97706;width:100%" aria-label="查看${esc(liuheAnimal.name)}生肖">
+                <img src="${liuheAnimal.img}" alt="${esc(liuheAnimal.name)}生肖" loading="lazy" width="120" height="160" />
+                <div class="zodiac-compat-meta">
+                  <strong>${liuheAnimal.emoji} ${esc(liuheAnimal.name)}生肖</strong>
+                  <div class="muted" style="font-size:11.5px">${esc(liuheAnimal.branch)}支 · ${esc(liuheAnimal.wuxing)}行</div>
+                </div>
+              </button>` : `<p class="muted" style="margin:0">暂无六合数据。</p>`}
+          </div>
+        </div>
+      </section>
+
+      <div id="shengxiaoPosterWrap"></div>
+      <p class="muted" style="text-align:center;margin:10px 0 4px">生肖内容仅为传统文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function drawShengxiaoPoster(animal, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap || !animal) return;
+    const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+    const W = 1080, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    canvas.className = 'poster-canvas';
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (dark) {
+      bg.addColorStop(0, '#120D05'); bg.addColorStop(0.55, '#1C150A'); bg.addColorStop(1, '#241505');
+    } else {
+      bg.addColorStop(0, '#FFF9F0'); bg.addColorStop(0.55, '#FFF3E2'); bg.addColorStop(1, '#FDE8D0');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const orb = ctx.createRadialGradient(180, 1080, 20, 180, 1080, 460);
+    orb.addColorStop(0, 'rgba(217,119,6,0.22)');
+    orb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.10 : 0.08;
+    ctx.fillStyle = '#D97706';
+    ctx.font = '420px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(animal.branch, W / 2, 660);
+    ctx.restore();
+
+    const cardX = 90, cardY = 150, cardW = W - 180, cardH = 940;
+    ctx.save();
+    ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(24,33,47,0.12)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    const img = new Image();
+    img.onload = () => {
+      const imgW = cardW - 80, imgH = imgW * (img.height / img.width || 1.333);
+      const imgX = cardX + 40, imgY = cardY + 40;
+      ctx.save();
+      roundRectPath(ctx, imgX, imgY, imgW, imgH, 28);
+      ctx.clip();
+      ctx.drawImage(img, imgX, imgY, imgW, imgH);
+      ctx.restore();
+      finishPosterText();
+    };
+    img.onerror = finishPosterText;
+    img.src = animal.img;
+
+    function finishPosterText() {
+      const ty = cardY + cardH - 210;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#D97706';
+      ctx.font = 'bold 84px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${animal.emoji} ${animal.name}生肖`, W / 2, ty);
+      ctx.fillStyle = dark ? '#B9A98F' : '#8A6D3B';
+      ctx.font = '34px sans-serif';
+      ctx.fillText(`${animal.en} · ${animal.branch}支 · ${animal.wuxing}行`, W / 2, ty + 56);
+      ctx.fillStyle = dark ? '#EFE6D8' : '#18212F';
+      ctx.font = '30px sans-serif';
+      const traits = animal.traits.join(' · ');
+      ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
+      ctx.fillStyle = dark ? '#A08F74' : '#94A3B8';
+      ctx.font = '26px sans-serif';
+      ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      wrap.innerHTML = '';
+      wrap.appendChild(canvas);
+      toast('生肖海报已生成，长按或右键可保存');
+    }
+  }
+
+  /* =========================================================================
+     VIEW 10: DIVINATION RITUAL HALL (塔罗三张 · 六爻起卦 · 灵签答书)
+     ========================================================================= */
+  function renderDivinationTab() {
+    setTheme('violet');
+    window.AudioEngine.setBgmScene('quiet');
+    const D = window.UNSURE_DIVINATION || { tarot: [], answers: [], answerCats: [] };
+    const TAROT = D.tarot || [];
+    const POSITIONS = [
+      { key: 'past', label: '过去', hint: '影响你此刻的旧事' },
+      { key: 'present', label: '现在', hint: '此刻最该看清的卡点' },
+      { key: 'future', label: '未来', hint: '接下来三个月的风向' }
+    ];
+    const drawn = state.divTarotDrawn ? state.divTarot : [];
+    const coins = state.divCoins || null;
+    const hex = state.divHex || null;
+    const cats = D.answerCats || [];
+    const catName = (cid) => { const c = cats.find(x => x.id === cid); return c ? c.name : cid; };
+    const catEmoji = (cid) => { const c = cats.find(x => x.id === cid); return c ? c.emoji : '✦'; };
+    const answerList = state.divAnswerCat === 'all' ? D.answers : D.answers.filter(x => x.cat === state.divAnswerCat);
+    const drawnAnswer = state.divAnswer || null;
+
+    return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 占卜仪式馆</h2>
+        <span class="sec-sub">塔罗三张 · 六爻起卦 · 灵签答书</span>
+      </div>
+
+      <section class="report-section">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <h3 style="margin:0">大阿卡纳 · 三张占卜</h3>
+          <button class="btn-primary" id="btnDrawTarot" ${state.divTarotDrawn ? 'disabled' : ''}>${state.divTarotDrawn ? '✓ 已抽三张' : '抽三张塔罗'}</button>
+        </div>
+        <p class="muted" style="margin:0 0 12px">默念你拿不准的事，点击抽取过去 / 现在 / 未来三张牌。</p>
+        <div class="tarot-spread">
+          ${POSITIONS.map((p, i) => {
+            const d = drawn[i];
+            const card = d ? TAROT.find(t => t.id === d.card) : null;
+            return `
+              <div class="tarot-slot">
+                <div class="tarot-slot-label">${esc(p.label)}<span class="muted" style="font-size:11px;display:block">${esc(p.hint)}</span></div>
+                <button class="tarot-card ${card ? 'flipped' : ''}" data-tarot-slot="${i}" ${card ? 'disabled' : ''} aria-label="${esc(p.label)}塔罗牌">
+                  <div class="tarot-inner">
+                    <div class="tarot-face tarot-back" aria-hidden="true">
+                      <span class="tarot-back-glyph">✦</span>
+                      <span class="tarot-back-text">UNSURE LAB</span>
+                    </div>
+                    ${card ? `
+                      <div class="tarot-face tarot-front" style="--tc:${d.reversed ? '#94A3B8' : '#7C3AED'}" aria-hidden="true">
+                        <span class="tarot-num">${card.num}</span>
+                        <strong class="tarot-name">${esc(card.name)}</strong>
+                        <span class="tarot-en">${esc(card.en)}${d.reversed ? ' · 逆位' : ''}</span>
+                        <span class="tarot-keywords">${esc(card.keywords)}</span>
+                      </div>` : `<div class="tarot-face tarot-front tarot-empty" aria-hidden="true"><span>?</span></div>`}
+                  </div>
+                </button>
+                ${card ? `<p class="tarot-meaning">${d.reversed ? '逆位 · ' : ''}${esc(d.reversed ? card.reversed : card.upright)}</p>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        ${drawn.length === 3 ? `<button class="btn-secondary" id="btnRedrawTarot" style="width:100%">重新洗牌再抽一次</button>` : ''}
+      </section>
+
+      <section class="report-section">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <h3 style="margin:0">赛博六爻 · 六枚铜钱起卦</h3>
+          <button class="btn-primary" id="btnCastCoins" ${coins ? 'disabled' : ''}>${coins ? '✓ 已起卦' : '掷六爻起卦'}</button>
+        </div>
+        <p class="muted" style="margin:0 0 12px">默念一件拿不准的事，六枚铜钱定阴阳，自动成卦。</p>
+        <div class="coin-row">
+          ${(coins || new Array(6).fill(null)).map((c, i) => `
+            <div class="coin ${c === 1 ? 'coin-heads' : c === 0 ? 'coin-tails' : ''}" aria-hidden="true">
+              ${c === null ? '' : (c === 1 ? '正' : '反')}
+            </div>`).join('')}
+        </div>
+        ${hex ? `
+          <div class="hexagram-box" style="margin-top:14px">
+            <div style="font-size:11px;letter-spacing:1.2px;color:#94A3B8">I-CHING · 六爻灵感签</div>
+            <div class="hex-lines">
+              ${hex.lines.map(l => l === 1 ? `<div class="hex-line"></div>` : `<div class="hex-line yin"><span></span><span></span><span></span></div>`).join('')}
+            </div>
+            <div style="font-size:21px;font-weight:900;margin-bottom:3px">${esc(hex.name)}</div>
+            <div style="font-size:12px;color:#38BDF8;font-weight:750;margin-bottom:8px">${esc(hex.tag)}</div>
+            <p style="margin:0 0 10px;font-size:12.8px;color:#E2E8F0;line-height:1.55;text-align:left">${esc(hex.modern)}</p>
+            <div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.08);font-size:12px;color:#FDE68A;text-align:left">
+              <strong>今日行动签：</strong>${esc(hex.advice)}
+            </div>
+          </div>` : `<p class="muted" style="margin:8px 0 0">六爻未定，点击上方按钮掷钱成卦。</p>`}
+      </section>
+
+      <section class="report-section">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;gap:6px">
+          <h3 style="margin:0">灵签答书</h3>
+          <button class="btn-primary" id="btnDrawAnswer">${drawnAnswer ? '✓ 已抽灵签' : '抽一支灵签'}</button>
+        </div>
+        <div class="zodiac-filter-row" role="group" aria-label="灵签分类">
+          <button class="zodiac-filter-chip ${state.divAnswerCat === 'all' ? 'active' : ''}" data-div-cat="all" aria-pressed="${state.divAnswerCat === 'all'}">全部</button>
+          ${cats.map(c => `<button class="zodiac-filter-chip ${state.divAnswerCat === c.id ? 'active' : ''}" data-div-cat="${c.id}" aria-pressed="${state.divAnswerCat === c.id}">${c.emoji} ${esc(c.name)}</button>`).join('')}
+        </div>
+        ${drawnAnswer ? `
+          <div class="answer-draw-card">
+            <div class="answer-draw-head">
+              <span class="micro-badge highlight">${catEmoji(drawnAnswer.cat)} ${esc(catName(drawnAnswer.cat))} · 灵签</span>
+              <strong>${esc(drawnAnswer.title)}</strong>
+            </div>
+            <p class="answer-verse">「${esc(drawnAnswer.verse)}」</p>
+            <p class="answer-advice">${esc(drawnAnswer.advice)}</p>
+          </div>` : ''}
+        <div class="answer-grid">
+          ${answerList.map((a, i) => `
+            <button class="answer-item ${drawnAnswer && drawnAnswer.title === a.title ? 'answer-item-drawn' : ''}" data-answer-idx="${i}">
+              <span class="answer-cat">${catEmoji(a.cat)} ${esc(catName(a.cat))}</span>
+              <strong>${esc(a.title)}</strong>
+              <span class="muted answer-verse-mini">「${esc(a.verse)}」</span>
+            </button>`).join('')}
+        </div>
+      </section>
+
+      <p class="wiki-disclaimer" style="text-align:center;margin:10px 0 4px">占卜结果仅供娱乐与自我觉察参考，理性决策由你掌舵，不构成专业心理或医疗诊断。</p>`;
+  }
+
+  function castIChingCoins() {
+    const coins = [];
+    for (let i = 0; i < 6; i++) coins.push(Math.random() < 0.5 ? 1 : 0);
+    const lines = coins.slice().reverse(); // bottom line first
+    const HEX = (typeof ASTRO !== 'undefined' && ASTRO.HEXAGRAMS) || [];
+    const hex = HEX.find(h => Array.isArray(h.lines) && h.lines.length === 6 && h.lines.every((l, idx) => l === lines[idx]))
+      || HEX[Math.abs(coins.join('') | 0) % HEX.length] || HEX[0];
+    state.divCoins = coins;
+    state.divHex = hex;
+  }
+
+  /* =========================================================================
      MASTER RENDER & EVENT BINDING
      ========================================================================= */
   function render() {
@@ -2045,13 +2729,15 @@
     else if (state.view === 'social_editor') stage.innerHTML = renderSocialEditor();
     else if (state.view === 'social_play') stage.innerHTML = renderSocialPlay();
     else if (state.view === 'persona_detail') stage.innerHTML = renderPersonaDetailView();
+    else if (state.view === 'zodiac_detail') stage.innerHTML = renderZodiacDetail();
+    else if (state.view === 'shengxiao_detail') stage.innerHTML = renderShengxiaoDetail();
     else {
       if (state.tab === 'home') stage.innerHTML = renderHome();
-      else if (state.tab === 'astro') stage.innerHTML = renderAstroTab();
+      else if (state.tab === 'zodiac') stage.innerHTML = renderZodiacTab();
+      else if (state.tab === 'shengxiao') stage.innerHTML = renderShengxiaoTab();
+      else if (state.tab === 'divination') stage.innerHTML = renderDivinationTab();
+      else if (state.tab === 'lab') stage.innerHTML = renderLabTab();
       else if (state.tab === 'wiki') stage.innerHTML = renderWikiTab();
-      else if (state.tab === 'voice') stage.innerHTML = renderVoiceTab();
-      else if (state.tab === 'sim') stage.innerHTML = renderSimTab();
-      else if (state.tab === 'social') stage.innerHTML = renderSocialTab();
       else if (state.tab === 'room') stage.innerHTML = renderRoomTab();
     }
 
@@ -2469,6 +3155,215 @@
       };
     });
 
+    // v8.0 · 实验室子舱切换
+    document.querySelectorAll('[data-lab-sub]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.labSub = btn.getAttribute('data-lab-sub');
+        render();
+      };
+    });
+
+    // v8.0 · 星座殿堂交互
+    document.querySelectorAll('[data-open-zodiac]').forEach(btn => {
+      btn.onclick = () => {
+        const sign = (window.UNSURE_ZODIAC_SIGNS || []).find(x => x.id === btn.getAttribute('data-open-zodiac'));
+        if (!sign) return;
+        window.AudioEngine.tap();
+        state.activeZodiac = sign;
+        state.view = 'zodiac_detail';
+        render();
+      };
+    });
+    document.querySelectorAll('[data-zodiac-el]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.zodiacEl = btn.getAttribute('data-zodiac-el');
+        render();
+      };
+    });
+    const zodiacMatchBtn = document.getElementById('btnZodiacMatch');
+    if (zodiacMatchBtn) {
+      zodiacMatchBtn.onclick = () => {
+        const mInput = document.getElementById('zodiacMatchMonth');
+        const dInput = document.getElementById('zodiacMatchDay');
+        const m = Math.max(1, Math.min(12, Number(mInput && mInput.value) || 1));
+        const d = Math.max(1, Math.min(31, Number(dInput && dInput.value) || 1));
+        const found = (typeof ASTRO !== 'undefined' && ASTRO.getZodiac) ? ASTRO.getZodiac(m, d) : null;
+        if (found) {
+          state.zodiacMatch = { id: found.id };
+          state.astroInput.month = m;
+          state.astroInput.day = d;
+          window.AudioEngine.tap();
+          toast(`定位到 ${found.name} · ${found.dates}`);
+          render();
+        } else {
+          toast('日期没看懂，请重新输入～');
+        }
+      };
+    }
+    const zodiacMatchClear = document.getElementById('btnZodiacMatchClear');
+    if (zodiacMatchClear) {
+      zodiacMatchClear.onclick = () => { state.zodiacMatch = null; render(); };
+    }
+    const claimZodiacBtn = document.getElementById('btnClaimZodiac');
+    if (claimZodiacBtn && state.activeZodiac && !state.zodiacClaimed[state.activeZodiac.id]) {
+      claimZodiacBtn.onclick = () => {
+        state.zodiacClaimed[state.activeZodiac.id] = true;
+        window.AudioEngine.select(5);
+        toast(`已领取「${state.activeZodiac.name}」星座徽章 ✓`);
+        render();
+      };
+    }
+    const zodiacPosterBtn = document.getElementById('btnZodiacPoster');
+    if (zodiacPosterBtn) {
+      zodiacPosterBtn.onclick = () => drawZodiacPoster(state.activeZodiac, 'zodiacPosterWrap');
+    }
+
+    // v8.0 · 生肖图腾馆交互
+    document.querySelectorAll('[data-open-shengxiao]').forEach(btn => {
+      btn.onclick = () => {
+        const animal = (window.UNSURE_SHENGXIAO || []).find(x => x.id === btn.getAttribute('data-open-shengxiao'));
+        if (!animal) return;
+        window.AudioEngine.tap();
+        state.activeShengxiao = animal;
+        state.view = 'shengxiao_detail';
+        render();
+      };
+    });
+    const shengxiaoMatchBtn = document.getElementById('btnShengxiaoMatch');
+    if (shengxiaoMatchBtn) {
+      shengxiaoMatchBtn.onclick = () => {
+        const yInput = document.getElementById('shengxiaoYearInput');
+        const y = Number(yInput && yInput.value);
+        if (!y || y < 1940 || y > 2035) { toast('请输入 1940–2035 之间的年份'); return; }
+        state.shengxiaoYear = y;
+        window.AudioEngine.tap();
+        const idx = shengxiaoIndexForYear(y);
+        const animal = (window.UNSURE_SHENGXIAO || [])[idx];
+        toast(`定位到 ${animal.name}生肖（${y} 年）`);
+        render();
+      };
+    }
+    const shengxiaoMatchClear = document.getElementById('btnShengxiaoMatchClear');
+    if (shengxiaoMatchClear) {
+      shengxiaoMatchClear.onclick = () => { state.shengxiaoYear = null; render(); };
+    }
+    const claimShengxiaoBtn = document.getElementById('btnClaimShengxiao');
+    if (claimShengxiaoBtn && state.activeShengxiao && !state.shengxiaoClaimed[state.activeShengxiao.id]) {
+      claimShengxiaoBtn.onclick = () => {
+        state.shengxiaoClaimed[state.activeShengxiao.id] = true;
+        window.AudioEngine.select(5);
+        toast(`已领取「${state.activeShengxiao.name}」生肖徽章 ✓`);
+        render();
+      };
+    }
+    const shengxiaoPosterBtn = document.getElementById('btnShengxiaoPoster');
+    if (shengxiaoPosterBtn) {
+      shengxiaoPosterBtn.onclick = () => drawShengxiaoPoster(state.activeShengxiao, 'shengxiaoPosterWrap');
+    }
+
+    // v8.0 · 占卜仪式馆交互
+    const drawTarotBtn = document.getElementById('btnDrawTarot');
+    if (drawTarotBtn && !state.divTarotDrawn) {
+      drawTarotBtn.onclick = () => {
+        const TAROT = (window.UNSURE_DIVINATION || {}).tarot || [];
+        if (!TAROT.length) return;
+        const pick = () => TAROT[Math.floor(Math.random() * TAROT.length)];
+        const a = pick(), b = pick(), c = pick();
+        state.divTarot = [
+          { card: a.id, reversed: Math.random() < 0.35 },
+          { card: b.id, reversed: Math.random() < 0.35 },
+          { card: c.id, reversed: Math.random() < 0.35 }
+        ];
+        state.divTarotDrawn = true;
+        window.AudioEngine.swipe('right');
+        toast('三张塔罗已就位，看看它们想说什么');
+        render();
+        // Reveal flip animation after paint
+        setTimeout(() => {
+          document.querySelectorAll('.tarot-card').forEach(el => el.classList.add('flipped'));
+        }, 60);
+      };
+    }
+    const redrawTarotBtn = document.getElementById('btnRedrawTarot');
+    if (redrawTarotBtn) {
+      redrawTarotBtn.onclick = () => {
+        state.divTarot = [];
+        state.divTarotDrawn = false;
+        render();
+      };
+    }
+    document.querySelectorAll('[data-tarot-slot]').forEach(btn => {
+      btn.onclick = () => {
+        if (state.divTarotDrawn) return;
+        const TAROT = (window.UNSURE_DIVINATION || {}).tarot || [];
+        if (!TAROT.length) return;
+        const slot = Number(btn.getAttribute('data-tarot-slot')) || 0;
+        const card = TAROT[Math.floor(Math.random() * TAROT.length)];
+        state.divTarot[slot] = { card: card.id, reversed: Math.random() < 0.35 };
+        window.AudioEngine.swipe('right');
+        render();
+        setTimeout(() => {
+          const el = document.querySelector(`[data-tarot-slot="${slot}"]`);
+          if (el) el.classList.add('flipped');
+        }, 60);
+      };
+    });
+    const castCoinsBtn = document.getElementById('btnCastCoins');
+    if (castCoinsBtn && !state.divCoins) {
+      castCoinsBtn.onclick = () => {
+        castIChingCoins();
+        window.AudioEngine.tap();
+        toast(`六爻成卦：${state.divHex.name}`);
+        render();
+      };
+    }
+    document.querySelectorAll('[data-div-cat]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.divAnswerCat = btn.getAttribute('data-div-cat');
+        render();
+      };
+    });
+    const drawAnswerBtn = document.getElementById('btnDrawAnswer');
+    if (drawAnswerBtn && !state.divAnswer) {
+      drawAnswerBtn.onclick = () => {
+        const D = window.UNSURE_DIVINATION || {};
+        const pool = (D.answers || []).filter(x => state.divAnswerCat === 'all' || x.cat === state.divAnswerCat);
+        if (!pool.length) { toast('该分类暂无灵签'); return; }
+        state.divAnswer = pool[Math.floor(Math.random() * pool.length)];
+        window.AudioEngine.swipe('right');
+        toast(`灵签抽出：「${state.divAnswer.title}」`);
+        render();
+      };
+    }
+    document.querySelectorAll('[data-answer-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const D = window.UNSURE_DIVINATION || {};
+        const list = state.divAnswerCat === 'all' ? (D.answers || []) : (D.answers || []).filter(x => x.cat === state.divAnswerCat);
+        const item = list[Number(btn.getAttribute('data-answer-idx'))];
+        if (item) {
+          state.divAnswer = item;
+          window.AudioEngine.tap();
+          render();
+        }
+      };
+    });
+
+    // v8.0 · 生态缸三联身份卡
+    document.querySelectorAll('[data-tri-claim]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.getAttribute('data-tri-claim');
+        if (state.triClaims[key]) return;
+        state.triClaims[key] = true;
+        window.AudioEngine.select(5);
+        const all = state.triClaims.mbti && state.triClaims.zodiac && state.triClaims.shengxiao;
+        toast(all ? '✦ 三枚徽章集齐，跨维度融合彩蛋已解锁！' : '徽章已收入生态缸 ✓');
+        render();
+      };
+    });
+
     // Interactive LUMI poke
     const heroLumi = document.getElementById('heroLumiBtn');
     if (heroLumi) {
@@ -2866,10 +3761,11 @@
         state.socialPlayAns = [];
         state.view = 'social_play';
       } else if (intent.type === 'challenge_invalid') {
-        state.tab = 'social';
+        state.tab = 'lab';
+        state.labSub = 'social';
         state.view = 'tab';
-        toast('该双人互考链接已失效或格式损坏，已为你回到双人局');
-        try { history.replaceState(null, '', location.pathname + '#tab/social'); } catch (_) {}
+        toast('该双人互考链接已失效或格式损坏，已为你回到实验室·双人互考舱');
+        try { history.replaceState(null, '', location.pathname + '#tab/lab'); } catch (_) {}
       } else if (intent.type === 'blind_mbti') {
         const q = QUIZZES.find(x => x.id === 'mbti-blind');
         if (q) {
