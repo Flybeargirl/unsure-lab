@@ -78,6 +78,7 @@
     return raw.replace(/\s*[×x]\s*$/i, '').replace(/\s+vs\s*$/i, ' vs 内核');
   }
 
+  function showToast(msg) { return toast(msg); }
   function toast(msg) {
     const el = document.getElementById('toastBox');
     if (!el) return;
@@ -86,7 +87,6 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
-  function showToast(msg) { toast(msg); }
 
   function sanitizeNick(raw) {
     const cleaned = String(raw || '').replace(/[<>&"'\x00-\x1F\x7F]/g, '').trim().slice(0, 20);
@@ -289,36 +289,185 @@
     document.documentElement.setAttribute('data-theme', theme || 'blue');
   }
 
-  function syncNavUI() {
-    document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
-      const t = btn.getAttribute('data-tab');
-      btn.classList.toggle('active', state.view === 'tab' && t === state.tab);
-    });
-    const darkBtn = document.getElementById('btnDarkMode');
-    const darkLbl = document.getElementById('darkModeLabel');
-    function syncDarkBtn() {
-      const isDark = document.documentElement.getAttribute('data-color-mode') === 'dark';
-      if (darkBtn) darkBtn.classList.toggle('active', isDark);
+  function announceA11y(msg) {
+    const box = document.getElementById('a11yAnnouncer');
+    if (!box) return;
+    box.textContent = '';
+    setTimeout(() => { box.textContent = msg; }, 30);
+  }
+
+  let a11yWired = false;
+  function wireA11yControls() {
+    if (a11yWired) return;
+    a11yWired = true;
+    const root = document.documentElement;
+    const btnA11y = document.getElementById('btnA11y');
+    const pop = document.getElementById('a11yPopover');
+    const btnClose = document.getElementById('btnA11yClose');
+    const btnReset = document.getElementById('btnA11yReset');
+    const darkSwitch = document.getElementById('a11yDarkToggle');
+    const contrastSwitch = document.getElementById('a11yContrastToggle');
+    const motionSwitch = document.getElementById('a11yMotionToggle');
+    const scaleBtns = document.querySelectorAll('.a11y-seg-btn[data-font-scale]');
+
+    function syncA11yUI() {
+      const isDark = root.getAttribute('data-color-mode') === 'dark';
+      const isHC = root.getAttribute('data-contrast') === 'high';
+      const isReduced = root.getAttribute('data-motion') === 'reduced';
+      const scale = root.getAttribute('data-font-scale') || '100';
+
+      const darkBtn = document.getElementById('btnDarkMode');
+      const darkLbl = document.getElementById('darkModeLabel');
+      if (darkBtn) {
+        darkBtn.classList.toggle('active', isDark);
+        darkBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      }
       if (darkLbl) darkLbl.textContent = isDark ? '日间' : '深夜';
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', isDark ? '#0E131B' : '#FAF8F4');
+      if (meta) meta.setAttribute('content', isDark ? '#0B1018' : '#FAF8F4');
+
+      if (darkSwitch) darkSwitch.setAttribute('aria-checked', isDark ? 'true' : 'false');
+      if (contrastSwitch) contrastSwitch.setAttribute('aria-checked', isHC ? 'true' : 'false');
+      if (motionSwitch) motionSwitch.setAttribute('aria-checked', isReduced ? 'true' : 'false');
+      scaleBtns.forEach(b => {
+        b.setAttribute('aria-pressed', b.getAttribute('data-font-scale') === scale ? 'true' : 'false');
+      });
+      if (btnA11y) {
+        btnA11y.classList.toggle('active', scale !== '100' || isHC || isReduced);
+      }
     }
-    syncDarkBtn();
-    if (darkBtn) {
-      darkBtn.onclick = () => {
-        const nextDark = document.documentElement.getAttribute('data-color-mode') !== 'dark';
-        document.documentElement.setAttribute('data-color-mode', nextDark ? 'dark' : 'light');
-        try { localStorage.setItem('unsure_color_mode', nextDark ? 'dark' : 'light'); } catch (e) {}
-        syncDarkBtn();
-        window.AudioEngine.tap();
-        showToast(nextDark ? '已开启深夜护眼阅读模式' : '已切回暖瓷日间模式');
+
+    function toggleDarkMode() {
+      const nextDark = root.getAttribute('data-color-mode') !== 'dark';
+      root.setAttribute('data-color-mode', nextDark ? 'dark' : 'light');
+      try { localStorage.setItem('unsure_color_mode', nextDark ? 'dark' : 'light'); } catch (e) {}
+      syncA11yUI();
+      if (window.AudioEngine) window.AudioEngine.tap();
+      const msg = nextDark ? '已切换至深夜曜石护眼模式' : '已切回暖瓷日间模式';
+      toast(msg);
+      announceA11y(msg);
+      // Re-render current view so SVG charts and share posters update natively
+      render();
+    }
+
+    const darkBtn = document.getElementById('btnDarkMode');
+    if (darkBtn) darkBtn.onclick = toggleDarkMode;
+    if (darkSwitch) darkSwitch.onclick = toggleDarkMode;
+
+    if (contrastSwitch) {
+      contrastSwitch.onclick = () => {
+        const nextHC = root.getAttribute('data-contrast') !== 'high';
+        if (nextHC) root.setAttribute('data-contrast', 'high');
+        else root.removeAttribute('data-contrast');
+        try { localStorage.setItem('unsure_contrast', nextHC ? 'high' : 'normal'); } catch (e) {}
+        syncA11yUI();
+        if (window.AudioEngine) window.AudioEngine.tap();
+        const msg = nextHC ? '已开启 WCAG AAA 高对比度模式' : '已关闭高对比度模式';
+        toast(msg);
+        announceA11y(msg);
+        render();
       };
     }
 
+    if (motionSwitch) {
+      motionSwitch.onclick = () => {
+        const nextRed = root.getAttribute('data-motion') !== 'reduced';
+        if (nextRed) root.setAttribute('data-motion', 'reduced');
+        else root.removeAttribute('data-motion');
+        try { localStorage.setItem('unsure_motion', nextRed ? 'reduced' : 'normal'); } catch (e) {}
+        syncA11yUI();
+        if (window.AudioEngine) window.AudioEngine.tap();
+        const msg = nextRed ? '已开启减弱动效模式' : '已恢复标准动效';
+        toast(msg);
+        announceA11y(msg);
+      };
+    }
+
+    scaleBtns.forEach(b => {
+      b.onclick = () => {
+        const sc = b.getAttribute('data-font-scale') || '100';
+        root.setAttribute('data-font-scale', sc);
+        try { localStorage.setItem('unsure_font_scale', sc); } catch (e) {}
+        syncA11yUI();
+        if (window.AudioEngine) window.AudioEngine.tap();
+        const labelMap = { '100': '标准字号', '112': '舒适大字 +12%', '125': '视障特大字 +25%' };
+        const msg = `已切换为${labelMap[sc] || '标准字号'}`;
+        toast(msg);
+        announceA11y(msg);
+      };
+    });
+
+    if (btnReset) {
+      btnReset.onclick = () => {
+        root.setAttribute('data-font-scale', '100');
+        root.removeAttribute('data-contrast');
+        root.removeAttribute('data-motion');
+        try {
+          localStorage.setItem('unsure_font_scale', '100');
+          localStorage.setItem('unsure_contrast', 'normal');
+          localStorage.setItem('unsure_motion', 'normal');
+        } catch (e) {}
+        syncA11yUI();
+        if (window.AudioEngine) window.AudioEngine.tap();
+        toast('阅读与无障碍偏好已恢复默认');
+        announceA11y('阅读与无障碍偏好已恢复默认');
+        render();
+      };
+    }
+
+    function closePop() {
+      if (!pop || pop.hidden) return;
+      pop.hidden = true;
+      if (btnA11y) btnA11y.setAttribute('aria-expanded', 'false');
+    }
+
+    if (btnA11y && pop) {
+      btnA11y.onclick = (e) => {
+        e.stopPropagation();
+        const opening = pop.hidden;
+        pop.hidden = !opening;
+        btnA11y.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) syncA11yUI();
+      };
+      if (btnClose) btnClose.onclick = () => { closePop(); btnA11y.focus(); };
+      document.addEventListener('click', (e) => {
+        if (!pop.hidden && !pop.contains(e.target) && e.target !== btnA11y && !btnA11y.contains(e.target)) {
+          closePop();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !pop.hidden) {
+          closePop();
+          btnA11y.focus();
+        }
+      });
+    }
+
+    syncA11yUI();
+  }
+
+  function syncNavUI() {
+    document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
+      const t = btn.getAttribute('data-tab');
+      const isActive = state.view === 'tab' && t === state.tab;
+      btn.classList.toggle('active', isActive);
+      if (isActive) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    wireA11yControls();
+
     const sfxBtn = document.getElementById('btnSfx');
     const bgmBtn = document.getElementById('btnBgm');
-    if (sfxBtn) sfxBtn.classList.toggle('active', window.AudioEngine.isSfxOn());
-    if (bgmBtn) bgmBtn.classList.toggle('active', window.AudioEngine.isBgmOn());
+    if (sfxBtn) {
+      const on = window.AudioEngine.isSfxOn();
+      sfxBtn.classList.toggle('active', on);
+      sfxBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (bgmBtn) {
+      const on = window.AudioEngine.isBgmOn();
+      bgmBtn.classList.toggle('active', on);
+      bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
   }
 
   function copyText(text, okMsg) {
@@ -438,8 +587,8 @@
         <div class="hero-side-stack">
           <div class="side-mini-card spring">
             <div>
-              <div style="font-size:13.2px;font-weight:850;color:#BE123C;margin-bottom:2px">2027 春节聚会精选 · 新年三大关键词</div>
-              <div style="font-size:11.5px;color:#64748B">12 题测出新年能量底色，聚会破冰长按存图</div>
+              <div class="spring-card-title">2027 春节聚会精选 · 新年三大关键词</div>
+              <div class="spring-card-sub">12 题测出新年能量底色，聚会破冰长按存图</div>
             </div>
             <div>
               <button class="sp-btn" data-open-quiz="newyear-2027">立即测新年关键词 →</button>
@@ -551,13 +700,13 @@
             </div>
           </div>
 
-          <div class="scene-box" style="margin-bottom:10px;background:linear-gradient(145deg,#FFFFFF,#F5F3FF)">
+          <div class="scene-box astro-zodiac-card">
             <div class="row-between" style="margin-bottom:4px">
               <strong style="font-size:16px;color:${prof.zodiac.color}">${esc(prof.zodiac.name)} · ${esc(prof.zodiac.el)}</strong>
               <span class="micro-badge highlight">${esc(prof.ganZhi)}年 · 属${esc(prof.animal)} · ${esc(prof.term.name)}</span>
             </div>
             <p class="sb" style="margin:4px 0 6px">${esc(prof.zodiac.desc)}</p>
-            <div style="font-size:11.8px;color:#475569"><strong>水逆生存指南：</strong>${esc(prof.zodiac.retroTip)}</div>
+            <div class="astro-retro-tip"><strong>水逆生存指南：</strong>${esc(prof.zodiac.retroTip)}</div>
           </div>
 
           <div class="chart-grid" style="align-items:center">
@@ -994,15 +1143,15 @@
                       <div class="corr-triangle-card">
                         <div class="corr-tri-badge">✦ ${esc(t.badge)}</div>
                         <div class="corr-formula" style="margin:4px 0 6px">
-                          ${t.names.map((nm, idx) => `<span class="corr-chip" style="background:#FFFBEB;color:#B45309;border-color:#FDE68A">${esc(nm)}</span>${idx < t.names.length - 1 ? '<span class="corr-arrow">×</span>' : ''}`).join('')}
+                          ${t.names.map((nm, idx) => `<span class="corr-chip tri-chip">${esc(nm)}</span>${idx < t.names.length - 1 ? '<span class="corr-arrow">×</span>' : ''}`).join('')}
                         </div>
-                        <div style="font-size:12.8px;font-weight:800;color:#92400E;margin-bottom:3px">${esc(t.title)}</div>
+                        <div class="tri-title">${esc(t.title)}</div>
                         <div class="muted" style="color:var(--ink-secondary);line-height:1.55">${esc(t.body)}</div>
                       </div>`).join('')}
                   </div>` : (graph.almostTriangle ? `
                   <div class="corr-tri-hint">
                     <span>✦ 已完成 2/3「${esc(graph.almostTriangle.title)}」</span>
-                    <button class="muted" style="color:#B45309;font-weight:800" data-open-quiz="${esc(graph.almostTriangle.missingId)}">再测「${esc(graph.almostTriangle.missingTitle)}」解锁三角合批 →</button>
+                    <button class="muted tri-unlock-btn" data-open-quiz="${esc(graph.almostTriangle.missingId)}">再测「${esc(graph.almostTriangle.missingTitle)}」解锁三角合批 →</button>
                   </div>` : '')}
                 ${graph.insights.length ? `
                   <div class="corr-card-list" style="margin:10px 0 12px">
@@ -1540,7 +1689,7 @@
         ${renderReportHero(r)}
 
         ${compat ? `
-          <section class="report-section" style="border-color:rgba(242,95,115,0.35);background:linear-gradient(145deg,#FFFFFF,#FFF5F7)">
+          <section class="report-section couple-alert-section">
             <div class="row-between" style="margin-bottom:5px">
               <strong style="font-size:17px;color:var(--coral)">双人合盘 ${compat.pct}% · ${esc(compat.label)}</strong>
               <span class="muted">蓝线=${esc(state.nick)} / 粉虚线=${esc(cmp.nick)}</span>

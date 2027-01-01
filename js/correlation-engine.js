@@ -498,6 +498,8 @@
      * Render a crisp, collision-free SVG Constellation Map showing A ↔ B ↔ C links & golden triads
      */
     renderCorrelationGraphSVG(graph) {
+      const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+      const hc = document.documentElement.getAttribute('data-contrast') === 'high';
       const nodes = graph.nodes || [];
       const W = 520, H = 250;
       const cx = W / 2, cy = H / 2;
@@ -513,55 +515,71 @@
       });
       const posMap = new Map(positioned.map(n => [n.id, n]));
 
+      const bgGrad0 = dark ? '#131D30' : '#EEF2FF';
+      const bgGrad1 = dark ? '#0F1624' : '#FFFFFF';
+      const inactiveStroke = dark ? 'rgba(148,163,184,0.34)' : '#CBD5E1';
+      const inactiveFill = dark ? '#162032' : '#F8FAFC';
+      const pillFill = dark ? '#162235' : '#FFFFFF';
+      const labelColor = dark ? (hc ? '#FFFFFF' : '#EDF2FA') : (hc ? '#000000' : '#18212F');
+      const subMuted = dark ? '#94A3B8' : '#64748B';
+      const centerFill = dark ? '#152033' : '#FFFFFF';
+      const centerTitle = dark ? '#93C5FD' : '#4F46E5';
+      const centerSubColor = (graph.triangles && graph.triangles.length)
+        ? (dark ? '#FCD34D' : '#B45309')
+        : subMuted;
+
       const linesSvg = (graph.links || []).map(l => {
         const a = posMap.get(l.from);
         const b = posMap.get(l.to);
         if (!a || !b) return '';
         const mx = Math.round((a.x + b.x) / 2);
         const my = Math.round((a.y + b.y) / 2);
-        const strokeColor = l.golden ? '#D97706' : (l.active ? '#6366F1' : '#CBD5E1');
+        const strokeColor = l.golden ? (dark ? '#FBBF24' : '#D97706') : (l.active ? (dark ? '#818CF8' : '#6366F1') : inactiveStroke);
         const strokeW = l.golden ? 2.6 : (l.active ? 2.2 : 1.4);
+        const tagStroke = l.golden ? (dark ? '#F59E0B' : '#FDE68A') : (dark ? 'rgba(129,140,248,0.45)' : '#E0E7FF');
+        const tagText = l.golden ? (dark ? '#FDE68A' : '#B45309') : (dark ? '#C7D2FE' : '#4F46E5');
         return `
           <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
             stroke="${strokeColor}"
             stroke-width="${strokeW}"
             stroke-dasharray="${l.active ? '' : '4 4'}"
-            opacity="${l.active ? 0.9 : 0.65}" />
+            opacity="${l.active ? 0.92 : 0.6}" />
           ${l.active ? `<g transform="translate(${mx},${my})">
-            <rect x="-32" y="-9" width="64" height="18" rx="9" fill="#FFFFFF" stroke="${l.golden ? '#FDE68A' : '#E0E7FF'}" stroke-width="1" />
-            <text x="0" y="3.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="${l.golden ? '#B45309' : '#4F46E5'}">${esc(l.tag.slice(0, 6))}</text>
+            <rect x="-32" y="-9" width="64" height="18" rx="9" fill="${pillFill}" stroke="${tagStroke}" stroke-width="1" />
+            <text x="0" y="3.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="${tagText}">${esc(l.tag.slice(0, 6))}</text>
           </g>` : ''}
         `;
       }).join('');
 
       const nodesSvg = positioned.map(n => `
-        <g class="corr-node" data-open-quiz="${esc(n.id)}" style="cursor:pointer">
-          <circle cx="${n.x}" cy="${n.y}" r="${n.unlocked ? 24 : 20}" fill="${n.unlocked ? n.color : '#F8FAFC'}" fill-opacity="${n.unlocked ? 0.14 : 1}" stroke="${n.unlocked ? n.color : '#CBD5E1'}" stroke-width="${n.unlocked ? 2.2 : 1.5}" stroke-dasharray="${n.unlocked ? '' : '3 3'}" />
+        <g class="corr-node" data-open-quiz="${esc(n.id)}" role="button" tabindex="0" aria-label="${esc(n.label)}：${esc(n.sub)}" style="cursor:pointer">
+          <circle cx="${n.x}" cy="${n.y}" r="${n.unlocked ? 24 : 20}" fill="${n.unlocked ? n.color : inactiveFill}" fill-opacity="${n.unlocked ? (dark ? 0.22 : 0.14) : 1}" stroke="${n.unlocked ? n.color : inactiveStroke}" stroke-width="${n.unlocked ? 2.2 : 1.5}" stroke-dasharray="${n.unlocked ? '' : '3 3'}" />
           <circle cx="${n.x}" cy="${n.y}" r="5.5" fill="${n.unlocked ? n.color : '#94A3B8'}" />
-          <text x="${n.x}" y="${n.y - 29}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#18212F">${esc(n.label)}</text>
-          <text x="${n.x}" y="${n.y + 36}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${n.unlocked ? n.color : '#94A3B8'}">${esc(n.sub)}</text>
+          <text x="${n.x}" y="${n.y - 29}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${labelColor}">${esc(n.label)}</text>
+          <text x="${n.x}" y="${n.y + 36}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${n.unlocked ? n.color : subMuted}">${esc(n.sub)}</text>
         </g>
       `).join('');
 
-      const centerSub = graph.triangles && graph.triangles.length
-        ? `已解锁 ${graph.triangles.length} 组三角合批`
-        : `已点亮 ${graph.unlockedCount} 维`;
+      const centerSub = (graph.triangles && graph.triangles.length)
+        ? `✦ ${graph.triangles.length} 组三角合批`
+        : `${graph.unlockedCount}/${nodes.length} 已点亮`;
 
       return `
-        <svg viewBox="0 0 ${W} ${H}" class="corr-svg" role="img" aria-label="跨测验 A-B-C 关联星图">
+        <svg class="corr-svg" role="img" aria-label="跨题库关联星图，${esc(centerSub)}" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px;display:block;margin:0 auto">
           <defs>
-            <radialGradient id="corrGlow" cx="50%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="#EEF2FF" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2"/>
+            <radialGradient id="corrBgGlow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="${bgGrad0}" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="${bgGrad1}" stop-opacity="${dark ? '0.95' : '0.2'}"/>
             </radialGradient>
           </defs>
-          <rect x="0" y="0" width="${W}" height="${H}" rx="18" fill="url(#corrGlow)" />
-          <circle cx="${cx}" cy="${cy}" r="30" fill="#FFFFFF" stroke="${graph.triangles && graph.triangles.length ? '#F59E0B' : '#E0E7FF'}" stroke-width="1.8" />
-          <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="10" font-weight="800" fill="#4F46E5">综合画像</text>
-          <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="8.2" font-weight="700" fill="${graph.triangles && graph.triangles.length ? '#B45309' : '#64748B'}">${esc(centerSub)}</text>
+          <rect x="0" y="0" width="${W}" height="${H}" rx="18" fill="url(#corrBgGlow)" />
           ${linesSvg}
+          <circle cx="${cx}" cy="${cy}" r="30" fill="${centerFill}" stroke="${graph.triangles && graph.triangles.length ? '#F59E0B' : (dark ? 'rgba(129,140,248,0.4)' : '#E0E7FF')}" stroke-width="1.8" />
+          <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="10" font-weight="800" fill="${centerTitle}">综合画像</text>
+          <text x="${cx}" y="${cy + 11}" text-anchor="middle" font-size="8.2" font-weight="700" fill="${centerSubColor}">${esc(centerSub)}</text>
           ${nodesSvg}
-        </svg>`;
+        </svg>
+      `;
     }
   };
 })();

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FAF8F4" />
-  <meta name="description" content="测不准研究所 · 永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 心理科普馆 + 声纹实验室。" />
-  <meta property="og:title" content="测不准研究所 · UNSURE LAB 6.2" />
-  <meta property="og:description" content="永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 心理科普馆 + 声纹实验室。" />
-  <title>测不准研究所 · UNSURE LAB 6.2</title>
+  <meta name="description" content="测不准研究所 · 永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 42篇深度心理科普馆 + 声纹实验室 · 全站深夜护眼与无障碍阅读适配。" />
+  <meta property="og:title" content="测不准研究所 · UNSURE LAB 6.3" />
+  <meta property="og:description" content="永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 42篇深度心理科普馆 + 声纹实验室。" />
+  <title>测不准研究所 · UNSURE LAB 6.3</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -16,10 +16,11 @@
   <link rel="stylesheet" href="./styles/desktop.css" />
 </head>
 <body>
+  <a class="skip-link" href="#mainStage">跳转到正文内容</a>
   <div id="appShell">
-    <header class="top-bar">
-      <button class="brand-btn" id="brandHomeBtn" aria-label="回到首页">
-        <div class="brand-logo-mini">
+    <header class="top-bar" role="banner">
+      <button class="brand-btn" id="brandHomeBtn" aria-label="测不准研究所，回到首页">
+        <div class="brand-logo-mini" aria-hidden="true">
           <svg viewBox="0 0 40 40" width="26" height="26" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="hdr_lg" x1="6" y1="4" x2="34" y2="34" gradientUnits="userSpaceOnUse">
@@ -37,12 +38,12 @@
         </div>
         <div class="brand-text-wrap">
           <div class="brand-title">测不准研究所</div>
-          <div class="brand-sub">UNSURE LAB · 6.2</div>
+          <div class="brand-sub">UNSURE LAB · 6.3</div>
         </div>
       </button>
 
       <nav class="desktop-nav" aria-label="主导航">
-        <button class="d-nav-btn active" data-tab="home">测验馆</button>
+        <button class="d-nav-btn active" data-tab="home" aria-current="page">测验馆</button>
         <button class="d-nav-btn" data-tab="astro">星象历法</button>
         <button class="d-nav-btn" data-tab="sim">模拟器</button>
         <button class="d-nav-btn" data-tab="voice">声纹</button>
@@ -51,53 +52,94 @@
         <button class="d-nav-btn" data-tab="room">生态缸</button>
       </nav>
 
-      <div class="audio-controls">
-        <button class="pill-toggle" id="btnDarkMode" title="切换深夜护眼模式" aria-label="切换深夜护眼模式">
-          <span class="dot"></span><span id="darkModeLabel">深夜</span>
+      <div class="audio-controls" role="group" aria-label="显示与音效控制">
+        <button class="pill-toggle" id="btnA11y" title="阅读与无障碍设置" aria-label="打开阅读与无障碍设置" aria-expanded="false" aria-controls="a11yPopover">
+          <span class="a11y-glyph" aria-hidden="true">Aa</span><span class="hide-xs">阅读</span>
         </button>
-        <button class="pill-toggle active" id="btnSfx" title="交互音效开关">
-          <span class="dot"></span><span>音效</span>
+        <button class="pill-toggle" id="btnDarkMode" title="切换深夜护眼模式" aria-label="切换深夜护眼模式" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span><span id="darkModeLabel">深夜</span>
         </button>
-        <button class="pill-toggle" id="btnBgm" title="微光氛围 BGM 开关">
-          <span class="dot"></span><span>BGM</span>
+        <button class="pill-toggle active" id="btnSfx" title="交互音效开关" aria-label="切换交互音效" aria-pressed="true">
+          <span class="dot" aria-hidden="true"></span><span>音效</span>
         </button>
+        <button class="pill-toggle" id="btnBgm" title="微光氛围 BGM 开关" aria-label="切换背景音乐" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span><span>BGM</span>
+        </button>
+      </div>
+
+      <!-- Accessible Reading & Vision Preferences Popover -->
+      <div class="a11y-popover" id="a11yPopover" role="dialog" aria-label="阅读与无障碍设置" hidden>
+        <div class="a11y-pop-head">
+          <strong>阅读与无障碍偏好</strong>
+          <button class="a11y-close-btn" id="btnA11yClose" aria-label="关闭阅读设置">✕</button>
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label">字体大小（视障大字适配）</div>
+          <div class="a11y-seg" role="group" aria-label="字体大小">
+            <button class="a11y-seg-btn" data-font-scale="100" aria-pressed="true">标准</button>
+            <button class="a11y-seg-btn" data-font-scale="112" aria-pressed="false">大字 +12%</button>
+            <button class="a11y-seg-btn" data-font-scale="125" aria-pressed="false">特大 +25%</button>
+          </div>
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label">护眼与视觉增强</div>
+          <div class="a11y-toggle-list">
+            <button class="a11y-switch-row" id="a11yDarkToggle" role="switch" aria-checked="false">
+              <span><strong>深夜曜石模式</strong><small>低眩光暗色阅读界面与暗色海报</small></span>
+              <span class="a11y-switch-pill" aria-hidden="true"></span>
+            </button>
+            <button class="a11y-switch-row" id="a11yContrastToggle" role="switch" aria-checked="false">
+              <span><strong>高对比度（WCAG AAA）</strong><small>文字对比度 ≥ 7:1，强化边框与焦点框</small></span>
+              <span class="a11y-switch-pill" aria-hidden="true"></span>
+            </button>
+            <button class="a11y-switch-row" id="a11yMotionToggle" role="switch" aria-checked="false">
+              <span><strong>减弱动效</strong><small>关闭页面过渡与微光浮动，防眩晕</small></span>
+              <span class="a11y-switch-pill" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="a11y-foot">
+          <span>支持键盘 Tab 导航、读屏器播报与缩放</span>
+          <button class="a11y-reset-btn" id="btnA11yReset">恢复默认</button>
+        </div>
       </div>
     </header>
 
-    <main class="main-stage" id="mainStage"></main>
+    <main class="main-stage" id="mainStage" tabindex="-1"></main>
 
     <nav class="bottom-nav" aria-label="移动端底部导航">
-      <button class="nav-tab active" data-tab="home" aria-label="测验馆">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <button class="nav-tab active" data-tab="home" aria-label="测验馆" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         <span>测验</span>
       </button>
       <button class="nav-tab" data-tab="astro" aria-label="星象历法">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>
         <span>星象</span>
       </button>
       <button class="nav-tab" data-tab="sim" aria-label="现实模拟器">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="14" r="2"/></svg>
         <span>推演</span>
       </button>
       <button class="nav-tab" data-tab="voice" aria-label="声纹实验室">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         <span>声纹</span>
       </button>
       <button class="nav-tab" data-tab="wiki" aria-label="心理科普馆">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <span>科普</span>
       </button>
       <button class="nav-tab" data-tab="social" aria-label="双人合盘与互考">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>双人</span>
       </button>
       <button class="nav-tab" data-tab="room" aria-label="微光生态缸">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         <span>生态</span>
       </button>
     </nav>
 
     <div class="toast" id="toastBox" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="sr-only" id="a11yAnnouncer" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <!-- Core Engines -->

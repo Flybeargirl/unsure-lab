@@ -1028,122 +1028,582 @@ img { max-width: 100%; display: block; }
 /* ==========================================================================
    Midnight Reading Mode · Surface, Card, Portrait & SVG Polish
    ========================================================================== */
-[data-color-mode="dark"] .top-bar,
+
+/* ==========================================================================
+   UNSURE LAB 6.3 · Semantic Cards (Day + Midnight + High-Contrast Safe)
+   ========================================================================== */
+.astro-zodiac-card {
+  margin-bottom: 10px;
+  background: linear-gradient(145deg, #FFFFFF, #F5F3FF);
+  border: 1px solid var(--border-subtle);
+}
+.astro-retro-tip {
+  font-size: 12.2px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+.spring-card-title {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: #BE123C;
+  margin-bottom: 3px;
+}
+.spring-card-sub {
+  font-size: 11.8px;
+  color: var(--ink-secondary);
+}
+.tri-chip {
+  background: #FFFBEB;
+  color: #B45309;
+  border-color: #FDE68A;
+}
+.tri-title {
+  font-size: 13.2px;
+  font-weight: 800;
+  color: #92400E;
+  margin-bottom: 4px;
+}
+.tri-unlock-btn {
+  color: #B45309;
+  font-weight: 800;
+}
+.couple-alert-section {
+  border-color: rgba(225, 29, 72, 0.32);
+  background: linear-gradient(145deg, #FFFFFF, #FFF5F7);
+}
+
+/* ==========================================================================
+   UNSURE LAB 6.3 · Ground-Up Midnight Obsidian Redesign (Zero Glare / Zero White Wash)
+   ========================================================================== */
+[data-color-mode="dark"] body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .ambient-bg {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.11), transparent 52%),
+    radial-gradient(circle at 82% 16%, rgba(167, 139, 250, 0.11), transparent 50%),
+    radial-gradient(circle at 50% 68%, rgba(244, 114, 182, 0.06), transparent 58%);
+}
+[data-color-mode="dark"] .top-bar {
+  background: rgba(11, 16, 24, 0.90);
+  border-bottom-color: var(--border-subtle);
+}
 [data-color-mode="dark"] .bottom-nav {
-  background: var(--bg-glass);
+  background: rgba(11, 16, 24, 0.94);
+  border-top-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .brand-logo-mini {
+  background: linear-gradient(145deg, #162236, #1E2B44);
+  border-color: rgba(96, 165, 250, 0.30);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-color-mode="dark"] .desktop-nav {
+  background: #131B28;
+  border-color: var(--border-subtle);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+[data-color-mode="dark"] .pill-toggle {
+  background: #162032;
+  border-color: var(--border-subtle);
+  color: var(--ink-secondary);
+}
+[data-color-mode="dark"] .pill-toggle.active {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.42);
+  color: #93C5FD;
+}
+[data-color-mode="dark"] .pill-toggle .dot {
+  background: #64748B;
+}
+[data-color-mode="dark"] .pill-toggle.active .dot {
+  background: #60A5FA;
+}
+
+/* Home Hero & Search Bar (Fixed .hero-cockpit!) */
+[data-color-mode="dark"] .hero-cockpit {
+  background: linear-gradient(145deg, #121B2B 0%, #162238 56%, #1D1A30 100%);
+  border-color: rgba(148, 163, 184, 0.20);
+  box-shadow: var(--shadow-float);
+}
+[data-color-mode="dark"] .micro-badge {
+  background: rgba(25, 36, 56, 0.92);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: var(--ink-secondary);
+}
+[data-color-mode="dark"] .micro-badge.highlight {
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.36);
+  color: #93C5FD;
+}
+[data-color-mode="dark"] .cockpit-search-bar {
+  background: #0F1725;
+  border-color: rgba(148, 163, 184, 0.24);
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .cockpit-search-bar input {
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .cockpit-search-bar input::placeholder {
+  color: var(--ink-muted);
+}
+
+/* Side Spring Card & Accents */
+[data-color-mode="dark"] .side-mini-card.spring,
+[data-color-mode="dark"] .spring-spotlight {
+  background: linear-gradient(135deg, #271622 0%, #231C18 55%, #151F30 100%);
+  border-color: rgba(251, 113, 133, 0.30);
+}
+[data-color-mode="dark"] .spring-card-title,
+[data-color-mode="dark"] .spring-spotlight .sp-title {
+  color: #FDA4AF;
+}
+[data-color-mode="dark"] .spring-card-sub {
+  color: #CBD5E1;
+}
+[data-color-mode="dark"] .keyword-pill {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.18), rgba(251, 191, 36, 0.16));
+  border-color: rgba(251, 113, 133, 0.38);
+  color: #FDA4AF;
+}
+
+/* Bento Cards, Quiz Flow, Inputs & Controls */
+[data-color-mode="dark"] .bento-card.accent-mbti   { background: linear-gradient(155deg, #131B28 50%, #17243B 100%); }
+[data-color-mode="dark"] .bento-card.accent-love   { background: linear-gradient(155deg, #131B28 50%, #291824 100%); }
+[data-color-mode="dark"] .bento-card.accent-depth  { background: linear-gradient(155deg, #131B28 50%, #1E1933 100%); }
+[data-color-mode="dark"] .bento-card.accent-anchor { background: linear-gradient(155deg, #131B28 50%, #122624 100%); }
+[data-color-mode="dark"] .bento-card.accent-scale  { background: linear-gradient(155deg, #131B28 50%, #1B2434 100%); }
+[data-color-mode="dark"] .swipe-opt-card.left-card  { background: linear-gradient(160deg, #162338, #131B28); }
+[data-color-mode="dark"] .swipe-opt-card.right-card { background: linear-gradient(160deg, #291824, #131B28); }
+[data-color-mode="dark"] .swipe-opt-badge {
+  background: rgba(11, 16, 24, 0.85);
+  color: var(--ink-secondary);
+}
+[data-color-mode="dark"] .guide-preview-box {
+  background: linear-gradient(155deg, #162032, #1D1B30);
   border-color: var(--border-subtle);
 }
-[data-color-mode="dark"] .pill-toggle,
-[data-color-mode="dark"] .soft-tag,
-[data-color-mode="dark"] .prop-pill,
-[data-color-mode="dark"] .telemetry-cell,
-[data-color-mode="dark"] .voice-script-box,
-[data-color-mode="dark"] .likert-dot,
-[data-color-mode="dark"] .visual-opt-art,
+[data-color-mode="dark"] .progress-lumi-dot,
+[data-color-mode="dark"] .likert-dot {
+  background: #162032;
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+[data-color-mode="dark"] .likert-node.active .likert-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0B1018;
+}
 [data-color-mode="dark"] .visual-opt-card.selected,
+[data-color-mode="dark"] .visual-opt-art,
+[data-color-mode="dark"] .telemetry-cell,
+[data-color-mode="dark"] .soft-tag,
+[data-color-mode="dark"] .voice-script-box,
 [data-color-mode="dark"] .poster-frame,
+[data-color-mode="dark"] .input-field,
 [data-color-mode="dark"] .input-field:focus,
-[data-color-mode="dark"] .cog-card {
-  background: var(--bg-tint);
+[data-color-mode="dark"] .cog-card,
+[data-color-mode="dark"] .prop-pill,
+[data-color-mode="dark"] .vitals-grid {
+  background: var(--bg-surface-2);
   border-color: var(--border-subtle);
   color: var(--ink-primary);
+}
+[data-color-mode="dark"] .input-field:focus {
+  border-color: var(--accent);
+  background: #0F1725;
+}
+[data-color-mode="dark"] .sim-range {
+  background: #253349;
+}
+[data-color-mode="dark"] .sim-range::-webkit-slider-thumb {
+  background: #EDF2FA;
+  border-color: var(--accent);
+}
+[data-color-mode="dark"] .draft-resume-bar {
+  background: linear-gradient(135deg, #162338, #1E1C33);
+  border-color: rgba(96, 165, 250, 0.30);
 }
 [data-color-mode="dark"] .mood-chip.active,
 [data-color-mode="dark"] .r-tab-btn.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0B1120;
+  color: #0B1018;
 }
-[data-color-mode="dark"] .cockpit-hero {
-  background: linear-gradient(145deg, #161F2E 0%, #182235 58%, #1E1C2E 100%);
-  border-color: var(--border-subtle);
-}
-[data-color-mode="dark"] .side-mini-card.spring {
-  background: linear-gradient(135deg, #271822 0%, #241D18 55%, #162032 100%);
-  border-color: rgba(251, 113, 133, 0.24);
-}
-[data-color-mode="dark"] .bento-card.accent-mbti   { background: linear-gradient(155deg, #151C28 50%, #18243A 100%); }
-[data-color-mode="dark"] .bento-card.accent-love   { background: linear-gradient(155deg, #151C28 50%, #291A24 100%); }
-[data-color-mode="dark"] .bento-card.accent-depth  { background: linear-gradient(155deg, #151C28 50%, #201A33 100%); }
-[data-color-mode="dark"] .bento-card.accent-anchor { background: linear-gradient(155deg, #151C28 50%, #142725 100%); }
-[data-color-mode="dark"] .bento-card.accent-scale  { background: linear-gradient(155deg, #151C28 50%, #1C2432 100%); }
-[data-color-mode="dark"] .swipe-opt-card.left-card  { background: linear-gradient(160deg, #162338, #151C28); }
-[data-color-mode="dark"] .swipe-opt-card.right-card { background: linear-gradient(160deg, #291923, #151C28); }
+
+/* Report Hero, Voice Studio, Couple Alert & Astro Zodiac */
 [data-color-mode="dark"] .report-hero,
 [data-color-mode="dark"] .voice-studio-card {
-  background: linear-gradient(150deg, #151C28 0%, #192336 60%, #221B2B 100%);
+  background: linear-gradient(150deg, #131B28 0%, #172336 60%, #201A2C 100%);
   border-color: var(--border-subtle);
 }
+[data-color-mode="dark"] .astro-zodiac-card {
+  background: linear-gradient(145deg, #162033 0%, #1D1B32 100%);
+  border-color: rgba(167, 139, 250, 0.28);
+}
+[data-color-mode="dark"] .couple-alert-section {
+  background: linear-gradient(145deg, #22141E, #161D2C);
+  border-color: rgba(251, 113, 133, 0.36);
+}
+
+/* Terrarium Stage & Artifact Pills (Fixed .terrarium-stage & .artifact-pill!) */
+[data-color-mode="dark"] .terrarium-stage,
+[data-color-mode="dark"] .terrarium-canvas-wrap {
+  background: linear-gradient(175deg, #0E1829 0%, #161930 52%, #1D1826 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+[data-color-mode="dark"] .artifact-pill {
+  background: rgba(19, 28, 45, 0.90);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #EDF2FA;
+}
+
+/* Illustrated Portraits & Magazine Hero Dark Blending */
 [data-color-mode="dark"] .persona-magazine-hero {
-  background: linear-gradient(150deg, #161E2C 0%, #1B2436 60%, #1E1D30 100%) !important;
+  background: linear-gradient(150deg, #141D2D 0%, #192438 60%, #1D1B30 100%) !important;
   border-color: var(--border-subtle);
+}
+[data-color-mode="dark"] .persona-portrait-frame,
+[data-color-mode="dark"] .persona-tile-img,
+[data-color-mode="dark"] .home-persona-mini {
+  background: #141D2E;
+  border-color: rgba(148, 163, 184, 0.26);
 }
 [data-color-mode="dark"] .persona-portrait-frame img,
 [data-color-mode="dark"] .persona-tile-img img,
 [data-color-mode="dark"] .home-persona-mini img {
-  filter: brightness(0.91) contrast(1.03);
+  filter: brightness(0.92) contrast(1.04);
 }
 [data-color-mode="dark"] .persona-guild-pill,
 [data-color-mode="dark"] .persona-tile-code {
-  background: rgba(14, 19, 27, 0.84);
-  border-color: var(--border-subtle);
-}
-[data-color-mode="dark"] .terrarium-canvas-wrap {
-  background: linear-gradient(175deg, #131E2E 0%, #1A1B2E 52%, #221D1A 100%);
-}
-[data-color-mode="dark"] .corr-card,
-[data-color-mode="dark"] .next-link-card,
-[data-color-mode="dark"] .astro-hero,
-[data-color-mode="dark"] .astro-card {
-  background: linear-gradient(145deg, #161E2C, #1A2334);
-  border-color: var(--border-subtle);
-}
-[data-color-mode="dark"] .corr-chip {
-  background: rgba(99, 102, 241, 0.2);
-  color: #C7D2FE;
-  border-color: rgba(129, 140, 248, 0.35);
-}
-[data-color-mode="dark"] .corr-triangle-card {
-  background: linear-gradient(145deg, #241E14 0%, #191D28 60%, #261F14 100%);
-  border-color: rgba(251, 191, 36, 0.32);
-}
-[data-color-mode="dark"] .corr-tri-hint {
-  background: rgba(251, 191, 36, 0.1);
-  border-color: rgba(251, 191, 36, 0.35);
-  color: #FCD34D;
-}
-[data-color-mode="dark"] .wiki-myth-box {
-  background: rgba(234, 88, 12, 0.12);
-  border-color: rgba(251, 146, 60, 0.3);
-  color: #FDBA74;
-}
-[data-color-mode="dark"] .wiki-quiz-bridge {
-  background: linear-gradient(135deg, #182234 0%, #1E2036 100%);
-  border-color: rgba(129, 140, 248, 0.25);
-}
-[data-color-mode="dark"] .w-detail,
-[data-color-mode="dark"] .w-tip {
-  background: var(--bg-tint);
+  background: rgba(11, 16, 24, 0.88);
   border-color: var(--border-subtle);
   color: var(--ink-primary);
 }
-[data-color-mode="dark"] .corr-svg rect[fill^="url("] {
-  fill: #131B29;
+
+/* Correlation Cards & Golden Triangles */
+[data-color-mode="dark"] .corr-card,
+[data-color-mode="dark"] .next-link-card {
+  background: linear-gradient(145deg, #141D2D, #182336);
+  border-color: var(--border-subtle);
 }
-[data-color-mode="dark"] .corr-svg circle[fill="#FFFFFF"],
-[data-color-mode="dark"] .corr-svg rect[fill="#FFFFFF"] {
-  fill: #1A2334;
+[data-color-mode="dark"] .corr-chip {
+  background: rgba(99, 102, 241, 0.22);
+  color: #C7D2FE;
+  border-color: rgba(129, 140, 248, 0.36);
 }
-[data-color-mode="dark"] .corr-svg circle[fill="#F8FAFC"] {
-  fill: #1C2536;
+[data-color-mode="dark"] .corr-triangle-card {
+  background: linear-gradient(145deg, #251E13 0%, #171D2B 60%, #261F14 100%);
+  border-color: rgba(251, 191, 36, 0.36);
 }
-[data-color-mode="dark"] .corr-svg text[fill="#18212F"] {
-  fill: #E7EDF6;
+[data-color-mode="dark"] .tri-chip {
+  background: rgba(251, 191, 36, 0.16);
+  color: #FDE68A;
+  border-color: rgba(251, 191, 36, 0.38);
+}
+[data-color-mode="dark"] .tri-title,
+[data-color-mode="dark"] .tri-unlock-btn {
+  color: #FCD34D;
+}
+[data-color-mode="dark"] .corr-tri-hint {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #FDE68A;
+}
+
+/* Wiki Dark Reading Cards */
+[data-color-mode="dark"] .wiki-myth-box {
+  background: rgba(234, 88, 12, 0.14);
+  border-color: rgba(251, 146, 60, 0.34);
+  color: #FDBA74;
+}
+[data-color-mode="dark"] .wiki-quiz-bridge {
+  background: linear-gradient(135deg, #162134 0%, #1E1E36 100%);
+  border-color: rgba(129, 140, 248, 0.28);
+}
+[data-color-mode="dark"] .w-detail,
+[data-color-mode="dark"] .w-tip {
+  background: var(--bg-surface-2);
+  border-color: var(--border-subtle);
+  color: var(--ink-primary);
 }
 [data-color-mode="dark"] .timeline-item::before {
   border-color: var(--bg-elevated);
 }
 [data-color-mode="dark"] .toast {
-  background: rgba(231, 237, 246, 0.94);
-  color: #0E131B;
+  background: rgba(237, 242, 250, 0.96);
+  color: #0B1018;
+}
+
+/* ==========================================================================
+   UNSURE LAB 6.3 · Ultimate Text Reading Ergonomics (PC & Mobile)
+   ========================================================================== */
+.wiki-prose,
+.wiki-scenario-list,
+.wiki-action-list,
+.wiki-myth-box,
+.report-section p,
+.guide-desc,
+.scene-box .sb {
+  max-width: var(--reading-measure);
+  line-height: var(--reading-lh);
+  letter-spacing: 0.015em;
+}
+.wiki-prose {
+  font-size: 14.5px;
+  color: var(--ink-primary);
+}
+.wiki-scenario-list li,
+.wiki-action-list li {
+  line-height: 1.78;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   UNSURE LAB 6.3 · Full-Site Accessibility (WCAG 2.1 AA/AAA, Screen Reader, Keyboard)
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--tide-blue);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--shadow-float);
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Unmistakable Keyboard Focus Ring Across All Interactive Controls */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Reading & Accessibility Settings Popover */
+.a11y-glyph {
+  font-weight: 900;
+  font-size: 12.5px;
+  letter-spacing: -0.02em;
+}
+.a11y-popover {
+  position: fixed;
+  top: calc(var(--top-h) + 8px);
+  right: 14px;
+  width: min(336px, calc(100vw - 24px));
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  z-index: 120;
+  color: var(--ink-primary);
+}
+.a11y-popover[hidden] {
+  display: none !important;
+}
+.a11y-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14.5px;
+}
+.a11y-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-tint);
+  color: var(--ink-primary);
+  font-size: 14px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.a11y-group {
+  margin-bottom: 14px;
+}
+.a11y-label {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ink-secondary);
+  margin-bottom: 7px;
+}
+.a11y-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.a11y-seg-btn {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-tint);
+  color: var(--ink-primary);
+  font-size: 12.2px;
+  font-weight: 750;
+  transition: all 0.16s ease;
+}
+.a11y-seg-btn[aria-pressed="true"] {
+  background: var(--tide-blue);
+  border-color: var(--tide-blue);
+  color: #FFFFFF;
+}
+[data-color-mode="dark"] .a11y-seg-btn[aria-pressed="true"] {
+  color: #0B1018;
+}
+.a11y-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.a11y-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-tint);
+  color: var(--ink-primary);
+  text-align: left;
+}
+.a11y-switch-row strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+.a11y-switch-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.a11y-switch-pill {
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
+  transition: background 0.18s ease;
+}
+.a11y-switch-pill::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  transition: transform 0.18s ease;
+}
+.a11y-switch-row[aria-checked="true"] .a11y-switch-pill {
+  background: var(--tide-blue);
+}
+.a11y-switch-row[aria-checked="true"] .a11y-switch-pill::after {
+  transform: translateX(18px);
+}
+.a11y-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11.2px;
+  color: var(--ink-muted);
+}
+.a11y-reset-btn {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--tide-blue);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+/* Font Scale Propagation for Visually Impaired / Low-Vision Readers */
+html[data-font-scale="112"] .hero-title { font-size: 24px; }
+html[data-font-scale="125"] .hero-title { font-size: 27px; }
+html[data-font-scale="112"] .wiki-prose,
+html[data-font-scale="112"] .report-section p,
+html[data-font-scale="112"] .guide-desc,
+html[data-font-scale="112"] .scene-box .sb { font-size: 16px; }
+html[data-font-scale="125"] .wiki-prose,
+html[data-font-scale="125"] .report-section p,
+html[data-font-scale="125"] .guide-desc,
+html[data-font-scale="125"] .scene-box .sb { font-size: 18px; }
+html[data-font-scale="112"] .q-title { font-size: 19px; }
+html[data-font-scale="125"] .q-title { font-size: 21px; }
+html[data-font-scale="112"] .bento-title,
+html[data-font-scale="112"] .wiki-title { font-size: 15.5px; }
+html[data-font-scale="125"] .bento-title,
+html[data-font-scale="125"] .wiki-title { font-size: 17px; }
+html[data-font-scale="112"] .muted { font-size: 13.5px; }
+html[data-font-scale="125"] .muted { font-size: 15px; }
+
+/* High Contrast AAA Overrides (Border & Contrast Reinforcement) */
+html[data-contrast="high"] .bento-card,
+html[data-contrast="high"] .report-section,
+html[data-contrast="high"] .hero-cockpit,
+html[data-contrast="high"] .wiki-card,
+html[data-contrast="high"] .scene-box,
+html[data-contrast="high"] .input-field,
+html[data-contrast="high"] .pill-toggle,
+html[data-contrast="high"] .mood-chip,
+html[data-contrast="high"] .a11y-popover {
+  border-width: 2px;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+html[data-contrast="high"] .ambient-bg {
+  display: none;
+}
+html[data-contrast="high"] button:focus-visible,
+html[data-contrast="high"] a:focus-visible,
+html[data-contrast="high"] input:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+/* Mobile Narrow Viewport Ergonomics (<= 520px, Zero Overflow at 390px) */
+@media (max-width: 520px) {
+  .hide-xs { display: none; }
+  .audio-controls { gap: 4px; }
+  .pill-toggle { padding: 6px 8px; font-size: 11.5px; min-height: 36px; }
+  .brand-title { font-size: 14px; }
+  .brand-sub { font-size: 9.5px; }
+  .btn-primary, .btn-ghost, .mood-chip, .wiki-cat-btn { min-height: 42px; }
 }
