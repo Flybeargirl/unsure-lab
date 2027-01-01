@@ -96,8 +96,14 @@
   }
 
   function sanitizeNick(raw) {
-    const cleaned = String(raw || '').replace(/[<>&"'\x00-\x1F\x7F]/g, '').trim().slice(0, 20);
-    return cleaned || CFG.defaultProfile.nick;
+    const stripped = String(raw || '')
+      .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/[^\u4e00-\u9fa5A-Za-z0-9_\-· ]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 20);
+    return stripped || CFG.defaultProfile.nick;
   }
 
   function loadStorage() {
@@ -200,6 +206,7 @@
   }
 
   function applyHashRoute(hashStr) {
+    if (typeof clearAdvanceTimer === 'function') clearAdvanceTimer();
     const raw = String(hashStr || (typeof location !== 'undefined' ? location.hash : '') || '').replace(/^#\/?/, '');
     if (!raw) {
       state.tab = 'home';
@@ -262,9 +269,10 @@
         state.view = 'report';
         return true;
       }
-      // Fallback gracefully if reloaded on #report without in-memory report
+      // Fallback gracefully if reloaded on #report without in-memory report and sync URL hash
       state.tab = 'room';
       state.view = 'tab';
+      try { history.replaceState(null, '', '#tab/room'); } catch (_) {}
       return true;
     }
     state.tab = 'home';
@@ -463,12 +471,18 @@
 
     if (btnReset) {
       btnReset.onclick = () => {
+        root.setAttribute('data-reading-theme', 'porcelain');
+        root.setAttribute('data-color-mode', 'light');
         root.setAttribute('data-font-scale', '100');
         root.setAttribute('data-font-family', 'sans');
-        try { localStorage.setItem('unsure_font_family', 'sans'); } catch (e) {}
         root.removeAttribute('data-contrast');
         root.removeAttribute('data-motion');
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', '#FAF8F4');
         try {
+          localStorage.setItem('unsure_reading_theme', 'porcelain');
+          localStorage.setItem('unsure_color_mode', 'light');
+          localStorage.setItem('unsure_font_family', 'sans');
           localStorage.setItem('unsure_font_scale', '100');
           localStorage.setItem('unsure_contrast', 'normal');
           localStorage.setItem('unsure_motion', 'normal');
@@ -1066,6 +1080,9 @@
           }).join('')}
         </div>` : `
         <div class="report-section" style="text-align:center;color:var(--ink-muted)">没有找到匹配的科普词条，换个关键词试试～</div>`}
+      <footer class="wiki-disclaimer" role="note" aria-label="科普免责声明">
+        <strong>科普声明：</strong>测不准研究所心理科普馆全部词条仅供心理学通识科普与自我觉察参考，不构成任何专业医疗、临床评估或心理诊断建议；如您正经历持续的情绪困扰，请及时寻求持证心理咨询师或精神科医生帮助。
+      </footer>
     `;
   }
 
@@ -1278,6 +1295,18 @@
 
   function renderSocialPlay() {
     const p = state.socialPlay;
+    if (!p || !Array.isArray(p.questions) || !p.questions.length) {
+      return `
+        <div class="report-shell">
+          <div class="back-row">
+            <button class="back-btn" id="btnBackToTab">← 回到首页</button>
+          </div>
+          <div class="report-section" style="text-align:center">
+            <h3>该双人互考链接已失效</h3>
+            <p class="muted" style="margin-top:6px">链接参数不完整或已损坏，请让好友重新生成分享链接，或前往「双人局」发起新挑战。</p>
+          </div>
+        </div>`;
+    }
     const allAnswered = state.socialPlayAns.length === p.questions.length && !state.socialPlayAns.includes(undefined);
     let scoreHtml = '';
     if (p.finished) {
@@ -1613,9 +1642,12 @@
 
   function renderQuizStage() {
     const q = state.activeQuiz;
+    if (!q || !Array.isArray(q.questions) || !q.questions.length) return '';
     const total = q.questions.length;
-    const idx = state.qIndex;
+    const idx = Math.max(0, Math.min(total - 1, Number(state.qIndex) || 0));
+    state.qIndex = idx;
     const item = q.questions[idx];
+    if (!item) return '';
     const pct = Math.round(((idx + 1) / total) * 100);
     const curAns = state.answers[idx];
     const isLast = idx === total - 1;
@@ -2037,14 +2069,32 @@
     }
   }
 
+  let _advanceTimer = null;
+  function clearAdvanceTimer() {
+    if (_advanceTimer) {
+      clearTimeout(_advanceTimer);
+      _advanceTimer = null;
+    }
+  }
+
   function advanceOrStay() {
+    clearAdvanceTimer();
+    if (!state.activeQuiz || !Array.isArray(state.activeQuiz.questions)) return;
     saveQuizDraft();
     const total = state.activeQuiz.questions.length;
-    if (state.qIndex < total - 1) {
-      setTimeout(() => {
-        state.qIndex++;
-        saveQuizDraft();
-        render();
+    const currentIdx = Math.max(0, Math.min(total - 1, Number(state.qIndex) || 0));
+    state.qIndex = currentIdx;
+    if (currentIdx < total - 1) {
+      const activeId = state.activeQuiz.id;
+      _advanceTimer = setTimeout(() => {
+        _advanceTimer = null;
+        if (state.view !== 'quiz' || !state.activeQuiz || state.activeQuiz.id !== activeId) return;
+        const maxIdx = state.activeQuiz.questions.length - 1;
+        if (state.qIndex < maxIdx) {
+          state.qIndex = Math.min(maxIdx, state.qIndex + 1);
+          saveQuizDraft();
+          render();
+        }
       }, 210);
     } else {
       render();
@@ -2052,6 +2102,7 @@
   }
 
   function finishQuizAndShowReport() {
+    clearAdvanceTimer();
     const q = state.activeQuiz;
     const scores = window.ScoringEngine.computeScores(q, state.answers);
     const report = window.ScoringEngine.buildReport(q, scores);
@@ -2814,6 +2865,11 @@
         state.socialPlay = { ...intent.payload, finished: false };
         state.socialPlayAns = [];
         state.view = 'social_play';
+      } else if (intent.type === 'challenge_invalid') {
+        state.tab = 'social';
+        state.view = 'tab';
+        toast('该双人互考链接已失效或格式损坏，已为你回到双人局');
+        try { history.replaceState(null, '', location.pathname + '#tab/social'); } catch (_) {}
       } else if (intent.type === 'blind_mbti') {
         const q = QUIZZES.find(x => x.id === 'mbti-blind');
         if (q) {
