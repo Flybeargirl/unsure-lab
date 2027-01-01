@@ -28,13 +28,17 @@
 
   const FEATURED_IDS = [
     'mbti-deep',
-    'newyear-2027',
-    'twelve-love',
+    'stem-straight-guy',
+    'player-index',
+    'history-figure-match',
+    'political-compass',
+    'love-brain-deep',
+    'eq-social-radar',
+    'star-vibe-match',
     'enneagram',
-    'work-battery',
     'attachment',
-    'hsp-sensory',
-    'animal-archetype'
+    'work-battery',
+    'hsp-sensory'
   ];
 
   const state = {
@@ -570,17 +574,20 @@
     const countByCat = (cat) => QUIZZES.filter(x => x.category === cat).length;
     const tabs = [
       { id: 'featured', label: `今日精选 (${FEATURED_IDS.length})` },
+      { id: 'iqeq', label: `智力与情商 (${countByCat('iqeq')})` },
+      { id: 'social', label: `社会与立场 (${countByCat('social')})` },
+      { id: 'love', label: `情感与恋爱脑 (${countByCat('love')})` },
+      { id: 'persona', label: `历史与明星 (${countByCat('persona')})` },
       { id: 'mbti', label: `MBTI (${countByCat('mbti')})` },
       { id: 'depth', label: `人格与职场 (${countByCat('depth')})` },
-      { id: 'love', label: `情感关系 (${countByCat('love')})` },
       { id: 'anchor', label: `人格锚定 (${countByCat('anchor')})` },
       { id: 'scale', label: `静默量表 (${countByCat('scale')})` },
       { id: 'all', label: `全部 (${QUIZZES.length})` }
     ];
 
     let displayList = [];
-    let secTitle = '今日精选 · 8 套高人气观测';
-    let secSub = '切换分类胶囊免长滚';
+    let secTitle = `今日精选 · ${FEATURED_IDS.length} 套高人气观测`;
+    let secSub = `全站 ${QUIZZES.length} 套测验 · 8 大维域自由切换`;
 
     if (q) {
       displayList = QUIZZES.filter(item =>
@@ -628,7 +635,7 @@
               {
                 kicker: '今日主推 · 永久免费 · 0广告 · 0登录',
                 title: '把模糊的情绪与人格，折射成可触摸的微光',
-                desc: '30 题 MBTI 荣格八维深度观测，解锁专属立绘档案与跨题库关联星图。',
+                desc: '全站已扩容至 102 套深度测验：涵盖智商情商、社会立场、恋爱脑、历史明星原型与荣格八维。',
                 cta: '开始 MBTI 深度观测 →',
                 attr: 'data-open-quiz="mbti-deep"',
                 img: './assets/personas/infj.webp',
@@ -679,10 +686,10 @@
 
           <div class="cockpit-search-bar">
             <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
-            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="搜索测验、人格、依恋、高敏感、睡眠..." value="${esc(state.search)}" />
+            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="搜索 102 套测验：理工男 / 渣男 / 历史人物 / 情商 / 恋爱脑..." value="${esc(state.search)}" />
             ${state.search
               ? `<button id="btnClearSearch" aria-label="清空搜索" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>`
-              : `<div class="search-quick-tags">${['MBTI', '九型', '依恋', '高敏'].map(kw => `<button class="search-quick-chip" data-quick-search="${kw}">${kw}</button>`).join('')}</div>`}
+              : `<div class="search-quick-tags">${['理工男', '渣男', '历史人物', '恋爱脑', '高敏'].map(kw => `<button class="search-quick-chip" data-quick-search="${kw}">${kw}</button>`).join('')}</div>`}
           </div>
         </section>
 

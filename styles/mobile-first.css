@@ -2064,3 +2064,34 @@ html[data-font-family="serif"] .report-hero h1 {
   border-color: transparent;
   color: var(--accent);
 }
+
+
+/* ==========================================================================
+   v7.0 NEW CATEGORIES: iqeq (智力情商), social (社会立场), persona (历史明星)
+   Full 4-Theme Support: Porcelain / Midnight Obsidian / Parchment / Forest
+   ========================================================================== */
+.bento-card.accent-iqeq    { background: linear-gradient(155deg, #FFFFFF 55%, #ECFEFF 100%); }
+.bento-card.accent-social  { background: linear-gradient(155deg, #FFFFFF 55%, #EEF2FF 100%); }
+.bento-card.accent-persona { background: linear-gradient(155deg, #FFFFFF 55%, #FFFBEB 100%); }
+
+.cat-svg-chip.cat-iqeq    { background: #ECFEFF; color: #0284C7; border-color: rgba(2, 132, 199, 0.16); }
+.cat-svg-chip.cat-social  { background: #EEF2FF; color: #4F46E5; border-color: rgba(79, 70, 229, 0.16); }
+.cat-svg-chip.cat-persona { background: #FEF3C7; color: #D97706; border-color: rgba(217, 119, 6, 0.18); }
+
+[data-color-mode="dark"] .bento-card.accent-iqeq    { background: linear-gradient(155deg, #131B28 50%, #102A38 100%); }
+[data-color-mode="dark"] .bento-card.accent-social  { background: linear-gradient(155deg, #131B28 50%, #1A1F3C 100%); }
+[data-color-mode="dark"] .bento-card.accent-persona { background: linear-gradient(155deg, #131B28 50%, #2C2314 100%); }
+
+[data-color-mode="dark"] .cat-svg-chip.cat-iqeq    { background: rgba(56, 189, 248, 0.16); color: #38BDF8; border-color: rgba(56, 189, 248, 0.30); }
+[data-color-mode="dark"] .cat-svg-chip.cat-social  { background: rgba(129, 140, 248, 0.16); color: #818CF8; border-color: rgba(129, 140, 248, 0.30); }
+[data-color-mode="dark"] .cat-svg-chip.cat-persona { background: rgba(251, 191, 36, 0.16); color: #FBBF24; border-color: rgba(251, 191, 36, 0.30); }
+
+html[data-reading-theme="parchment"] .bento-card.accent-iqeq,
+html[data-reading-theme="parchment"] .bento-card.accent-social,
+html[data-reading-theme="parchment"] .bento-card.accent-persona {
+  background: linear-gradient(155deg, #FAF3E5 55%, #F2E7CF 100%);
+}
+
+html[data-reading-theme="forest"] .bento-card.accent-iqeq    { background: linear-gradient(155deg, #12211C 50%, #122C30 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-social  { background: linear-gradient(155deg, #12211C 50%, #182230 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-persona { background: linear-gradient(155deg, #12211C 50%, #262516 100%); }
