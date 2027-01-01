@@ -4,6 +4,21 @@
  * into UNSURE LAB 4.0 LUMI Engine format with full dynamic reports, 2D quadrants & 2027 keywords.
  */
 (function () {
+  const SHORT_TITLE_MAP = {
+    'enneagram':       '九型人格动机图谱',
+    'work-battery':    '工位电量与职场象限',
+    'love-spectrum':   '亲密关系五维光谱',
+    'values-spectrum': '现代价值观光谱',
+    'money-script':    '金钱剧本与安全感',
+    'family-script':   '原生家庭自我松绑',
+    'hsp-sensory':     '高敏感感官与情绪',
+    'people-pleaser':  '清醒边界与讨好倾向',
+    'inner-child':     '内在小孩疗愈坐标',
+    'persona-gap':     '社交面具与人设反差',
+    'newyear-2027':    '2027 新年三大关键词',
+    'ancient-alter':   '古人灵魂镜像剧本'
+  };
+
   const META_MAP = {
     'enneagram':      { cat: 'depth',  catLabel: '深度人格', theme: 'violet', avatar: 'ENNEA',  emoji: '💎', artifact: '九面棱晶',     featured: false, badge: '27题 · 9维深测' },
     'work-battery':   { cat: 'depth',  catLabel: '职场成长', theme: 'amber',  avatar: 'DISC',   emoji: '🔋', artifact: '工位蓄能瓶',   featured: true,  badge: '15题 · 职场象限', quad: { xLeft: '低推进', xRight: '高推进力', yTop: '满电充沛', yBottom: '电量告急', qTL: '充电待机', qTR: '满电冲刺', qBL: '低电耗竭', qBR: '高燃预警' } },
@@ -57,7 +72,7 @@
       const adapted = {
         id: raw.id,
         title: raw.title,
-        shortTitle: raw.title.length > 10 ? raw.title.replace(/（.*?）/g, '').slice(0, 9) : raw.title,
+        shortTitle: SHORT_TITLE_MAP[raw.id] || raw.title.replace(/（.*?）/g, '').trim(),
         category: m.cat,
         categoryLabel: m.catLabel,
         engine: 'likert',

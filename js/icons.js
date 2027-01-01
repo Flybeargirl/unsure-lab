@@ -1,9 +1,9 @@
 /**
- * UNSURE LAB 4.5 · Crisp Inline SVG Icon Library
- * Eliminates all OS-dependent emoji tofu boxes (like Windows ☒) across iPhone, Android, iPad & PC.
+ * UNSURE LAB 6.4 · Crisp Inline SVG Icon Library (Theme-Native Semantic Badges)
+ * Eliminates all OS-dependent emoji tofu boxes and hardcoded light-mode circles.
  */
 window.LabIcons = {
-  logoMark: `<svg viewBox="0 0 40 40" width="28" height="28" fill="none">
+  logoMark: `<svg viewBox="0 0 40 40" width="28" height="28" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id="lm_g" x1="6" y1="4" x2="34" y2="34" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#38BDF8"/><stop offset="55%" stop-color="#6366F1"/><stop offset="100%" stop-color="#F472B6"/>
@@ -18,26 +18,28 @@ window.LabIcons = {
     <path d="M26 26.5C26.7 30 25 32 25.7 34.5" stroke="#F472B6" stroke-width="1.8" stroke-linecap="round"/>
   </svg>`,
 
-  lumiDot: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+  lumiDot: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
     <path d="M5 13C5 8.5 8 5.5 12 5.5C16 5.5 19 8.5 19 13C19 14.8 17.4 15.5 15.8 15C14.5 14.6 13.3 15.4 12 15.4C10.7 15.4 9.5 14.6 8.2 15C6.6 15.5 5 14.8 5 13Z" fill="#2B7FFF"/>
     <path d="M9 16.5V19.5M12 16.5V20.5M15 16.5V19.5" stroke="#6366F1" stroke-width="1.6" stroke-linecap="round"/>
   </svg>`,
 
-  search: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`,
-  mic: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
-  spark: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>`,
-  chart: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><line x1="12" y1="22" x2="12" y2="12"/><line x1="21" y1="7" x2="12" y2="12"/><line x1="3" y1="7" x2="12" y2="12"/></svg>`,
-  ticket: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><line x1="9" y1="5" x2="9" y2="19" stroke-dasharray="2 2"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`,
+  mic: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+  spark: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><line x1="12" y1="22" x2="12" y2="12"/><line x1="21" y1="7" x2="12" y2="12"/><line x1="3" y1="7" x2="12" y2="12"/></svg>`,
+  ticket: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><line x1="9" y1="5" x2="9" y2="19" stroke-dasharray="2 2"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
 
   catBadge(cat) {
     const map = {
-      mbti:   { bg: '#EEF4FF', fg: '#2563EB', svg: '<circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/>' },
-      depth:  { bg: '#F3EEFF', fg: '#7C3AED', svg: '<polygon points="12 2 21 8.5 17.5 19.5 6.5 19.5 3 8.5"/>' },
-      love:   { bg: '#FFF0F3', fg: '#E11D48', svg: '<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 5.7-8 11-8 11z"/>' },
-      anchor: { bg: '#ECFDF5', fg: '#059669', svg: '<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/>' },
-      scale:  { bg: '#F1F5F9', fg: '#475569', svg: '<path d="M4 19h16M7 15v-5M12 15V7M17 15v-3"/>' }
+      mbti:   '<circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/>',
+      depth:  '<polygon points="12 2 21 8.5 17.5 19.5 6.5 19.5 3 8.5"/>',
+      love:   '<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 5.7-8 11-8 11z"/>',
+      anchor: '<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/>',
+      scale:  '<path d="M4 19h16M7 15v-5M12 15V7M17 15v-3"/>'
     };
-    const c = map[cat] || map.mbti;
-    return `<span class="cat-svg-chip" style="background:${c.bg};color:${c.fg}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.svg}</svg></span>`;
+    const key = map[cat] ? cat : 'mbti';
+    return `<span class="cat-svg-chip cat-${key}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${map[key]}</svg></span>`;
   }
 };

@@ -56,6 +56,7 @@
     voiceSilentMode: false,
     voiceSilentAns: [50, 56, 54, 62],
     lumiMsgIdx: 0,
+    heroSlideIdx: 0,
     socialDraft: null,
     socialPlay: null,
     socialPlayAns: [],
@@ -562,62 +563,92 @@
     return `
       ${draftHtml}
       <div class="home-bento-top">
-        <section class="hero-cockpit">
-          <div>
-            <div class="hero-badge-row">
-              <span class="micro-badge highlight">永久免费 · 0广告 · 0登录</span>
-              <span class="micro-badge">${QUIZZES.length}套测验 · ${SIMS.length}大推演 · 星象历法</span>
-            </div>
-            <h1 class="hero-title">把模糊的情绪与人格，折射成可触摸的微光</h1>
-            <p class="hero-desc">滑选、左右推卡、声纹实验室、星象历法与现实推演驾驶舱。</p>
-            <div class="hero-actions">
-              <button class="btn-primary" data-open-quiz="mbti-deep">开始 MBTI 深度观测 →</button>
-              <button class="btn-secondary" data-go-tab="voice">${ICONS.mic || ''} 声纹实验室</button>
-              <button class="btn-secondary" data-go-tab="sim">现实推演</button>
+        <section class="hero-cockpit hero-v64" aria-label="精选主推与快速搜索">
+          <div class="hero-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="首页精选轮播">
+            ${[
+              {
+                kicker: '今日主推 · 永久免费 · 0广告 · 0登录',
+                title: '把模糊的情绪与人格，折射成可触摸的微光',
+                desc: '30 题 MBTI 荣格八维深度观测，解锁专属立绘档案与跨题库关联星图。',
+                cta: '开始 MBTI 深度观测 →',
+                attr: 'data-open-quiz="mbti-deep"',
+                img: './assets/personas/infj.webp',
+                alt: 'MBTI 深度观测精选立绘'
+              },
+              {
+                kicker: '深度百科 · 42 篇心理科普大典',
+                title: '从荣格阴影到多巴胺陷阱，把复杂心智读透',
+                desc: '覆盖认知偏差、亲密关系、情绪疗愈与神经睡眠，每篇附生活切片与反制心法。',
+                cta: '进入心理科普馆 →',
+                attr: 'data-go-tab="wiki"',
+                img: './assets/personas/ennea-t4.webp',
+                alt: '心理科普大典精选立绘'
+              },
+              {
+                kicker: '实时声学采样 · 本地 FFT 分析',
+                title: '用声纹实验室，听见你声音里的情绪底色',
+                desc: '全程浏览器本地计算绝不上传音频，生成专属声学均衡器与暗夜典藏票根。',
+                cta: '进入声纹实验室 →',
+                attr: 'data-go-tab="voice"',
+                img: './assets/personas/animal-whale.webp',
+                alt: '声纹实验室精选立绘'
+              }
+            ].map((sl, idx) => `
+              <div class="hero-slide ${idx === (state.heroSlideIdx % 3) ? 'active' : ''}" data-slide-idx="${idx}" role="group" aria-roledescription="slide" aria-label="第 ${idx + 1} 帧，共 3 帧">
+                <div class="hero-slide-copy">
+                  <div class="hero-slide-kicker">${esc(sl.kicker)}</div>
+                  <h1 class="hero-slide-title">${esc(sl.title)}</h1>
+                  <p class="hero-slide-desc">${esc(sl.desc)}</p>
+                  <button class="btn-primary hero-slide-cta" ${sl.attr}>${esc(sl.cta)}</button>
+                </div>
+                <div class="hero-slide-art" aria-hidden="true">
+                  <img src="${sl.img}" alt="${esc(sl.alt)}" />
+                </div>
+              </div>
+            `).join('')}
+
+            <div class="hero-carousel-controls">
+              <div class="hero-dots" role="tablist" aria-label="切换轮播帧">
+                ${[0, 1, 2].map(i => `<button class="hero-dot ${i === (state.heroSlideIdx % 3) ? 'active' : ''}" data-hero-dot="${i}" role="tab" aria-selected="${i === (state.heroSlideIdx % 3) ? 'true' : 'false'}" aria-label="切换到第 ${i + 1} 帧"></button>`).join('')}
+              </div>
+              <div class="hero-arrows">
+                <button class="hero-arrow-btn" id="heroPrevBtn" aria-label="上一帧">‹</button>
+                <button class="hero-arrow-btn" id="heroNextBtn" aria-label="下一帧">›</button>
+              </div>
             </div>
           </div>
 
           <div class="cockpit-search-bar">
             <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
-            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="快速定位 MBTI / 九型 / 依恋 / 工位电量 / 睡眠..." value="${esc(state.search)}" />
-            ${state.search ? `<button id="btnClearSearch" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>` : ''}
+            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="搜索测验、人格、依恋、高敏感、睡眠..." value="${esc(state.search)}" />
+            ${state.search
+              ? `<button id="btnClearSearch" aria-label="清空搜索" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>`
+              : `<div class="search-quick-tags">${['MBTI', '九型', '依恋', '高敏'].map(kw => `<button class="search-quick-chip" data-quick-search="${kw}">${kw}</button>`).join('')}</div>`}
           </div>
         </section>
 
-        <div class="hero-side-stack">
-          <div class="side-mini-card spring">
-            <div>
-              <div class="spring-card-title">2027 春节聚会精选 · 新年三大关键词</div>
-              <div class="spring-card-sub">12 题测出新年能量底色，聚会破冰长按存图</div>
-            </div>
-            <div>
-              <button class="sp-btn" data-open-quiz="newyear-2027">立即测新年关键词 →</button>
-            </div>
+        <aside class="hero-gallery-card" aria-label="30 位原创立绘人物图鉴与快捷入口">
+          <div class="row-between" style="align-items:center">
+            <div style="font-size:13.5px;font-weight:850;color:var(--ink-primary)">30 位原创立绘人物图鉴<span class="gallery-new-tag">NEW</span></div>
+            <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">MBTI·九型·动物 →</button>
           </div>
-
-          <div class="side-mini-card">
-            <div class="row-between" style="align-items:center">
-              <div style="font-size:12.5px;font-weight:850;color:var(--ink-primary)">30 位原创立绘人物图鉴</div>
-              <button class="muted" style="font-weight:750;color:var(--accent)" data-go-tab="room">MBTI·九型·动物 →</button>
-            </div>
-            <div class="home-persona-strip">
-              ${['INTP', 'ENNEA_T4', 'ANIMAL_FOX', 'ANIMAL_WHALE'].map(code => {
-                const ps = PERSONAS[code];
-                if (!ps) return '';
-                const shortLabel = ps.series === 'enneagram' ? ps.displayBadge.split(' ')[0] : ps.series === 'animal' ? ps.title.slice(-2) : ps.code;
-                return `<button class="home-persona-mini" data-open-persona="${code}" title="${esc(ps.title)}">
-                  <img src="${ps.img}" alt="${esc(ps.title)}" loading="lazy" />
-                  <span>${esc(shortLabel)}</span>
-                </button>`;
-              }).join('')}
-            </div>
-            <div class="quick-portal-row" style="margin-top:2px">
-              <button class="quick-portal-btn" data-go-tab="astro">星象/易经</button>
-              <button class="quick-portal-btn" data-go-tab="wiki">心理科普</button>
-              <button class="quick-portal-btn" data-go-tab="social">双人互考</button>
-            </div>
+          <div class="home-persona-strip">
+            ${['INTP', 'ENNEA_T4', 'ANIMAL_FOX', 'ANIMAL_WHALE'].map(code => {
+              const ps = PERSONAS[code];
+              if (!ps) return '';
+              const shortLabel = ps.series === 'enneagram' ? ps.displayBadge.split(' ')[0] : ps.series === 'animal' ? ps.title.slice(-2) : ps.code;
+              return `<button class="home-persona-mini" data-open-persona="${code}" title="${esc(ps.title)}">
+                <img src="${ps.img}" alt="${esc(ps.title)}" loading="lazy" />
+                <span>${esc(shortLabel)}</span>
+              </button>`;
+            }).join('')}
           </div>
-        </div>
+          <div class="quick-portal-row">
+            <button class="quick-portal-btn" data-go-tab="astro">${ICONS.spark || ''} 星象/易经</button>
+            <button class="quick-portal-btn" data-go-tab="wiki">${ICONS.book || ''} 心理科普</button>
+            <button class="quick-portal-btn" data-go-tab="social">${ICONS.users || ''} 双人互考</button>
+          </div>
+        </aside>
       </div>
 
       <div class="mood-strip">
@@ -645,7 +676,7 @@
   function renderBentoCard(item, isDone) {
     const engineTag = item.engine === 'swipe' ? '滑卡' : item.engine === 'visual' ? '图卡' : item.engine === 'scale' ? '量表' : '滑选';
     const cat = item.category || 'mbti';
-    const subtitle = (item.badge && item.badge.length <= 16) ? item.badge : (item.guideIntro || '').slice(0, 18) + '…';
+    const subtitle = item.badge || item.guideIntro || '';
     return `
       <button class="bento-card accent-${cat} ${isDone ? 'done' : ''}" data-open-quiz="${item.id}">
         ${isDone ? '<span class="done-dot" title="已观测"></span>' : ''}
@@ -1886,8 +1917,61 @@
     };
   }
 
+
+  let heroTimer = null;
+  function setupHeroCarousel() {
+    if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
+    const box = document.getElementById('heroCarousel');
+    if (!box) return;
+    function setSlide(nextIdx) {
+      state.heroSlideIdx = ((nextIdx % 3) + 3) % 3;
+      box.querySelectorAll('.hero-slide').forEach(el => {
+        el.classList.toggle('active', Number(el.getAttribute('data-slide-idx')) === state.heroSlideIdx);
+      });
+      box.querySelectorAll('.hero-dot').forEach(dot => {
+        const active = Number(dot.getAttribute('data-hero-dot')) === state.heroSlideIdx;
+        dot.classList.toggle('active', active);
+        dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+    box.querySelectorAll('[data-hero-dot]').forEach(dot => {
+      dot.onclick = () => {
+        setSlide(Number(dot.getAttribute('data-hero-dot')));
+        if (window.AudioEngine) window.AudioEngine.tap();
+      };
+    });
+    const prevBtn = document.getElementById('heroPrevBtn');
+    const nextBtn = document.getElementById('heroNextBtn');
+    if (prevBtn) prevBtn.onclick = () => { setSlide(state.heroSlideIdx - 1); if (window.AudioEngine) window.AudioEngine.tap(); };
+    if (nextBtn) nextBtn.onclick = () => { setSlide(state.heroSlideIdx + 1); if (window.AudioEngine) window.AudioEngine.tap(); };
+
+    document.querySelectorAll('[data-quick-search]').forEach(btn => {
+      btn.onclick = () => {
+        state.search = btn.getAttribute('data-quick-search') || '';
+        if (window.AudioEngine) window.AudioEngine.tap();
+        render();
+      };
+    });
+
+    const reduced = document.documentElement.getAttribute('data-motion') === 'reduced' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (!reduced) {
+      let paused = false;
+      box.addEventListener('mouseenter', () => { paused = true; });
+      box.addEventListener('mouseleave', () => { paused = false; });
+      box.addEventListener('focusin', () => { paused = true; });
+      box.addEventListener('focusout', () => { paused = false; });
+      heroTimer = setInterval(() => {
+        if (!paused && document.getElementById('heroCarousel')) {
+          setSlide(state.heroSlideIdx + 1);
+        }
+      }, 7000);
+    }
+  }
+
   function bindViewEvents() {
     // Search input
+    setupHeroCarousel();
     const searchEl = document.getElementById('searchInput');
     if (searchEl) {
       searchEl.addEventListener('input', (e) => {

@@ -21,12 +21,12 @@
   /* Tight 2-Col Bento Hero on Tablet/PC — Eliminates horizontal eye travel! */
   .home-bento-top {
     display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 12px;
+    grid-template-columns: 1.48fr 1fr;
+    gap: 14px;
     align-items: stretch;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
-  .home-bento-top .hero-cockpit { margin-bottom: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+  .home-bento-top .hero-cockpit { margin-bottom: 0; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
   .hero-title { font-size: 22px; }
   .hero-side-stack { display: grid; grid-template-rows: auto 1fr; gap: 10px; }
 
