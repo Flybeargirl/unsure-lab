@@ -2095,3 +2095,274 @@ html[data-reading-theme="parchment"] .bento-card.accent-persona {
 html[data-reading-theme="forest"] .bento-card.accent-iqeq    { background: linear-gradient(155deg, #12211C 50%, #122C30 100%); }
 html[data-reading-theme="forest"] .bento-card.accent-social  { background: linear-gradient(155deg, #12211C 50%, #182230 100%); }
 html[data-reading-theme="forest"] .bento-card.accent-persona { background: linear-gradient(155deg, #12211C 50%, #262516 100%); }
+
+
+/* ==========================================================================
+   v7.1 SOUL BLIND BOX & 102-QUIZ COLLECTION PROGRESS WALL (4-Theme Native)
+   ========================================================================== */
+.blindbox-trigger-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(59, 130, 246, 0.24);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.10), rgba(139, 92, 246, 0.10));
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.blindbox-trigger-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(43, 127, 255, 0.14);
+}
+.blindbox-dice { font-size: 15px; flex-shrink: 0; }
+.blindbox-arrow { color: var(--accent); font-weight: 900; flex-shrink: 0; }
+
+.blindbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.blindbox-modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.blindbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.blindbox-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.blindbox-new-tag,
+.blindbox-done-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.blindbox-new-tag {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+.blindbox-done-tag {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--ink-secondary);
+}
+.blindbox-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+.blindbox-desc {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+.blindbox-reward {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated, rgba(43, 127, 255, 0.06));
+  border: 1px dashed var(--border-subtle);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.blindbox-reward strong { color: var(--ink-primary); }
+.blindbox-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.blindbox-actions .btn-primary { flex: 1 1 180px; justify-content: center; }
+.blindbox-actions .btn-secondary { flex: 1 1 130px; justify-content: center; }
+
+/* 102-Quiz Collection Progress Wall */
+.collection-wall-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.collection-blindbox-btn {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+.collection-master-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.collection-master-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38BDF8, #6366F1, #F472B6);
+  transition: width 0.35s ease;
+}
+.collection-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .collection-wall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+.collection-cat-card {
+  border-radius: 16px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.collection-cat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.collection-status-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.collection-status-pill.idle {
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--ink-muted);
+}
+.collection-status-pill.active {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--accent);
+}
+.collection-status-pill.cleared {
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+}
+.collection-cat-name {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+.collection-cat-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.collection-frac strong { color: var(--accent); font-size: 14px; }
+.collection-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.collection-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.collection-cat-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.collection-mini-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--ink-primary);
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  text-align: center;
+}
+.collection-mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Dark / Obsidian / Forest / Parchment overrides for v7.1 */
+[data-color-mode="dark"] .blindbox-trigger-btn {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(139, 92, 246, 0.16));
+  border-color: rgba(96, 165, 250, 0.32);
+}
+[data-color-mode="dark"] .blindbox-modal {
+  background: #131B28;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+}
+[data-color-mode="dark"] .blindbox-new-tag,
+[data-color-mode="dark"] .collection-status-pill.cleared {
+  background: rgba(52, 211, 153, 0.18);
+  color: #34D399;
+}
+[data-color-mode="dark"] .collection-cat-card {
+  background: #131B28;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+[data-color-mode="dark"] .collection-mini-btn {
+  background: rgba(148, 163, 184, 0.10);
+  border-color: rgba(148, 163, 184, 0.20);
+}
+html[data-reading-theme="parchment"] .blindbox-modal,
+html[data-reading-theme="parchment"] .collection-cat-card {
+  background: #FAF3E5;
+  border-color: rgba(146, 114, 72, 0.24);
+}
+html[data-reading-theme="forest"] .blindbox-modal,
+html[data-reading-theme="forest"] .collection-cat-card {
+  background: #12211C;
+  border-color: rgba(52, 211, 153, 0.22);
+}

@@ -43,11 +43,11 @@
 })();
 
 /**
- * UNSURE LAB 7.0 · Global Configuration
+ * UNSURE LAB 7.1 · Global Configuration
  */
 window.UNSURE_CONFIG = {
   appName: '测不准研究所',
-  appSub: 'UNSURE LAB · 7.0',
+  appSub: 'UNSURE LAB · 7.1',
   enableRemoteApi: false,
   apiBase: '',
   storageKey: 'unsure_lab_v4_store',

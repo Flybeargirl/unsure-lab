@@ -61,6 +61,8 @@
     voiceSilentAns: [50, 56, 54, 62],
     lumiMsgIdx: 0,
     heroSlideIdx: 0,
+    blindBoxQuiz: null,
+    blindBoxCat: null,
     socialDraft: null,
     socialPlay: null,
     socialPlayAns: [],
@@ -500,6 +502,7 @@
         }
       });
       document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.blindBoxQuiz) { state.blindBoxQuiz = null; state.blindBoxCat = null; render(); return; }
         if (e.key === 'Escape' && !pop.hidden) {
           closePop();
           btnA11y.focus();
@@ -560,6 +563,125 @@
   /* =========================================================================
      VIEW 1: ZERO-CANYON 2-COL BENTO HOMEPAGE (测验馆)
      ========================================================================= */
+  const COLLECTION_CATS = [
+    { id: 'iqeq',    name: '智力与情商',   accent: 'iqeq' },
+    { id: 'social',  name: '社会与立场',   accent: 'social' },
+    { id: 'love',    name: '情感与恋爱脑', accent: 'love' },
+    { id: 'persona', name: '历史与明星',   accent: 'persona' },
+    { id: 'mbti',    name: 'MBTI 专项',    accent: 'mbti' },
+    { id: 'depth',   name: '人格与职场',   accent: 'depth' },
+    { id: 'anchor',  name: '人格锚定',     accent: 'anchor' },
+    { id: 'scale',   name: '静默量表',     accent: 'scale' }
+  ];
+
+  function getObservatoryRank(doneCount, totalCount) {
+    if (doneCount >= totalCount && totalCount > 0) return { title: '测不准全知者', badge: '👑 满星大满贯' };
+    if (doneCount >= 70) return { title: '全维洞察宗师', badge: '✦ 宗师阶' };
+    if (doneCount >= 35) return { title: '百题大典学者', badge: '✦ 学者阶' };
+    if (doneCount >= 15) return { title: '人心解码者', badge: '✦ 解码阶' };
+    if (doneCount >= 5)  return { title: '星图测绘师', badge: '✦ 测绘阶' };
+    if (doneCount >= 1)  return { title: '微光观测员', badge: '✦ 观测阶' };
+    return { title: '初光见习生', badge: '✦ 启程阶' };
+  }
+
+  function pickBlindBoxQuiz(catId, excludeId) {
+    const done = completedSet();
+    let pool = catId ? QUIZZES.filter(x => x.category === catId) : QUIZZES.slice();
+    if (!pool.length) pool = QUIZZES.slice();
+    let uncompleted = pool.filter(x => !done.has(x.id) && x.id !== excludeId);
+    if (!uncompleted.length) uncompleted = pool.filter(x => x.id !== excludeId);
+    if (!uncompleted.length) uncompleted = pool;
+    return uncompleted[Math.floor(Math.random() * uncompleted.length)] || null;
+  }
+
+  function renderBlindBoxModal() {
+    const q = state.blindBoxQuiz;
+    if (!q) return '';
+    const done = completedSet();
+    const isDone = done.has(q.id);
+    const catMeta = COLLECTION_CATS.find(c => c.id === q.category);
+    return `
+      <div class="blindbox-backdrop" id="blindBoxBackdrop" role="dialog" aria-modal="true" aria-labelledby="blindBoxTitle">
+        <div class="blindbox-modal accent-${q.category || 'mbti'}">
+          <div class="blindbox-head">
+            <span class="micro-badge highlight">🎲 今日灵魂盲盒${state.blindBoxCat && catMeta ? ' · ' + esc(catMeta.name) : ''}</span>
+            <button class="a11y-close-btn" id="btnBlindBoxClose" aria-label="关闭盲盒弹窗">✕</button>
+          </div>
+          <div class="blindbox-body">
+            <div class="blindbox-cat-row">
+              ${ICONS.catBadge ? ICONS.catBadge(q.category || 'mbti') : ''}
+              <span class="engine-pill">${q.questions.length}题 · ${esc(q.duration || '约 2 分钟')}</span>
+              ${isDone ? '<span class="blindbox-done-tag">✓ 已测过</span>' : '<span class="blindbox-new-tag">✦ 未探索新题</span>'}
+            </div>
+            <h2 class="blindbox-title" id="blindBoxTitle">${esc(q.title)}</h2>
+            <p class="blindbox-desc">${esc(q.guideIntro || q.badge || '用 2 分钟照见你平时忽略的隐藏侧面。')}</p>
+            <div class="blindbox-reward">
+              <span>完成即点亮生态缸物件：</span>
+              <strong>${q.artifactEmoji || '✨'} ${esc(q.artifactName || '微光标本')}</strong>
+            </div>
+          </div>
+          <div class="blindbox-actions">
+            <button class="btn-primary" id="btnBlindBoxStart" data-open-quiz="${esc(q.id)}">就测这套 →</button>
+            <button class="btn-secondary" id="btnBlindBoxReroll">换一个盲盒 🎲</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderCollectionWall() {
+    const done = completedSet();
+    const quizIds = new Set(QUIZZES.map(x => x.id));
+    let doneCount = 0;
+    done.forEach(id => { if (quizIds.has(id)) doneCount++; });
+    const totalCount = QUIZZES.length;
+    const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+    const rank = getObservatoryRank(doneCount, totalCount);
+
+    const catCards = COLLECTION_CATS.map(c => {
+      const items = QUIZZES.filter(x => x.category === c.id);
+      const cDone = items.filter(x => done.has(x.id)).length;
+      const cTotal = items.length;
+      const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+      const statusText = cDone >= cTotal && cTotal > 0 ? '✓ 已通关' : cDone > 0 ? '探索中' : '待点亮';
+      const statusCls = cDone >= cTotal && cTotal > 0 ? 'cleared' : cDone > 0 ? 'active' : 'idle';
+      return `
+        <div class="collection-cat-card accent-${c.accent} ${statusCls}" data-cat-card="${c.id}">
+          <div class="collection-cat-top">
+            ${ICONS.catBadge ? ICONS.catBadge(c.id) : ''}
+            <span class="collection-status-pill ${statusCls}">${statusText}</span>
+          </div>
+          <div class="collection-cat-name">${esc(c.name)}</div>
+          <div class="collection-cat-meta">
+            <span class="collection-frac"><strong>${cDone}</strong> / ${cTotal}</span>
+            <span class="muted">${cPct}%</span>
+          </div>
+          <div class="collection-bar-track"><div class="collection-bar-fill" style="width:${cPct}%"></div></div>
+          <div class="collection-cat-actions">
+            <button class="collection-mini-btn" data-jump-cat="${c.id}">逛分类 →</button>
+            <button class="collection-mini-btn dice" data-blindbox-cat="${c.id}" aria-label="从${esc(c.name)}随机抽一题">🎲 抽一题</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <section class="report-section collection-wall-section" id="collectionWallSection" style="margin-top:12px">
+        <div class="collection-wall-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h3 style="margin:0">百题全维收集进度墙（8 大维域）</h3>
+              <span class="micro-badge highlight" id="observatoryRankBadge">${esc(rank.badge)} · ${esc(rank.title)}</span>
+            </div>
+            <div class="muted" style="margin-top:4px">全站 ${totalCount} 套深度测验 · 已点亮 ${doneCount} 套（${pct}%）· 点击任意维域逛目录或抽盲盒</div>
+          </div>
+          <button class="btn-primary collection-blindbox-btn" id="btnRoomBlindBox">🎲 抽一道未测盲盒</button>
+        </div>
+        <div class="collection-master-bar">
+          <div class="collection-master-fill" style="width:${Math.max(pct, doneCount > 0 ? 3 : 0)}%"></div>
+        </div>
+        <div class="collection-wall-grid">${catCards}</div>
+      </section>`;
+  }
+
   function renderHome() {
     setTheme('blue');
     window.AudioEngine.setBgmScene('daylight');
@@ -714,6 +836,11 @@
             <button class="quick-portal-btn" data-go-tab="wiki">${ICONS.book || ''} 心理科普</button>
             <button class="quick-portal-btn" data-go-tab="social">${ICONS.users || ''} 双人互考</button>
           </div>
+          <button class="blindbox-trigger-btn" id="btnBlindBox">
+            <span class="blindbox-dice" aria-hidden="true">🎲</span>
+            <span>今日灵魂盲盒 · 102 题随机抽一测</span>
+            <span class="blindbox-arrow" aria-hidden="true">→</span>
+          </button>
         </aside>
       </div>
 
@@ -1311,6 +1438,8 @@
         </div>
       </div>
 
+      ${renderCollectionWall()}
+
       <section class="report-section" style="margin-top:12px">
         <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
           <div>
@@ -1894,13 +2023,18 @@
       else if (state.tab === 'room') stage.innerHTML = renderRoomTab();
     }
 
+    if (state.blindBoxQuiz) {
+      stage.insertAdjacentHTML('beforeend', renderBlindBoxModal());
+    }
     syncNavUI();
     syncHashAndTitle();
     bindViewEvents();
     if (state.view === 'report' && state.reportTab === 'ticket' && state.activeReport) {
       renderPosterAsync(state.activeReport, state.activeQuiz);
     }
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!state.blindBoxQuiz) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }
 
   function advanceOrStay() {
@@ -2182,6 +2316,61 @@
       };
     });
 
+    // Blind Box Triggers (Home + Room + Category)
+    const openBlindBox = (catId) => {
+      window.AudioEngine.tap();
+      state.blindBoxCat = catId || null;
+      state.blindBoxQuiz = pickBlindBoxQuiz(catId || null, null);
+      render();
+      announceA11y(state.blindBoxQuiz ? `已为你抽取灵魂盲盒：${state.blindBoxQuiz.title}` : '盲盒抽取完成');
+    };
+    const btnBlindBox = document.getElementById('btnBlindBox');
+    if (btnBlindBox) btnBlindBox.onclick = () => openBlindBox(null);
+    const btnRoomBlindBox = document.getElementById('btnRoomBlindBox');
+    if (btnRoomBlindBox) btnRoomBlindBox.onclick = () => openBlindBox(null);
+    document.querySelectorAll('[data-blindbox-cat]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        openBlindBox(btn.getAttribute('data-blindbox-cat'));
+      };
+    });
+    const btnBlindBoxReroll = document.getElementById('btnBlindBoxReroll');
+    if (btnBlindBoxReroll) {
+      btnBlindBoxReroll.onclick = () => {
+        window.AudioEngine.tap();
+        const prevId = state.blindBoxQuiz ? state.blindBoxQuiz.id : null;
+        state.blindBoxQuiz = pickBlindBoxQuiz(state.blindBoxCat, prevId);
+        render();
+        announceA11y(state.blindBoxQuiz ? `已换一题：${state.blindBoxQuiz.title}` : '已重新抽取');
+      };
+    }
+    const closeBlindBox = () => {
+      window.AudioEngine.back();
+      state.blindBoxQuiz = null;
+      state.blindBoxCat = null;
+      render();
+    };
+    const btnBlindBoxClose = document.getElementById('btnBlindBoxClose');
+    if (btnBlindBoxClose) btnBlindBoxClose.onclick = closeBlindBox;
+    const blindBoxBackdrop = document.getElementById('blindBoxBackdrop');
+    if (blindBoxBackdrop) {
+      blindBoxBackdrop.onclick = (e) => {
+        if (e.target === blindBoxBackdrop) closeBlindBox();
+      };
+    }
+
+    // Collection Wall Category Jump
+    document.querySelectorAll('[data-jump-cat]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.tab = 'home';
+        state.view = 'tab';
+        state.search = '';
+        state.mood = btn.getAttribute('data-jump-cat') || 'all';
+        render();
+      };
+    });
+
     // Open Quiz Guide
     document.querySelectorAll('[data-open-quiz]').forEach(btn => {
       btn.onclick = () => {
@@ -2189,6 +2378,8 @@
         const id = btn.getAttribute('data-open-quiz');
         const found = QUIZZES.find(x => x.id === id);
         if (!found) return;
+        state.blindBoxQuiz = null;
+        state.blindBoxCat = null;
         state.activeQuiz = found;
         state.answers = [];
         state.qIndex = 0;
