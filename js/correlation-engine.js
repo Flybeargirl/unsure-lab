@@ -5,18 +5,32 @@
  */
 (function () {
   const DOMAIN_META = {
-    core:   { label: '人格底盘', color: '#6366F1', bg: '#EEF2FF' },
-    love:   { label: '亲密关系', color: '#F43F5E', bg: '#FFF1F2' },
-    work:   { label: '现实职场', color: '#0284C7', bg: '#F0F9FF' },
-    inner:  { label: '潜意识层', color: '#10B981', bg: '#ECFDF5' },
-    social: { label: '社交面具', color: '#F59E0B', bg: '#FFFBEB' }
+    core:    { label: '人格底盘', color: '#6366F1', bg: '#EEF2FF' },
+    iqeq:    { label: '智力情商', color: '#0284C7', bg: '#ECFEFF' },
+    social:  { label: '社会立场', color: '#4F46E5', bg: '#EEF2FF' },
+    love:    { label: '亲密关系', color: '#F43F5E', bg: '#FFF1F2' },
+    persona: { label: '历史明星', color: '#D97706', bg: '#FFFBEB' },
+    work:    { label: '现实职场', color: '#0EA5E9', bg: '#F0F9FF' },
+    inner:   { label: '潜意识层', color: '#10B981', bg: '#ECFDF5' },
+    anchor:  { label: '趣味锚定', color: '#EC4899', bg: '#FDF2F8' }
   };
 
   function getDomain(quizId) {
-    if (['mbti-deep', 'mbti-quick', 'mbti-blind', 'big5-ocean', 'enneagram', 'animal-archetype', 'ancient-alter'].includes(quizId)) return 'core';
-    if (['attachment', 'twelve-love', 'love-spectrum', 'possessive', 'cheating-line', 'love-brain', 'family-script'].includes(quizId)) return 'love';
-    if (['work-battery', 'riasec', 'disc', 'money-script', 'values-spectrum'].includes(quizId)) return 'work';
-    if (['hsp-sensory', 'inner-child', 'people-pleaser', 'scale-psqi', 'scale-meq'].includes(quizId)) return 'inner';
+    if (['mbti-deep', 'mbti-quick', 'mbti-blind', 'big5-ocean', 'enneagram', 'animal-archetype', 'ancient-alter', 'temperament-four', 'introvert-subtype'].includes(quizId)) return 'core';
+    if (['work-battery', 'riasec', 'disc', 'money-script', 'values-spectrum', 'leadership-dna', 'procrastination-type', 'perfectionism-trap', 'imposter-syndrome', 'side-hustle-fit', 'team-role-belbin', 'workplace-politics', 'career-burnout'].includes(quizId)) return 'work';
+    if (['hsp-sensory', 'inner-child', 'people-pleaser', 'scale-psqi', 'scale-meq', 'social-anxiety-scale', 'emotional-stability', 'self-esteem-core', 'attention-drift'].includes(quizId)) return 'inner';
+    const q = (window.UNSURE_QUIZZES || []).find(x => x.id === quizId);
+    if (q) {
+      if (q.category === 'iqeq') return 'iqeq';
+      if (q.category === 'social') return 'social';
+      if (q.category === 'love') return 'love';
+      if (q.category === 'persona') return 'persona';
+      if (q.category === 'anchor') return 'anchor';
+      if (q.category === 'scale') return 'inner';
+      if (q.category === 'depth') return 'work';
+      if (q.category === 'mbti') return 'core';
+    }
+    if (['attachment', 'twelve-love', 'love-spectrum', 'possessive', 'cheating-line', 'love-brain', 'family-script', 'player-index', 'love-brain-deep'].includes(quizId)) return 'love';
     return 'social';
   }
 
@@ -200,6 +214,176 @@
       hook: '把你偏爱的城市氛围和人生价值排序叠在一起，锁定长期幸福感来源',
       cTitle: '城市气质 × 人生价值排序',
       cExplain: (ra, rb) => `「${ra.resultName}」的氛围偏好与「${rb.resultName}」高度对齐，说明你对「好生活」的定义非常清晰，不必被别人的成功模板牵着走。`
+    },
+
+    // --- v7.2 Expanded 24 Cross-Domain Edges (IQ/EQ · Social Stance · Love · Persona · Workplace) ---
+    {
+      a: 'stem-straight-guy', b: 'love-brain-deep',
+      linkTag: '理智壳 × 恋爱脑',
+      hook: '当硬核理工直男思维撞上深度恋爱脑，看看你遇上心动时到底会不会瞬间死机',
+      cTitle: '技术理性 × 恋爱上头反差',
+      cExplain: (ra, rb) => `平时是「${ra.resultName}」式的冷静参数控，谈起恋爱却切换成「${rb.resultName}」——这种“对全世界讲逻辑，唯独对心动的人破例”的反差，恰恰是你最真实的深情注脚。`
+    },
+    {
+      a: 'stem-straight-guy', b: 'eq-social-radar',
+      linkTag: '直球脑 × 读空气',
+      hook: '核验你的理工逻辑究竟是“纯直球迟钝”，还是已经装上了高情商补丁',
+      cTitle: '硬核解法 × 社交读空气雷达',
+      cExplain: (ra, rb) => `「${ra.resultName}」配上「${rb.resultName}」，决定了你在人际沟通里的杀伤力：既能一针见血解决问题，又知道什么时候该先把情绪接住。`
+    },
+    {
+      a: 'stem-straight-guy', b: 'iq-logic-style',
+      linkTag: '直男思维 × 逻辑流派',
+      hook: '拆解你日常“修 Bug 式思考”背后的底层系统推演风格',
+      cTitle: '实用工程脑 × 逻辑思维流派',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」高度同频，说明你面对复杂现实最顺手的武器就是结构化拆解与第一性原理。`
+    },
+    {
+      a: 'stem-straight-guy', b: 'mbti-deep',
+      linkTag: '含工量 × 荣格八维',
+      hook: '看看你的 MBTI 认知功能是不是你身上“理工直男味”的真正源代码',
+      cTitle: '荣格认知回路 × 理工思维底色',
+      cExplain: (ra, rb) => `「${rb.resultName}」的认知偏好在日常里显化为「${ra.resultName}」——你不是不懂浪漫，而是习惯用解决问题和兑现承诺来表达在乎。`
+    },
+    {
+      a: 'political-compass', b: 'conservative-radical',
+      linkTag: '左右轴 × 变革速度',
+      hook: '把经济文化四象限与保守/激进变革偏好叠在一起，画出你的完整公共立场图谱',
+      cTitle: '价值坐标 × 社会变革节奏',
+      cExplain: (ra, rb) => `你在价值方向上落在「${ra.resultName}」，而在推进节奏上呈现「${rb.resultName}」——这让你在公共讨论里既有清晰的价值锚点，又不轻易被极端情绪带偏。`
+    },
+    {
+      a: 'political-compass', b: 'values-spectrum',
+      linkTag: '宏观立场 × 微观价值',
+      hook: '验证你对社会的宏观期待，和你在个人生活里的价值排序是不是表里一致',
+      cTitle: '公共立场 × 个人价值锚点',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」相互印证，说明你的社会观点不是人云亦云的口号，而是从真实人生体验里长出来的自洽选择。`
+    },
+    {
+      a: 'political-compass', b: 'involution-lyingflat',
+      linkTag: '社会立场 × 内卷躺平',
+      hook: '看看你对竞争与公平的宏观态度，如何影响你在现实里选择卷、躺还是找新赛道',
+      cTitle: '宏观社会观 × 现实生存策略',
+      cExplain: (ra, rb) => `站在「${ra.resultName}」的视角看待时代规则，落到日常就成了「${rb.resultName}」——你知道什么时候该借势冲刺，什么时候该保护精力不陪跑。`
+    },
+    {
+      a: 'conservative-radical', b: 'history-figure-match',
+      linkTag: '变革心性 × 历史镜像',
+      hook: '如果把你放回历史转折点，你的保守/激进底色和哪位历史人物如出一辙？',
+      cTitle: '时代变革姿态 × 历史灵魂镜像',
+      cExplain: (ra, rb) => `「${ra.resultName}」叠加「${rb.resultName}」，勾勒出你骨子里的历史角色感：面对旧秩序与新风口，你天然带着自己独特的破局或守成章法。`
+    },
+    {
+      a: 'player-index', b: 'love-brain-deep',
+      linkTag: '海王雷达 × 恋爱脑',
+      hook: '同时测出你的情感游离度与上头深度：你是清醒玩家、纯爱战神还是外浪内纯？',
+      cTitle: '情感边界游离度 × 恋爱投入浓度',
+      cExplain: (ra, rb) => `「${ra.resultName}」撞上「${rb.resultName}」，彻底揭开了你的亲密真相：外人以为你在感情里游刃有余或一味上头，其实你心里对“值不值得交出真心”有一条非常隐秘的分界线。`
+    },
+    {
+      a: 'player-index', b: 'attachment',
+      linkTag: '情感推拉 × 依恋底座',
+      hook: '很多人看似“渣”或“抽离”，底层其实藏着回避型依恋的自我保护机制',
+      cTitle: '亲密防御游离 × 依恋安全感',
+      cExplain: (ra, rb) => `当「${ra.resultName}」遇上「${rb.resultName}」，你在关系里忽近忽远的瞬间往往不是不真诚，而是在怕受伤与想靠近之间本能踩下了刹车。`
+    },
+    {
+      a: 'player-index', b: 'flirt-magnet',
+      linkTag: '推拉分寸 × 撩人磁场',
+      hook: '区分“天生有魅力”和“刻意玩弄暧昧”，测清你的吸引力到底靠什么发光',
+      cTitle: '情感边界 × 天然吸引力磁场',
+      cExplain: (ra, rb) => `「${ra.resultName}」配「${rb.resultName}」，说明你的松弛感与边界意识本身就是最强吸铁石——越是真实坦荡，越容易吸引高质量同频的人。`
+    },
+    {
+      a: 'love-brain-deep', b: 'avoidant-trap',
+      linkTag: '上头浓度 × 回避陷阱',
+      hook: '查明你是不是容易被“忽冷忽热”勾住，陷入焦虑追逐与回避拉扯的死循环',
+      cTitle: '情感投入深度 × 推拉陷阱抗性',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」共同提示了你的恋爱关键功课：真正长久的心动是踏实明朗的，而不是让你反复猜忌消耗的过山车。`
+    },
+    {
+      a: 'love-brain-deep', b: 'savior-complex',
+      linkTag: '恋爱脑 × 拯救者情结',
+      hook: '分清你爱上的是对方这个人，还是“只有我能治愈TA”的悲壮成就感',
+      cTitle: '深度投入 × 关系拯救冲动',
+      cExplain: (ra, rb) => `当「${ra.resultName}」叠上「${rb.resultName}」，你在感情里很容易把共情变成单方面兜底；记住：好的亲密关系是并肩同行，而不是长期扶贫。`
+    },
+    {
+      a: 'love-brain-deep', b: 'ex-detox',
+      linkTag: '投入深度 × 戒断速率',
+      hook: '看看你在爱时有多全情投入，以及在抽身时到底需要多久才能彻底清零重启',
+      cTitle: '深情投入 × 止损戒断周期',
+      cExplain: (ra, rb) => `「${ra.resultName}」加上「${rb.resultName}」，画出了你完整的情感代谢曲线：爱的时候认真燃烧，放手时也记得给自己留足体面的止损通道。`
+    },
+    {
+      a: 'history-figure-match', b: 'star-vibe-match',
+      linkTag: '历史风骨 × 明星气场',
+      hook: '把你骨子里的千年历史灵魂投射到现代聚光灯下，看看你会红成哪一挂星光',
+      cTitle: '古今人格双镜像 · 风骨与星光',
+      cExplain: (ra, rb) => `骨子里住着「${ra.resultName}」，放到现代舞台又自带「${rb.resultName}」的镜头引力——你身上那种跨时空的辨识度，根本不需要模仿任何网红模板。`
+    },
+    {
+      a: 'history-figure-match', b: 'three-kingdoms-role',
+      linkTag: '历史灵魂 × 乱世生态位',
+      hook: '从大历史人物画像切入乱世三国博弈，看看你在危机中是主公、军师还是孤勇名将',
+      cTitle: '历史基因 × 乱世生存生态位',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」双线合一，证明你在大局观、抗压胆识与道义底线上有着极高的一致性。`
+    },
+    {
+      a: 'history-figure-match', b: 'philosopher-twin',
+      linkTag: '历史行动力 × 哲学内核',
+      hook: '历史人物看你怎么做事，哲学家分身看你怎么安顿自己的精神世界',
+      cTitle: '入世格局 × 出世哲学底座',
+      cExplain: (ra, rb) => `外在行事如「${ra.resultName}」，内在心法却同频「${rb.resultName}」——这正是你能在喧嚣现实里既拿结果、又不丢精神自由的秘密武器。`
+    },
+    {
+      a: 'star-vibe-match', b: 'villain-charm',
+      linkTag: '星光人设 × 反派魅力',
+      hook: '正面镜头下的你与暗黑反派模式下的你，拼出最具电影张力的双面人设',
+      cTitle: '聚光灯人设 × 暗黑反差魅力',
+      cExplain: (ra, rb) => `台前是「${ra.resultName}」，骨子里却藏着「${rb.resultName}」的锋芒——这种可明媚可冷峻的双面张力，正是让旁人越了解你越上头的原因。`
+    },
+    {
+      a: 'eq-social-radar', b: 'workplace-politics',
+      linkTag: '高情商 × 职场潜台词',
+      hook: '把通用社交情商放进复杂职场暗流里，检验你听话听音和优雅挡锅的实战段位',
+      cTitle: '社交读空气 × 职场清醒防守',
+      cExplain: (ra, rb) => `「${ra.resultName}」配合「${rb.resultName}」，让你在复杂组织里既不油腻也不吃闷亏，是极其稀缺的“温柔且有锋芒”型选手。`
+    },
+    {
+      a: 'eq-social-radar', b: 'persuasion-iq',
+      linkTag: '共情雷达 × 说服力智商',
+      hook: '先听懂人心再开口影响他人，看看你的高阶沟通闭环有多强',
+      cTitle: '情绪洞察 × 结构化说服力',
+      cExplain: (ra, rb) => `「${ra.resultName}」帮你精准捕捉对方真正在乎的筹码，而「${rb.resultName}」让你把观点顺理成章送进对方心里。`
+    },
+    {
+      a: 'iq-logic-style', b: 'critical-thinking',
+      linkTag: '逻辑推演 × 反洗脑免疫',
+      hook: '组合验证你的推理引擎与信息核查防线，看清你在算法与情绪带节奏里的定力',
+      cTitle: '系统思维 × 批判性防线',
+      cExplain: (ra, rb) => `「${ra.resultName}」叠加「${rb.resultName}」，构筑了你极难被焦虑营销和伪逻辑忽悠的认知护城河。`
+    },
+    {
+      a: 'aq-resilience', b: 'career-burnout',
+      linkTag: '逆商反弹 × 职业倦怠',
+      hook: '区分“抗压能力强”和“硬扛到电量枯竭”，及时识别你的职场透支红线',
+      cTitle: '抗压韧性 × 职业耗竭体检',
+      cExplain: (ra, rb) => `「${ra.resultName}」虽然让你很能扛事，但结合「${rb.resultName}」的现状提醒：真正的强者懂得定期停机检修，而不是一直红灯硬跑。`
+    },
+    {
+      a: 'leadership-dna', b: 'entrepreneur-dna',
+      linkTag: '带队基因 × 创始人原型',
+      hook: '对照你的团队管理风格与传奇创始人基因，找到最适合你的事业放大路径',
+      cTitle: '组织领导力 × 商业创始人基因',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」强强联合，标出了你在业务从 0 到 1 与带团队放大时的天然优势位。`
+    },
+    {
+      a: 'procrastination-type', b: 'perfectionism-trap',
+      linkTag: '拖延病根 × 完美陷阱',
+      hook: '80% 的重度拖延其实源于怕做不完美——双测联查瞬间拆解启动卡壳死结',
+      cTitle: '拖延触发机制 × 完美主义苛责',
+      cExplain: (ra, rb) => `「${ra.resultName}」与「${rb.resultName}」形成了经典的自我卡壳闭环：把起步标准从“交出完美终稿”降到“先写 5 分钟烂草稿”，你的行动力会立刻解锁。`
     }
   ];
 
@@ -255,6 +439,54 @@
       title: '灵魂动物 × 本命城市 × 价值排序',
       synthesize: (r1, r2, r3) =>
         `你理想中的生活切片已经完全成形：像「${r1.resultName}」一样守住自己的节奏，置身于「${r2.resultName}」般同频的氛围里，把时间花在「${r3.resultName}」真正认定的事物上——按这个坐标做人生取舍，几乎不会走偏。`
+    },
+    {
+      id: 'tri-rational-love',
+      quizzes: ['stem-straight-guy', 'eq-social-radar', 'love-brain-deep'],
+      badge: '三角合批 · 理智与心动三角',
+      title: '理工思维 × 情商雷达 × 恋爱脑浓度',
+      synthesize: (r1, r2, r3) =>
+        `你的理性与感性全息图已解锁：面对事务是「${r1.resultName}」，人际交互靠「${r2.resultName}」稳稳拿捏，唯独撞进亲密关系时亮出「${r3.resultName}」的底牌。看懂这三者的切换开关，你就能既保清醒又不失热烈的爱。`
+    },
+    {
+      id: 'tri-social-compass',
+      quizzes: ['political-compass', 'conservative-radical', 'involution-lyingflat'],
+      badge: '三角合批 · 时代立场三棱镜',
+      title: '左右四象限 × 保守/激进 × 内卷躺平',
+      synthesize: (r1, r2, r3) =>
+        `你在这个时代的完整社会坐标已经清晰落位：宏观秉持「${r1.resultName}」，变革节奏偏向「${r2.resultName}」，落到日常生存策略则是「${r3.resultName}」。这种从理念到生活的高度自洽，让你极少陷入盲目焦虑。`
+    },
+    {
+      id: 'tri-love-radar',
+      quizzes: ['player-index', 'love-brain-deep', 'attachment'],
+      badge: '三角合批 · 亲密攻防全息图',
+      title: '渣人潜质 × 深度恋爱脑 × 成人依恋',
+      synthesize: (r1, r2, r3) =>
+        `你的感情攻防底层逻辑彻底显影：「${r3.resultName}」的安全感底座，同时催生了你身上的「${r1.resultName}」边界反应与「${r2.resultName}」投入模式。懂了自己的情感开关，下次遇到对的人再也不用靠反复试探来确认爱意。`
+    },
+    {
+      id: 'tri-legend-persona',
+      quizzes: ['history-figure-match', 'star-vibe-match', 'philosopher-twin'],
+      badge: '三角合批 · 跨时空星光人设',
+      title: '历史灵魂 × 明星气场 × 哲学家分身',
+      synthesize: (r1, r2, r3) =>
+        `一组惊艳的跨时空人格合批诞生了：你拥有「${r1.resultName}」的历史风骨、「${r2.resultName}」的现代镜头气场，以及「${r3.resultName}」的精神哲学底座——活出这三重共振，本身就是极具辨识度的个人作品。`
+    },
+    {
+      id: 'tri-brain-power',
+      quizzes: ['iq-logic-style', 'eq-social-radar', 'aq-resilience'],
+      badge: '三角合批 · IQ×EQ×AQ 三商闭环',
+      title: '逻辑智商 × 社交情商 × 逆商抗压',
+      synthesize: (r1, r2, r3) =>
+        `你的现代核心竞争力三角已完整测绘：「${r1.resultName}」负责拆解复杂问题，「${r2.resultName}」负责凝聚人心与合作，「${r3.resultName}」负责在逆风局稳住心态翻盘——这三商协同就是你最硬核的长期护城河。`
+    },
+    {
+      id: 'tri-career-boss',
+      quizzes: ['leadership-dna', 'workplace-politics', 'entrepreneur-dna'],
+      badge: '三角合批 · 职场掌局破界三角',
+      title: '领导力基因 × 职场潜台词 × 创始人原型',
+      synthesize: (r1, r2, r3) =>
+        `你的事业进阶路线图非常清晰：用「${r2.resultName}」看穿组织暗流，以「${r1.resultName}」凝聚关键战力，再借「${r3.resultName}」的视野把个人能力做成可复利的长期资产。`
     }
   ];
 
@@ -386,8 +618,8 @@
       const nodes = [];
       const nodeIds = new Set();
 
-      // Up to 6 unlocked nodes
-      Array.from(histMap.values()).slice(0, 6).forEach(h => {
+      // Up to 8 unlocked nodes
+      Array.from(histMap.values()).slice(0, 8).forEach(h => {
         const dom = getDomain(h.quizId);
         nodes.push({
           id: h.quizId,
@@ -401,7 +633,7 @@
       });
 
       // Ensure at least 6 nodes by adding recommended next-step locked nodes
-      const seedIds = ['mbti-deep', 'enneagram', 'animal-archetype', 'attachment', 'work-battery', 'hsp-sensory'];
+      const seedIds = ['mbti-deep', 'stem-straight-guy', 'love-brain-deep', 'history-figure-match', 'political-compass', 'eq-social-radar'];
       for (const sid of seedIds) {
         if (nodes.length >= 6) break;
         if (!nodeIds.has(sid) && quizMap.has(sid)) {
@@ -515,8 +747,9 @@
       });
       const posMap = new Map(positioned.map(n => [n.id, n]));
 
-      const bgGrad0 = dark ? '#131D30' : '#EEF2FF';
-      const bgGrad1 = dark ? '#0F1624' : '#FFFFFF';
+      const rTheme = document.documentElement.getAttribute('data-reading-theme') || (dark ? 'obsidian' : 'porcelain');
+      const bgGrad0 = rTheme === 'forest' ? '#142923' : rTheme === 'parchment' ? '#F3E8D2' : (dark ? '#131D30' : '#EEF2FF');
+      const bgGrad1 = rTheme === 'forest' ? '#0D1B17' : rTheme === 'parchment' ? '#FAF3E5' : (dark ? '#0F1624' : '#FFFFFF');
       const inactiveStroke = dark ? 'rgba(148,163,184,0.34)' : '#CBD5E1';
       const inactiveFill = dark ? '#162032' : '#F8FAFC';
       const pillFill = dark ? '#162235' : '#FFFFFF';

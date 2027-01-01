@@ -1359,7 +1359,7 @@
           <section class="report-section">
             <div class="row-between" style="margin-bottom:8px">
               <h3 style="margin:0">跨题库 A ↔ B ↔ C 关联星图</h3>
-              <span class="muted">点击任意节点直达测验</span>
+              <span class="muted">48 组关联边 · 12 组黄金三角 · 点击节点直达</span>
             </div>
             ${(() => {
               const graph = CORR ? CORR.buildCorrelationGraph(state.history, QUIZZES) : null;
