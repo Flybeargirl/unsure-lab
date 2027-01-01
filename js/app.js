@@ -310,12 +310,18 @@
     const contrastSwitch = document.getElementById('a11yContrastToggle');
     const motionSwitch = document.getElementById('a11yMotionToggle');
     const scaleBtns = document.querySelectorAll('.a11y-seg-btn[data-font-scale]');
+    const themeBtns = document.querySelectorAll('.a11y-theme-chip[data-reading-theme]');
+    const familyBtns = document.querySelectorAll('.a11y-seg-btn[data-font-family]');
+    const themeMetaColors = { porcelain: '#FAF8F4', parchment: '#F3EAD7', forest: '#0B1512', obsidian: '#0B1018' };
+    const themeNames = { porcelain: '暖瓷日光', parchment: '羊皮纸护眼', forest: '松林静谧', obsidian: '深夜曜石' };
 
     function syncA11yUI() {
       const isDark = root.getAttribute('data-color-mode') === 'dark';
       const isHC = root.getAttribute('data-contrast') === 'high';
       const isReduced = root.getAttribute('data-motion') === 'reduced';
       const scale = root.getAttribute('data-font-scale') || '100';
+      const rTheme = root.getAttribute('data-reading-theme') || (isDark ? 'obsidian' : 'porcelain');
+      const fFamily = root.getAttribute('data-font-family') || 'sans';
 
       const darkBtn = document.getElementById('btnDarkMode');
       const darkLbl = document.getElementById('darkModeLabel');
@@ -325,7 +331,7 @@
       }
       if (darkLbl) darkLbl.textContent = isDark ? '日间' : '深夜';
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', isDark ? '#0B1018' : '#FAF8F4');
+      if (meta) meta.setAttribute('content', themeMetaColors[rTheme] || (isDark ? '#0B1018' : '#FAF8F4'));
 
       if (darkSwitch) darkSwitch.setAttribute('aria-checked', isDark ? 'true' : 'false');
       if (contrastSwitch) contrastSwitch.setAttribute('aria-checked', isHC ? 'true' : 'false');
@@ -333,23 +339,74 @@
       scaleBtns.forEach(b => {
         b.setAttribute('aria-pressed', b.getAttribute('data-font-scale') === scale ? 'true' : 'false');
       });
+      themeBtns.forEach(b => {
+        b.setAttribute('aria-pressed', b.getAttribute('data-reading-theme') === rTheme ? 'true' : 'false');
+      });
+      familyBtns.forEach(b => {
+        b.setAttribute('aria-pressed', b.getAttribute('data-font-family') === fFamily ? 'true' : 'false');
+      });
       if (btnA11y) {
-        btnA11y.classList.toggle('active', scale !== '100' || isHC || isReduced);
+        btnA11y.classList.toggle('active', scale !== '100' || isHC || isReduced || fFamily === 'serif' || rTheme === 'parchment' || rTheme === 'forest');
       }
+    }
+
+    function applyReadingTheme(t) {
+      const dark = (t === 'forest' || t === 'obsidian');
+      root.setAttribute('data-reading-theme', t);
+      root.setAttribute('data-color-mode', dark ? 'dark' : 'light');
+      try {
+        localStorage.setItem('unsure_reading_theme', t);
+        localStorage.setItem('unsure_color_mode', dark ? 'dark' : 'light');
+      } catch (e) {}
+      syncA11yUI();
+      if (window.AudioEngine) window.AudioEngine.tap();
+      const msg = `已切换至「${themeNames[t] || t}」主题`;
+      toast(msg);
+      announceA11y(msg);
+      render();
     }
 
     function toggleDarkMode() {
       const nextDark = root.getAttribute('data-color-mode') !== 'dark';
-      root.setAttribute('data-color-mode', nextDark ? 'dark' : 'light');
-      try { localStorage.setItem('unsure_color_mode', nextDark ? 'dark' : 'light'); } catch (e) {}
-      syncA11yUI();
-      if (window.AudioEngine) window.AudioEngine.tap();
-      const msg = nextDark ? '已切换至深夜曜石护眼模式' : '已切回暖瓷日间模式';
-      toast(msg);
-      announceA11y(msg);
-      // Re-render current view so SVG charts and share posters update natively
-      render();
+      applyReadingTheme(nextDark ? 'obsidian' : 'porcelain');
     }
+
+    themeBtns.forEach(b => {
+      b.onclick = () => applyReadingTheme(b.getAttribute('data-reading-theme') || 'porcelain');
+    });
+
+    familyBtns.forEach(b => {
+      b.onclick = () => {
+        const ff = b.getAttribute('data-font-family') === 'serif' ? 'serif' : 'sans';
+        root.setAttribute('data-font-family', ff);
+        try { localStorage.setItem('unsure_font_family', ff); } catch (e) {}
+        syncA11yUI();
+        if (window.AudioEngine) window.AudioEngine.tap();
+        const msg = ff === 'serif' ? '已切换为精装书卷衬线体' : '已切换为现代无衬线体';
+        toast(msg);
+        announceA11y(msg);
+      };
+    });
+
+    // Top Reading Progress Bar listener
+    function updateReadingBar() {
+      const track = document.getElementById('readingProgressTrack');
+      const fill = document.getElementById('readingProgressFill');
+      if (!track || !fill) return;
+      const isLongView = (state.view === 'report' || state.view === 'persona' || state.view === 'guide' || (state.view === 'tab' && state.tab === 'wiki'));
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      if (!isLongView || docH <= 120) {
+        track.classList.remove('visible');
+        fill.style.width = '0%';
+        return;
+      }
+      track.classList.add('visible');
+      const pct = Math.max(0, Math.min(100, (window.scrollY / docH) * 100));
+      fill.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateReadingBar, { passive: true });
+    window.addEventListener('resize', updateReadingBar, { passive: true });
+    window._updateReadingBar = updateReadingBar;
 
     const darkBtn = document.getElementById('btnDarkMode');
     if (darkBtn) darkBtn.onclick = toggleDarkMode;
@@ -401,6 +458,8 @@
     if (btnReset) {
       btnReset.onclick = () => {
         root.setAttribute('data-font-scale', '100');
+        root.setAttribute('data-font-family', 'sans');
+        try { localStorage.setItem('unsure_font_family', 'sans'); } catch (e) {}
         root.removeAttribute('data-contrast');
         root.removeAttribute('data-motion');
         try {
@@ -812,7 +871,7 @@
       </div>
       ${items.length ? `
         <div class="wiki-grid">
-          ${items.map(item => {
+          ${items.map((item, idx) => {
             const open = state.wikiOpenId === item.id;
             const linkedQ = item.linkedQuiz ? QUIZZES.find(qz => qz.id === item.linkedQuiz) : null;
             return `
@@ -863,6 +922,11 @@
                         </div>
                         <button class="btn-primary" data-open-quiz="${esc(linkedQ.id)}" style="padding:7px 14px;font-size:12.5px">立刻测一测 →</button>
                       </div>` : ''}
+                    <div class="wiki-reader-foot">
+                      ${idx > 0 ? `<button class="wiki-nav-btn" data-wiki-jump="${items[idx - 1].id}">← 上一篇</button>` : '<span></span>'}
+                      <button class="wiki-copy-btn" data-wiki-copy="${item.id}">复制本篇笔记</button>
+                      ${idx < items.length - 1 ? `<button class="wiki-nav-btn" data-wiki-jump="${items[idx + 1].id}">下一篇 →</button>` : '<span></span>'}
+                    </div>
                   </div>` : ''}
               </article>`;
           }).join('')}
@@ -2080,6 +2144,28 @@
         render();
       };
     });
+    document.querySelectorAll('[data-wiki-jump]').forEach(btn => {
+      btn.onclick = () => {
+        state.wikiOpenId = btn.getAttribute('data-wiki-jump');
+        if (window.AudioEngine) window.AudioEngine.tap();
+        render();
+        setTimeout(() => {
+          const openCard = document.querySelector('.wiki-card.is-open');
+          if (openCard) openCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      };
+    });
+    document.querySelectorAll('[data-wiki-copy]').forEach(btn => {
+      btn.onclick = () => {
+        const wid = btn.getAttribute('data-wiki-copy');
+        const entry = WIKI.items.find(x => x.id === wid);
+        if (!entry) return;
+        const acts = (entry.actions || []).map((a, i) => `${i + 1}. ${a}`).join('\n');
+        const note = `【${entry.title}】\n${entry.summary}\n\n反制心法：\n${acts}\n—— 测不准研究所 · 深度心理科普大典 (ce.libiubiu.com)`;
+        copyText(note, '已复制本篇深度笔记');
+      };
+    });
+    if (typeof window._updateReadingBar === 'function') window._updateReadingBar();
     document.querySelectorAll('[data-wiki-toggle]').forEach(btn => {
       btn.onclick = () => {
         window.AudioEngine.tap();

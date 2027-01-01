@@ -1,5 +1,5 @@
 /* ==========================================================================
-   UNSURE LAB 6.3 · Warm Porcelain (Day) & Deep Obsidian (Midnight) Tokens
+   UNSURE LAB 6.5 · Warm Porcelain (Day) & Deep Obsidian (Midnight) Tokens
    WCAG 2.1 AA / AAA Accessible · Font Scaling · High Contrast · Reduce Motion
    ========================================================================== */
 :root {
@@ -187,4 +187,79 @@ html[data-motion="reduced"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+
+/* ==========================================================================
+   UNSURE LAB 6.5 · Four Curated Eye-Care Reading Skins
+   1. porcelain (Default Light) | 2. parchment (Warm Book Paper Light)
+   3. forest (Deep Botanical Dark) | 4. obsidian (Default Midnight Dark)
+   ========================================================================== */
+html[data-reading-theme="parchment"] {
+  --bg-canvas: #F3EAD7;
+  --bg-elevated: #FBF6EA;
+  --bg-surface-2: #EFE4CE;
+  --bg-glass: rgba(243, 234, 215, 0.90);
+  --bg-tint: #EAE0CA;
+  --bg-quiet: #EDE3CE;
+
+  --ink-primary: #2B2115;
+  --ink-secondary: #53422E;
+  --ink-muted: #705C44;
+  --ink-inverse: #FBF6EA;
+
+  --border-subtle: rgba(74, 52, 26, 0.13);
+  --border-strong: rgba(74, 52, 26, 0.25);
+  --focus-ring: #9A5B13;
+
+  --tide-blue: #9A5B13;
+  --tide-blue-soft: rgba(154, 91, 19, 0.12);
+  --coral: #B83B48;
+  --coral-soft: rgba(184, 59, 72, 0.12);
+  --mint: #2D6A4F;
+  --mint-soft: rgba(45, 106, 79, 0.12);
+  --violet: #6B4C8A;
+  --violet-soft: rgba(107, 76, 138, 0.12);
+  --amber: #A16207;
+  --amber-soft: rgba(161, 98, 7, 0.14);
+}
+
+html[data-reading-theme="forest"] {
+  color-scheme: dark;
+  --bg-canvas: #0B1512;
+  --bg-elevated: #12211C;
+  --bg-surface-2: #182C25;
+  --bg-glass: rgba(11, 21, 18, 0.90);
+  --bg-tint: #1A2F28;
+  --bg-quiet: #142620;
+
+  --ink-primary: #E7F3ED;
+  --ink-secondary: #ACC4B8;
+  --ink-muted: #82A092;
+  --ink-inverse: #0B1512;
+
+  --border-subtle: rgba(134, 239, 172, 0.15);
+  --border-strong: rgba(134, 239, 172, 0.28);
+  --focus-ring: #34D399;
+
+  --tide-blue: #34D399;
+  --tide-blue-soft: rgba(52, 211, 153, 0.16);
+  --coral: #FB7185;
+  --coral-soft: rgba(251, 113, 133, 0.16);
+  --mint: #5EEAD4;
+  --mint-soft: rgba(94, 234, 212, 0.16);
+  --violet: #C4B5FD;
+  --violet-soft: rgba(196, 181, 253, 0.16);
+  --amber: #FCD34D;
+  --amber-soft: rgba(252, 211, 77, 0.16);
+}
+
+/* ==========================================================================
+   Editorial Font Family Preference (现代无衬线 vs 精装书卷衬线)
+   ========================================================================== */
+html[data-font-family="serif"] {
+  --font-reading: var(--font-serif);
+}
+html[data-font-family="sans"], :root {
+  --font-reading: var(--font-sans);
 }

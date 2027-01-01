@@ -1890,3 +1890,177 @@ html[data-contrast="high"] input:focus-visible {
     display: none;
   }
 }
+
+/* ==========================================================================
+   UNSURE LAB 6.5 · 4-Theme Paper & Forest Skins + Editorial Serif + Reading Bar
+   ========================================================================== */
+.reading-progress-track {
+  position: fixed;
+  top: var(--top-h);
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.reading-progress-track.visible {
+  opacity: 1;
+}
+.reading-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--violet));
+  transition: width 0.08s linear;
+}
+
+/* 4-Theme Swatch Selector inside #a11yPopover */
+.a11y-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.a11y-theme-chip {
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-tint);
+  color: var(--ink-primary);
+  font-size: 12.2px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.16s ease;
+}
+.a11y-theme-chip[aria-pressed="true"] {
+  border-color: var(--tide-blue);
+  background: var(--tide-blue-soft);
+  color: var(--ink-primary);
+}
+.a11y-theme-chip .swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(100, 116, 139, 0.35);
+  flex-shrink: 0;
+}
+.swatch.sw-porcelain { background: linear-gradient(135deg, #FAF8F4 50%, #2563EB 50%); }
+.swatch.sw-parchment { background: linear-gradient(135deg, #F3EAD7 50%, #9A5B13 50%); }
+.swatch.sw-forest    { background: linear-gradient(135deg, #0B1512 50%, #34D399 50%); }
+.swatch.sw-obsidian  { background: linear-gradient(135deg, #0B1018 50%, #60A5FA 50%); }
+.a11y-seg-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Parchment (羊皮纸护眼) Full Surface Harmony */
+html[data-reading-theme="parchment"] .top-bar {
+  background: rgba(243, 234, 215, 0.92);
+}
+html[data-reading-theme="parchment"] .bottom-nav {
+  background: rgba(248, 241, 226, 0.95);
+}
+html[data-reading-theme="parchment"] .hero-cockpit,
+html[data-reading-theme="parchment"] .hero-carousel,
+html[data-reading-theme="parchment"] .hero-gallery-card,
+html[data-reading-theme="parchment"] .report-hero,
+html[data-reading-theme="parchment"] .astro-zodiac-card {
+  background: linear-gradient(145deg, #FBF6EA 0%, #F4EBD7 100%);
+  border-color: rgba(74, 52, 26, 0.14);
+}
+html[data-reading-theme="parchment"] .bento-card.accent-mbti,
+html[data-reading-theme="parchment"] .bento-card.accent-love,
+html[data-reading-theme="parchment"] .bento-card.accent-depth,
+html[data-reading-theme="parchment"] .bento-card.accent-anchor,
+html[data-reading-theme="parchment"] .bento-card.accent-scale {
+  background: linear-gradient(155deg, #FBF6EA 55%, #F2E7D0 100%);
+}
+html[data-reading-theme="parchment"] .cockpit-search-bar {
+  background: #FBF6EA;
+}
+html[data-reading-theme="parchment"] body::before {
+  background:
+    radial-gradient(ellipse 52% 60% at 18% 22%, rgba(180, 130, 70, 0.14), transparent 72%),
+    radial-gradient(ellipse 48% 58% at 84% 18%, rgba(161, 98, 7, 0.10), transparent 72%);
+}
+
+/* Forest (松林静谧) Full Surface Harmony */
+html[data-reading-theme="forest"] .top-bar {
+  background: rgba(11, 21, 18, 0.92);
+}
+html[data-reading-theme="forest"] .bottom-nav {
+  background: rgba(11, 21, 18, 0.95);
+}
+html[data-reading-theme="forest"] .desktop-nav {
+  background: #12211C;
+}
+html[data-reading-theme="forest"] .hero-cockpit,
+html[data-reading-theme="forest"] .hero-carousel,
+html[data-reading-theme="forest"] .hero-gallery-card,
+html[data-reading-theme="forest"] .report-hero,
+html[data-reading-theme="forest"] .astro-zodiac-card {
+  background: linear-gradient(145deg, #101F1A 0%, #152922 58%, #162426 100%);
+  border-color: rgba(134, 239, 172, 0.18);
+}
+html[data-reading-theme="forest"] .bento-card.accent-mbti   { background: linear-gradient(155deg, #12211C 50%, #142B28 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-love   { background: linear-gradient(155deg, #12211C 50%, #241C22 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-depth  { background: linear-gradient(155deg, #12211C 50%, #1A222E 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-anchor { background: linear-gradient(155deg, #12211C 50%, #122F26 100%); }
+html[data-reading-theme="forest"] .bento-card.accent-scale  { background: linear-gradient(155deg, #12211C 50%, #182824 100%); }
+html[data-reading-theme="forest"] .cockpit-search-bar {
+  background: #0D1915;
+}
+html[data-reading-theme="forest"] body::before {
+  background:
+    radial-gradient(ellipse 54% 62% at 16% 18%, rgba(52, 211, 153, 0.14), transparent 72%),
+    radial-gradient(ellipse 50% 60% at 84% 14%, rgba(45, 212, 191, 0.12), transparent 72%);
+}
+
+/* Editorial Book-Serif Typography Mode */
+html[data-font-family="serif"] .wiki-prose,
+html[data-font-family="serif"] .wiki-scenario-list,
+html[data-font-family="serif"] .wiki-action-list,
+html[data-font-family="serif"] .wiki-myth-box,
+html[data-font-family="serif"] .report-section p,
+html[data-font-family="serif"] .guide-desc,
+html[data-font-family="serif"] .scene-box .sb,
+html[data-font-family="serif"] .hero-slide-title,
+html[data-font-family="serif"] .report-hero h1 {
+  font-family: var(--font-serif);
+}
+
+/* Psych Wiki Book-Style Reader Footer (Prev / Copy Note / Next) */
+.wiki-reader-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+.wiki-nav-btn,
+.wiki-copy-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-tint);
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 750;
+  transition: all 0.16s ease;
+}
+.wiki-nav-btn:hover,
+.wiki-copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.wiki-copy-btn {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}

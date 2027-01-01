@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FAF8F4" />
   <meta name="description" content="测不准研究所 · 永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 42篇深度心理科普馆 + 声纹实验室 · 全站深夜护眼与无障碍阅读适配。" />
-  <meta property="og:title" content="测不准研究所 · UNSURE LAB 6.4" />
+  <meta property="og:title" content="测不准研究所 · UNSURE LAB 6.5" />
   <meta property="og:description" content="永久免费、0广告、0登录。30套心理测验 + 5大现实推演驾驶舱 + 星座五行节气易经 + 42篇深度心理科普馆 + 声纹实验室。" />
-  <title>测不准研究所 · UNSURE LAB 6.4</title>
+  <title>测不准研究所 · UNSURE LAB 6.5</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="apple-touch-icon" href="./favicon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -38,7 +38,7 @@
         </div>
         <div class="brand-text-wrap">
           <div class="brand-title">测不准研究所</div>
-          <div class="brand-sub">UNSURE LAB · 6.4</div>
+          <div class="brand-sub">UNSURE LAB · 6.5</div>
         </div>
       </button>
 
@@ -74,6 +74,22 @@
           <button class="a11y-close-btn" id="btnA11yClose" aria-label="关闭阅读设置">✕</button>
         </div>
         <div class="a11y-group">
+          <div class="a11y-label">护眼阅读主题（4 套精选纸感与暗夜皮肤）</div>
+          <div class="a11y-theme-grid" role="group" aria-label="阅读主题">
+            <button class="a11y-theme-chip" data-reading-theme="porcelain" aria-pressed="true"><span class="swatch sw-porcelain"></span>暖瓷日光</button>
+            <button class="a11y-theme-chip" data-reading-theme="parchment" aria-pressed="false"><span class="swatch sw-parchment"></span>羊皮纸</button>
+            <button class="a11y-theme-chip" data-reading-theme="forest" aria-pressed="false"><span class="swatch sw-forest"></span>松林静谧</button>
+            <button class="a11y-theme-chip" data-reading-theme="obsidian" aria-pressed="false"><span class="swatch sw-obsidian"></span>深夜曜石</button>
+          </div>
+        </div>
+        <div class="a11y-group">
+          <div class="a11y-label">正文排版字体</div>
+          <div class="a11y-seg a11y-seg-2" role="group" aria-label="正文字体">
+            <button class="a11y-seg-btn" data-font-family="sans" aria-pressed="true">现代无衬线</button>
+            <button class="a11y-seg-btn" data-font-family="serif" aria-pressed="false">精装书卷衬线</button>
+          </div>
+        </div>
+        <div class="a11y-group">
           <div class="a11y-label">字体大小（视障大字适配）</div>
           <div class="a11y-seg" role="group" aria-label="字体大小">
             <button class="a11y-seg-btn" data-font-scale="100" aria-pressed="true">标准</button>
@@ -104,6 +120,7 @@
         </div>
       </div>
     </header>
+    <div class="reading-progress-track" id="readingProgressTrack" aria-hidden="true"><div class="reading-progress-fill" id="readingProgressFill"></div></div>
 
     <main class="main-stage" id="mainStage" tabindex="-1"></main>
 
