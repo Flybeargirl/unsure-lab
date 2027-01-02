@@ -2673,22 +2673,53 @@ button.muted[data-open-persona] {
   text-align: center;
 }
 .tarot-back {
-  background:
-    radial-gradient(circle at 50% 30%, rgba(124, 58, 237, 0.35), transparent 60%),
-    repeating-linear-gradient(45deg, #2A2145 0 10px, #241C3A 10px 20px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0;
+  background: none;
+  border: none;
+  overflow: hidden;
 }
-.tarot-back-glyph { font-size: 26px; color: #C4B5FD; }
-.tarot-back-text { font-size: 9px; letter-spacing: 1.6px; color: #8B7DB8; font-weight: 700; }
+.tarot-back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
 .tarot-front {
   transform: rotateY(180deg);
-  background: linear-gradient(165deg, #FFFFFF, var(--bg-quiet));
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-quiet);
   border: 1px solid color-mix(in srgb, var(--tc, #7C3AED) 35%, transparent);
 }
-.tarot-num { font-size: 11px; font-weight: 800; color: var(--tc, #7C3AED); letter-spacing: 1px; }
-.tarot-name { font-size: 15px; font-weight: 900; color: var(--ink-primary); }
-.tarot-en { font-size: 9.5px; color: var(--ink-muted); }
-.tarot-keywords { font-size: 10px; color: var(--tc, #7C3AED); font-weight: 700; line-height: 1.4; }
+.tarot-front-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tarot-front-img.tarot-reversed { transform: rotate(180deg); }
+.tarot-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 16px 8px 10px;
+  background: linear-gradient(to top, rgba(10, 8, 22, 0.85), rgba(10, 8, 22, 0));
+}
+.tarot-badge {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: #C4B5FD;
+}
+.tarot-badge-rev { color: #FCA5A5; }
+.tarot-name-over { font-size: 13px; font-weight: 900; color: #FFF; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
 .tarot-empty span { font-size: 30px; color: var(--ink-muted); opacity: 0.4; }
 .tarot-meaning {
   margin-top: 8px;
@@ -2861,4 +2892,125 @@ button.muted[data-open-persona] {
 
 @media (min-width: 768px) {
   .triple-identity-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* =========================================================================
+   UNSURE LAB 8.1 · 全站防复制 / 防存图 + 深度档案 + MBTI 碰撞联动
+   ========================================================================= */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+select,
+[contenteditable="true"],
+[contenteditable=""] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+/* 立绘防护容器：图片自身禁点透，事件由容器/按钮接管，不影响翻牌与切换 */
+.art-protect img {
+  pointer-events: none;
+}
+.art-protect {
+  position: relative;
+}
+
+.deep-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  padding: 12px 14px;
+}
+.deep-card-core { border-left: 3px solid var(--accent); }
+.deep-card-soft { border-left: 3px solid var(--coral); }
+.deep-kicker {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.deep-card p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink-secondary); }
+.deep-rows { display: flex; flex-direction: column; gap: 8px; }
+.deep-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-quiet);
+  font-size: 12.8px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+.deep-row-k { font-weight: 800; color: var(--ink-primary); white-space: nowrap; }
+.deep-match-block .deep-kicker { margin-bottom: 8px; }
+.zodiac-compat-spark { border-left: 3px solid var(--coral); }
+
+.mbti-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.mbti-chip {
+  padding: 6px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 36px;
+}
+.mbti-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mbti-chip-user { border-color: var(--mint); }
+.chem-result {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  padding: 14px 16px;
+}
+.chem-meta {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+.chem-label {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.chem-block { margin-bottom: 10px; }
+.chem-block strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  margin-bottom: 4px;
+}
+.chem-boost strong { color: var(--mint); }
+.chem-drain strong { color: var(--coral); }
+.chem-tip strong { color: var(--accent); }
+.chem-block p {
+  margin: 0 0 4px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
 }

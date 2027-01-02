@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 8.0 · 轻占卜仪式馆数据（大阿卡纳塔罗 + 灵签答书）
+ * UNSURE LAB 8.1 · 轻占卜仪式馆数据（大阿卡纳塔罗 + 灵签答书）
  * 纯本地数据 · 结果仅供自我觉察与娱乐参考，不构成专业心理或医疗诊断。
  */
 (function () {
@@ -106,7 +106,35 @@
 
   window.UNSURE_DIVINATION = {
     tarot: TAROT,
+    tarotBack: './assets/tarot/tarot-back.webp',
     answerCats: CATS,
     answers: ANSWERS
   };
+
+  // v8.1 · 大阿卡纳立绘映射（480x720 烫金全套包）
+  const TAROT_IMG = {
+    fool: 'tarot-00-fool',
+    magician: 'tarot-01-magician',
+    priestess: 'tarot-02-priestess',
+    empress: 'tarot-03-empress',
+    emperor: 'tarot-04-emperor',
+    hierophant: 'tarot-05-hierophant',
+    lovers: 'tarot-06-lovers',
+    chariot: 'tarot-07-chariot',
+    strength: 'tarot-08-strength',
+    hermit: 'tarot-09-hermit',
+    wheel: 'tarot-10-wheel',
+    justice: 'tarot-11-justice',
+    hangedman: 'tarot-12-hanged',
+    death: 'tarot-13-death',
+    temperance: 'tarot-14-temperance',
+    devil: 'tarot-15-devil',
+    tower: 'tarot-16-tower',
+    star: 'tarot-17-star',
+    moon: 'tarot-18-moon',
+    sun: 'tarot-19-sun',
+    judgement: 'tarot-20-judgement',
+    world: 'tarot-21-world'
+  };
+  TAROT.forEach(t => { t.img = './assets/tarot/' + (TAROT_IMG[t.id] || 'tarot-back') + '.webp'; });
 })();

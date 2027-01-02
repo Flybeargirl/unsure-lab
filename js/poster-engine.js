@@ -1,5 +1,5 @@
 /**
- * UNSURE LAB 8.0 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
+ * UNSURE LAB 8.1 · 1080x1440 Luminous Ticket & Full Persona Passport Poster Engine
  * Dual-Theme Native Rendering:
  *   - Day Mode: Warm Porcelain & Sunlit Tideglass Collector Ticket
  *   - Midnight Mode: Deep Obsidian Velvet & Bioluminescent Aurora Collector Ticket
@@ -154,7 +154,7 @@
       ctx.fillStyle = dark ? '#60A5FA' : '#2563EB';
       ctx.font = '800 28px "PingFang SC", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('测不准研究所 · UNSURE LAB 8.0', 118, 146);
+      ctx.fillText('测不准研究所 · UNSURE LAB 8.1', 118, 146);
 
       ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
       ctx.font = '600 24px "PingFang SC", sans-serif';
@@ -346,7 +346,7 @@
 
       ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
       ctx.font = '600 22px "PingFang SC", sans-serif';
-      ctx.fillText('UNSURE LAB 8.0 · ce.libiubiu.com', 118, 1330);
+      ctx.fillText('UNSURE LAB 8.1 · ce.libiubiu.com', 118, 1330);
 
       return canvas.toDataURL('image/png');
     }

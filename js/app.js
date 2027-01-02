@@ -187,11 +187,11 @@
     divination: '占卜仪式馆',
     lab: '测不准实验室',
     wiki: '心理学与 MBTI 科普馆',
-    room: '微光生态缸'
+    room: '我的'
   };
 
-  // v8.0 legacy tab routes → new IA (100% compatibility)
-  const LEGACY_TAB_MAP = { astro: 'zodiac', sim: 'lab', voice: 'lab', social: 'lab' };
+  // v8.1 legacy tab routes → new IA (100% compatibility)
+  const LEGACY_TAB_MAP = { astro: 'zodiac', sim: 'lab', voice: 'lab', social: 'lab', terrarium: 'room' };
 
   let _suppressHashSync = false;
   function buildCurrentHash() {
@@ -694,7 +694,7 @@
             <h2 class="blindbox-title" id="blindBoxTitle">${esc(q.title)}</h2>
             <p class="blindbox-desc">${esc(q.guideIntro || q.badge || '用 2 分钟照见你平时忽略的隐藏侧面。')}</p>
             <div class="blindbox-reward">
-              <span>完成即点亮生态缸物件：</span>
+              <span>完成即点亮微光缸物件：</span>
               <strong>${q.artifactEmoji || '✨'} ${esc(q.artifactName || '微光标本')}</strong>
             </div>
           </div>
@@ -1427,7 +1427,7 @@
   }
 
   /* =========================================================================
-     VIEW 7: LUMI'S TERRARIUM (我的生态缸)
+     VIEW 7: LUMI'S TERRARIUM (我的)
      ========================================================================= */
   function renderRoomTab() {
     setTheme('blue');
@@ -1441,6 +1441,10 @@
     const synth = window.ScoringEngine.synthesizeCrossTests(state.history);
 
     return `
+      <div class="sec-head" style="margin-top:2px">
+        <h2 class="sec-title">${ICONS.spark || ''} 我的</h2>
+        <span class="sec-sub">微光观测缸 · 三联身份护照 · 收集进度墙</span>
+      </div>
       <div class="terrarium-desktop-grid">
         <div>
           <section class="terrarium-stage">
@@ -1598,7 +1602,7 @@
           ${claims.mbti && claims.zodiac && claims.shengxiao ? `
           <div class="fusion-egg" role="status">
             <span class="fusion-egg-badge">✦ 三重观测样本已封存</span>
-            <p>「<strong>${esc(state.nick)}</strong>」的跨维度档案：<strong>${esc(mbtiCode)}</strong> × <strong>${esc(signFull ? signFull.name : '')}</strong> × <strong>${esc(animal ? animal.name : '')}生肖</strong>。测不准研究所认证：人格、星辰与图腾三重观测已合流，微光生态缸为你点亮第 ${uniqueArtifacts.length + 3} 件融合标本。</p>
+            <p>「<strong>${esc(state.nick)}</strong>」的跨维度档案：<strong>${esc(mbtiCode)}</strong> × <strong>${esc(signFull ? signFull.name : '')}</strong> × <strong>${esc(animal ? animal.name : '')}生肖</strong>。测不准研究所认证：人格、星辰与图腾三重观测已合流，微光缸为你点亮第 ${uniqueArtifacts.length + 3} 件融合标本。</p>
           </div>` : `<p class="muted" style="margin:10px 0 0">集齐三枚徽章，解锁跨维度融合彩蛋。</p>`}
         `;})()}
       </section>
@@ -1750,7 +1754,7 @@
         <div style="text-align:center">
           <div style="width:76px;margin:0 auto 4px">${window.LumiIP.renderSVG(q.avatarKey, 76)}</div>
           <h1 style="margin:0 0 4px;font-size:20px;font-weight:900">${esc(q.title)}</h1>
-          <div class="muted">完成后点亮生态缸物件：${q.artifactEmoji} ${esc(q.artifactName)}</div>
+          <div class="muted">完成后点亮微光缸物件：${q.artifactEmoji} ${esc(q.artifactName)}</div>
         </div>
 
         <div class="guide-preview-box">
@@ -2068,7 +2072,7 @@
           <div id="ticketSlot" class="poster-frame">
             <div style="padding:36px 12px" class="muted">正在渲染 1080×1440 高清票根...</div>
           </div>
-          <div class="poster-tip">手机端长按上方图片即可保存 · 已点亮生态缸物件「${r.artifactEmoji} ${esc(r.artifactName)}」</div>
+          <div class="poster-tip">手机端长按上方图片即可保存 · 已点亮微光缸物件「${r.artifactEmoji} ${esc(r.artifactName)}」</div>
           <div class="hero-actions" style="justify-content:center;margin-top:12px">
             <button class="btn-primary" id="btnCopyShareCompare">复制好友双人合盘链接</button>
             <button class="btn-secondary" id="btnCompareDemo">与 ${esc(CFG.defaultProfile.nick)} 叠图对比</button>
@@ -2080,7 +2084,7 @@
       <div class="report-shell">
         <div class="back-row">
           <button class="back-btn" id="btnBackToTab">← 返回${r.reportKind === 'sim' ? '模拟器' : r.reportKind === 'voice' ? '声纹实验室' : '测验馆'}</button>
-          <button class="btn-secondary" data-go-tab="room" style="padding:6px 12px;font-size:12px;gap:5px">${ICONS.lumiDot || ''} 查看生态缸</button>
+          <button class="btn-secondary" data-go-tab="room" style="padding:6px 12px;font-size:12px;gap:5px">${ICONS.lumiDot || ''} 查看「我的」</button>
         </div>
 
         ${renderReportHero(r)}
@@ -2168,6 +2172,113 @@
   /* =========================================================================
      VIEW 8: ZODIAC SANCTUARY (星座殿堂 · 12 Q-cute 徽章立绘)
      ========================================================================= */
+
+  // v8.1 · MBTI × 星座/生肖 化学反应生成器（元素/五行 × 认知四轴交叉逻辑）
+  const MBTI_INFO = {
+    INTJ: '架构师', INTP: '逻辑学家', ENTJ: '指挥官', ENTP: '辩论家',
+    INFJ: '提倡者', INFP: '调停者', ENFJ: '主人公', ENFP: '竞选者',
+    ISTJ: '物流师', ISFJ: '守卫者', ESTJ: '总经理', ESFJ: '执政官',
+    ISTP: '鉴赏家', ISFP: '探险家', ESTP: '企业家', ESFP: '表演者'
+  };
+  const WUXING_TO_ELEM = { 金: 'earth', 木: 'air', 水: 'water', 火: 'fire', 土: 'earth' };
+  const CHEM_ELEM_WORD = { fire: '燃系', earth: '基建系', air: '信息系', water: '深海系' };
+  const CHEM_PRE = { IT: '外冷内精的', IF: '外柔内深的', ET: '锋芒外放的', EF: '热忱外放的' };
+  const CHEM_BOOST_SN = {
+    fire: ['你们都活在可能性里：TA 的直觉给火焰装上导航，点子聊三句就能变成行动。', 'TA 的落地实感是火种的风罩：热情终于能烧得又久又稳，不再一点就灭。'],
+    earth: ['两个「具体胜过雄辩」的 believers：你们的关系像复利，一天比一天踏实。', 'TA 的发散直觉给你们的秩序感开窗：稳字当头，但从此有了远方。'],
+    air: ['信息的双频共振：TA 的实感帮你把漫天灵感挑出能落地的那个。', 'TA 的直觉与你的流动感同频：别人看到的是聊天记录，你们看到的是正在成形的未来。'],
+    water: ['TA 的直觉声呐配你的深海：很多事不用解释，双方已经对完了暗号。', 'TA 的实感锚点正好稳住你的潮汐：情绪再深，也有一个具体的坐标可以靠岸。']
+  };
+  const CHEM_BOOST_JP = {
+    cardinal: ['TA 的推进节奏和你的开创本能咬合：你们是「今天决定、这周上线」的搭档。'],
+    fixed: ['TA 的计划感与你的深耕特质合流：你们认定的路，会一直走到尽头。'],
+    mutable: ['TA 的结构化能力给你的灵活度装了骨架：转场再快，也有一条主线不丢。']
+  };
+  const CHEM_DRAIN = {
+    T_water: 'TA 习惯「先解决问题」，你先要「被理解」——TA 以为在帮你，你觉得被敷衍。',
+    F_earth: 'TA 需要共情，你给出方案；TA 要的是拥抱，你递的是优化清单。',
+    JP: '一个要提前三天定计划，一个当天早上才想干嘛——日程表是你们的主战场，也是最大的磨合区。',
+    EI: 'TA 恢复电量的方式是找人聊，你的方式是独自待着——周末安排永远需要一次外交谈判。',
+    SN_air: 'TA 聊的是可能性，你在意的是可行性——别把「频道不同」误读成「不懂我」。'
+  };
+  const CHEM_TIP = {
+    fire: '给火焰配一个「汇报仪式」：每周固定一次同步，让 TA 的计划感安心，也让你的自由不被误读为失控。',
+    earth: '把「变更」写进流程：提前约定「临时改计划」的沟通方式，TA 的秩序感和你的灵活性就能共存。',
+    air: '设置「频道切换暗号」：当 TA 开始聊细节而你想聊未来（或反之），用暗号提醒对方切换，避免各说各话。',
+    water: '约定「情绪优先级」：TA 先接住情绪再谈解决，你先听完再提方案——顺序对了，武器就变成了工具。'
+  };
+
+  function buildChem(entity, code, kind) {
+    const elemKey = kind === 'zodiac' ? entity.elementKey : (WUXING_TO_ELEM[entity.wuxing] || 'earth');
+    const mode = kind === 'zodiac' ? entity.mode : ({ 金: 'fixed', 木: 'mutable', 水: 'mutable', 火: 'cardinal', 土: 'fixed' }[entity.wuxing] || 'fixed');
+    const axes = { EI: code[0], SN: code[1], TF: code[2], JP: code[3] };
+    const label = `${CHEM_PRE[(axes.EI === 'I' ? 'I' : 'E') + (axes.TF === 'T' ? 'T' : 'F')]}${kind === 'zodiac' ? CHEM_ELEM_WORD[elemKey] : ((window.UNSURE_SHENGXIAO_WUXING || {})[entity.wuxing] || {}).tone || ''}${MBTI_INFO[code] || code}`;
+    const snBoost = CHEM_BOOST_SN[elemKey][axes.SN === 'N' ? 0 : 1];
+    const jpBoost = CHEM_BOOST_JP[mode][0];
+    const drains = [];
+    if (axes.TF === 'T' && elemKey === 'water') drains.push(CHEM_DRAIN.T_water);
+    if (axes.TF === 'F' && (elemKey === 'earth')) drains.push(CHEM_DRAIN.F_earth);
+    if (axes.EI === 'E') drains.push(CHEM_DRAIN.EI);
+    if (kind === 'zodiac' && elemKey === 'air' && axes.SN === 'S') drains.push(CHEM_DRAIN.SN_air);
+    if (drains.length < 2) drains.push(CHEM_DRAIN.JP);
+    return {
+      label,
+      boost: [snBoost, jpBoost],
+      drain: drains.slice(0, 2),
+      tip: CHEM_TIP[elemKey],
+      meta: `${MBTI_INFO[code] ? MBTI_INFO[code] + ' ' : ''}${code} × ${entity.name}${kind === 'shengxiao' ? '生肖' : ''} · ${kind === 'zodiac' ? (window.UNSURE_ZODIAC_ELEMENTS || {})[elemKey].name : entity.wuxing + '行'}`
+    };
+  }
+
+  function detectUserMBTI() {
+    const entry = state.history.find(h => /mbti/i.test(h.quizId || ''));
+    if (entry) {
+      const m = String(entry.resultName || '').toUpperCase().match(/\b([EI][SN][TF][JP])\b/);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function renderMBTIChemSection(entity, kind) {
+    const userCode = detectUserMBTI();
+    const selected = state.chemMbti || userCode || entity.mbtiSpark.popular || 'INTP';
+    if (!MBTI_INFO[selected]) state.chemMbti = 'INTP';
+    const chem = buildChem(entity, MBTI_INFO[selected] ? selected : 'INTP', kind);
+    const isUser = userCode === selected;
+    return `
+      <section class="report-section mbti-chem-section" style="margin-top:14px">
+        <div class="row-between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <h3 style="margin:0">× MBTI 碰撞实验</h3>
+          <span class="muted">${userCode ? `已定位你的 ${userCode}` : '未检测到 MBTI 记录 · 默认高反差组合'}</span>
+        </div>
+        <div class="mbti-chip-row" role="group" aria-label="选择 MBTI 类型">
+          ${Object.keys(MBTI_INFO).map(c => `<button class="mbti-chip ${c === selected ? 'active' : ''} ${c === userCode ? 'mbti-chip-user' : ''}" data-mbti-pick="${c}" aria-pressed="${c === selected}">${c}${c === userCode ? ' ★' : ''}</button>`).join('')}
+        </div>
+        <div class="chem-result">
+          <div class="chem-meta">${esc(chem.meta)}</div>
+          <div class="chem-label">「${esc(chem.label)}」</div>
+          <div class="chem-block chem-boost">
+            <strong>✦ 互补亮点</strong>
+            ${chem.boost.map(b => `<p>${esc(b)}</p>`).join('')}
+          </div>
+          <div class="chem-block chem-drain">
+            <strong>⚠ 内耗预警</strong>
+            ${chem.drain.map(b => `<p>${esc(b)}</p>`).join('')}
+          </div>
+          <div class="chem-block chem-tip">
+            <strong>→ 相处建议</strong>
+            <p>${esc(chem.tip)}</p>
+          </div>
+          <div class="hero-actions" style="margin-top:12px">
+            <button class="btn-primary" id="btnChemPoster">生成 ${esc(selected)} × ${esc(entity.name)} 双徽章海报 →</button>
+            ${!userCode ? `<button class="btn-secondary" data-open-quiz="mbti-suite">还没测过 MBTI？去测验馆标定 →</button>` : ''}
+          </div>
+          ${isUser ? `<p class="muted" style="margin:8px 0 0;font-size:12px">★ ${selected} 来自你的观测记录，已自动定位。</p>` : ''}
+        </div>
+      </section>`;
+  }
+
+
   function renderZodiacTab() {
     setTheme('violet');
     window.AudioEngine.setBgmScene('voice');
@@ -2282,13 +2393,75 @@
         </div>
       </section>
 
+      <section class="report-section" style="margin-top:14px">
+        <h3>深层档案 · ${esc(s.archetype || '')}</h3>
+        <div class="dim-card-grid">
+          <div class="deep-card">
+            <div class="deep-kicker">表层人设</div>
+            <p>${esc(s.surface)}</p>
+          </div>
+          <div class="deep-card deep-card-core">
+            <div class="deep-kicker">内核真相</div>
+            <p>${esc(s.core)}</p>
+          </div>
+        </div>
+        <div class="dim-card-grid" style="margin-top:10px">
+          <div class="deep-card">
+            <div class="deep-kicker">性格高光</div>
+            <p>${esc(s.shine)}</p>
+          </div>
+          <div class="deep-card deep-card-soft">
+            <div class="deep-kicker">隐秘软肋</div>
+            <p>${esc(s.softSpot)}</p>
+          </div>
+        </div>
+        <div class="deep-rows" style="margin-top:10px">
+          <div class="deep-row"><span class="deep-row-k">爱情模式</span><span>${esc(s.love)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">事业搞钱</span><span>${esc(s.career)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">社交舒适区</span><span>${esc(s.social)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">充电方式</span><span>${esc(s.recharge)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">年度提醒</span><span>${esc(s.yearTip)}</span></div>
+        </div>
+        ${(s.bestMatch || []).length ? `
+        <div class="deep-match-block" style="margin-top:12px">
+          <div class="deep-kicker">高契合搭配</div>
+          ${s.bestMatch.map(m => {
+            const ms = (window.UNSURE_ZODIAC_SIGNS || []).find(x => x.id === m.id);
+            return ms ? `<button class="zodiac-compat-card" data-open-zodiac="${ms.id}" style="--zc:${ms.color};width:100%;margin-bottom:8px" aria-label="查看${esc(ms.name)}">
+                <img src="${ms.img}" alt="${esc(ms.name)}徽章" loading="lazy" width="120" height="160" />
+                <div class="zodiac-compat-meta">
+                  <strong style="color:${ms.color}">${ms.symbol} ${esc(ms.name)}</strong>
+                  <div class="muted" style="font-size:12px;line-height:1.5">${esc(m.note)}</div>
+                </div>
+              </button>` : '';
+          }).join('')}
+        </div>` : ''}
+        ${(s.sparkMatch || []).length ? `
+        <div class="deep-match-block" style="margin-top:10px">
+          <div class="deep-kicker">相爱相杀组合</div>
+          ${s.sparkMatch.map(m => {
+            const ms = (window.UNSURE_ZODIAC_SIGNS || []).find(x => x.id === m.id);
+            return ms ? `<button class="zodiac-compat-card zodiac-compat-spark" data-open-zodiac="${ms.id}" style="--zc:${ms.color};width:100%" aria-label="查看${esc(ms.name)}">
+                <img src="${ms.img}" alt="${esc(ms.name)}徽章" loading="lazy" width="120" height="160" />
+                <div class="zodiac-compat-meta">
+                  <strong style="color:${ms.color}">${ms.symbol} ${esc(ms.name)}</strong>
+                  <div class="muted" style="font-size:12px;line-height:1.5">${esc(m.note)}</div>
+                </div>
+              </button>` : '';
+          }).join('')}
+        </div>` : ''}
+      </section>
+
+      ${renderMBTIChemSection(s, 'zodiac')}
+
       <div id="zodiacPosterWrap"></div>
       <p class="muted" style="text-align:center;margin:10px 0 4px">星座内容仅为文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
   }
 
-  function drawZodiacPoster(sign, wrapId) {
+  function drawZodiacPoster(sign, wrapId, mbtiCode) {
     const wrap = document.getElementById(wrapId);
     if (!wrap || !sign) return;
+    const posterMbti = mbtiCode && MBTI_INFO[mbtiCode] ? mbtiCode : null;
     const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
     const W = 1080, H = 1440;
     const canvas = document.createElement('canvas');
@@ -2356,13 +2529,26 @@
       ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
       ctx.font = '34px sans-serif';
       ctx.fillText(`${sign.en} · ${sign.dates} · ${sign.element} · 守护星 ${sign.ruler}`, W / 2, ty + 56);
-      ctx.fillStyle = dark ? '#E2E8F0' : '#18212F';
-      ctx.font = '30px sans-serif';
-      const traits = sign.traits.join(' · ');
-      ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
-      ctx.fillStyle = dark ? '#7C8DB0' : '#94A3B8';
-      ctx.font = '26px sans-serif';
-      ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      if (posterMbti && MBTI_INFO[posterMbti]) {
+        ctx.fillStyle = sign.color;
+        ctx.font = 'bold 36px sans-serif';
+        ctx.fillText(`${posterMbti} ${MBTI_INFO[posterMbti]} × ${sign.name} · 双身份徽章`, W / 2, ty + 106);
+        ctx.fillStyle = dark ? '#E2E8F0' : '#18212F';
+        ctx.font = '28px sans-serif';
+        const traits = sign.traits.join(' · ');
+        ctx.fillText(traits.length > 38 ? traits.slice(0, 38) + '…' : traits, W / 2, ty + 156);
+        ctx.fillStyle = dark ? '#7C8DB0' : '#94A3B8';
+        ctx.font = '24px sans-serif';
+        ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 208);
+      } else {
+        ctx.fillStyle = dark ? '#E2E8F0' : '#18212F';
+        ctx.font = '30px sans-serif';
+        const traits = sign.traits.join(' · ');
+        ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
+        ctx.fillStyle = dark ? '#7C8DB0' : '#94A3B8';
+        ctx.font = '26px sans-serif';
+        ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      }
       wrap.innerHTML = '';
       wrap.appendChild(canvas);
       toast('星座海报已生成，长按或右键可保存');
@@ -2498,13 +2684,75 @@
         </div>
       </section>
 
+      <section class="report-section" style="margin-top:14px">
+        <h3>深层档案 · ${esc(a.archetype || '')}</h3>
+        <div class="dim-card-grid">
+          <div class="deep-card">
+            <div class="deep-kicker">表层人设</div>
+            <p>${esc(a.surface)}</p>
+          </div>
+          <div class="deep-card deep-card-core">
+            <div class="deep-kicker">内核真相</div>
+            <p>${esc(a.core)}</p>
+          </div>
+        </div>
+        <div class="dim-card-grid" style="margin-top:10px">
+          <div class="deep-card">
+            <div class="deep-kicker">性格高光</div>
+            <p>${esc(a.shine)}</p>
+          </div>
+          <div class="deep-card deep-card-soft">
+            <div class="deep-kicker">隐秘软肋</div>
+            <p>${esc(a.softSpot)}</p>
+          </div>
+        </div>
+        <div class="deep-rows" style="margin-top:10px">
+          <div class="deep-row"><span class="deep-row-k">爱情模式</span><span>${esc(a.love)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">事业搞钱</span><span>${esc(a.career)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">社交舒适区</span><span>${esc(a.social)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">充电方式</span><span>${esc(a.recharge)}</span></div>
+          <div class="deep-row"><span class="deep-row-k">年度提醒</span><span>${esc(a.yearTip)}</span></div>
+        </div>
+        ${(a.bestMatch || []).length ? `
+        <div class="deep-match-block" style="margin-top:12px">
+          <div class="deep-kicker">高契合搭配</div>
+          ${a.bestMatch.map(m => {
+            const ma = ANIMALS.find(x => x.id === m.id);
+            return ma ? `<button class="zodiac-compat-card" data-open-shengxiao="${ma.id}" style="--zc:#D97706;width:100%;margin-bottom:8px" aria-label="查看${esc(ma.name)}生肖">
+                <img src="${ma.img}" alt="${esc(ma.name)}生肖" loading="lazy" width="120" height="160" />
+                <div class="zodiac-compat-meta">
+                  <strong>${ma.emoji} ${esc(ma.name)}生肖</strong>
+                  <div class="muted" style="font-size:12px;line-height:1.5">${esc(m.note)}</div>
+                </div>
+              </button>` : '';
+          }).join('')}
+        </div>` : ''}
+        ${(a.sparkMatch || []).length ? `
+        <div class="deep-match-block" style="margin-top:10px">
+          <div class="deep-kicker">相爱相杀组合</div>
+          ${a.sparkMatch.map(m => {
+            const ma = ANIMALS.find(x => x.id === m.id);
+            return ma ? `<button class="zodiac-compat-card zodiac-compat-spark" data-open-shengxiao="${ma.id}" style="--zc:#D97706;width:100%" aria-label="查看${esc(ma.name)}生肖">
+                <img src="${ma.img}" alt="${esc(ma.name)}生肖" loading="lazy" width="120" height="160" />
+                <div class="zodiac-compat-meta">
+                  <strong>${ma.emoji} ${esc(ma.name)}生肖</strong>
+                  <div class="muted" style="font-size:12px;line-height:1.5">${esc(m.note)}</div>
+                </div>
+              </button>` : '';
+          }).join('')}
+        </div>` : ''}
+      </section>
+
+      ${renderMBTIChemSection(a, 'shengxiao')}
+
       <div id="shengxiaoPosterWrap"></div>
       <p class="muted" style="text-align:center;margin:10px 0 4px">生肖内容仅为传统文化趣味与自我觉察参考，不构成专业心理或医疗诊断。</p>`;
   }
 
-  function drawShengxiaoPoster(animal, wrapId) {
+  function drawShengxiaoPoster(animal, wrapId, mbtiCode) {
     const wrap = document.getElementById(wrapId);
     if (!wrap || !animal) return;
+    const posterMbti = mbtiCode && MBTI_INFO[mbtiCode] ? mbtiCode : null;
     const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
     const W = 1080, H = 1440;
     const canvas = document.createElement('canvas');
@@ -2570,13 +2818,26 @@
       ctx.fillStyle = dark ? '#B9A98F' : '#8A6D3B';
       ctx.font = '34px sans-serif';
       ctx.fillText(`${animal.en} · ${animal.branch}支 · ${animal.wuxing}行`, W / 2, ty + 56);
-      ctx.fillStyle = dark ? '#EFE6D8' : '#18212F';
-      ctx.font = '30px sans-serif';
-      const traits = animal.traits.join(' · ');
-      ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
-      ctx.fillStyle = dark ? '#A08F74' : '#94A3B8';
-      ctx.font = '26px sans-serif';
-      ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      if (posterMbti && MBTI_INFO[posterMbti]) {
+        ctx.fillStyle = '#D97706';
+        ctx.font = 'bold 36px sans-serif';
+        ctx.fillText(`${posterMbti} ${MBTI_INFO[posterMbti]} × ${animal.name}生肖 · 双身份徽章`, W / 2, ty + 106);
+        ctx.fillStyle = dark ? '#EFE6D8' : '#18212F';
+        ctx.font = '28px sans-serif';
+        const traits = animal.traits.join(' · ');
+        ctx.fillText(traits.length > 38 ? traits.slice(0, 38) + '…' : traits, W / 2, ty + 156);
+        ctx.fillStyle = dark ? '#A08F74' : '#94A3B8';
+        ctx.font = '24px sans-serif';
+        ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 208);
+      } else {
+        ctx.fillStyle = dark ? '#EFE6D8' : '#18212F';
+        ctx.font = '30px sans-serif';
+        const traits = animal.traits.join(' · ');
+        ctx.fillText(traits.length > 34 ? traits.slice(0, 34) + '…' : traits, W / 2, ty + 112);
+        ctx.fillStyle = dark ? '#A08F74' : '#94A3B8';
+        ctx.font = '26px sans-serif';
+        ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
+      }
       wrap.innerHTML = '';
       wrap.appendChild(canvas);
       toast('生肖海报已生成，长按或右键可保存');
@@ -2617,7 +2878,7 @@
           <button class="btn-primary" id="btnDrawTarot" ${state.divTarotDrawn ? 'disabled' : ''}>${state.divTarotDrawn ? '✓ 已抽三张' : '抽三张塔罗'}</button>
         </div>
         <p class="muted" style="margin:0 0 12px">默念你拿不准的事，点击抽取过去 / 现在 / 未来三张牌。</p>
-        <div class="tarot-spread">
+        <div class="tarot-spread art-protect">
           ${POSITIONS.map((p, i) => {
             const d = drawn[i];
             const card = d ? TAROT.find(t => t.id === d.card) : null;
@@ -2627,19 +2888,19 @@
                 <button class="tarot-card ${card ? 'flipped' : ''}" data-tarot-slot="${i}" ${card ? 'disabled' : ''} aria-label="${esc(p.label)}塔罗牌">
                   <div class="tarot-inner">
                     <div class="tarot-face tarot-back" aria-hidden="true">
-                      <span class="tarot-back-glyph">✦</span>
-                      <span class="tarot-back-text">UNSURE LAB</span>
+                      <img src="${D.tarotBack || './assets/tarot/tarot-back.webp'}" alt="" draggable="false" class="tarot-back-img" width="480" height="720" />
                     </div>
                     ${card ? `
                       <div class="tarot-face tarot-front" style="--tc:${d.reversed ? '#94A3B8' : '#7C3AED'}" aria-hidden="true">
-                        <span class="tarot-num">${card.num}</span>
-                        <strong class="tarot-name">${esc(card.name)}</strong>
-                        <span class="tarot-en">${esc(card.en)}${d.reversed ? ' · 逆位' : ''}</span>
-                        <span class="tarot-keywords">${esc(card.keywords)}</span>
+                        <img src="${card.img}" alt="${esc(card.name)}大阿卡纳立绘" draggable="false" class="tarot-front-img ${d.reversed ? 'tarot-reversed' : ''}" width="480" height="720" />
+                        <span class="tarot-overlay">
+                          <span class="tarot-badge ${d.reversed ? 'tarot-badge-rev' : ''}">${d.reversed ? '逆位 REVERSED' : '正位 UPRIGHT'}</span>
+                          <strong class="tarot-name-over">${card.num} · ${esc(card.name)}</strong>
+                        </span>
                       </div>` : `<div class="tarot-face tarot-front tarot-empty" aria-hidden="true"><span>?</span></div>`}
                   </div>
                 </button>
-                ${card ? `<p class="tarot-meaning">${d.reversed ? '逆位 · ' : ''}${esc(d.reversed ? card.reversed : card.upright)}</p>` : ''}
+                ${card ? `<p class="tarot-meaning"><strong>${esc(card.name)} · ${d.reversed ? '逆位' : '正位'}</strong><br>${esc(d.reversed ? card.reversed : card.upright)}</p>` : ''}
               </div>`;
           }).join('')}
         </div>
@@ -3164,6 +3425,28 @@
       };
     });
 
+    // v8.1 · MBTI 碰撞联动
+    document.querySelectorAll('[data-mbti-pick]').forEach(btn => {
+      btn.onclick = () => {
+        const code = btn.getAttribute('data-mbti-pick');
+        if (!MBTI_INFO[code]) return;
+        window.AudioEngine.tap();
+        state.chemMbti = code;
+        render();
+      };
+    });
+    const chemPosterBtn = document.getElementById('btnChemPoster');
+    if (chemPosterBtn) {
+      chemPosterBtn.onclick = () => {
+        const selected = state.chemMbti || detectUserMBTI();
+        if (state.view === 'zodiac_detail' && state.activeZodiac) {
+          drawZodiacPoster(state.activeZodiac, 'zodiacPosterWrap', selected);
+        } else if (state.view === 'shengxiao_detail' && state.activeShengxiao) {
+          drawShengxiaoPoster(state.activeShengxiao, 'shengxiaoPosterWrap', selected);
+        }
+      };
+    }
+
     // v8.0 · 星座殿堂交互
     document.querySelectorAll('[data-open-zodiac]').forEach(btn => {
       btn.onclick = () => {
@@ -3171,6 +3454,7 @@
         if (!sign) return;
         window.AudioEngine.tap();
         state.activeZodiac = sign;
+        state.chemMbti = null;
         state.view = 'zodiac_detail';
         render();
       };
@@ -3217,7 +3501,7 @@
     }
     const zodiacPosterBtn = document.getElementById('btnZodiacPoster');
     if (zodiacPosterBtn) {
-      zodiacPosterBtn.onclick = () => drawZodiacPoster(state.activeZodiac, 'zodiacPosterWrap');
+      zodiacPosterBtn.onclick = () => drawZodiacPoster(state.activeZodiac, 'zodiacPosterWrap', state.chemMbti || detectUserMBTI());
     }
 
     // v8.0 · 生肖图腾馆交互
@@ -3227,6 +3511,7 @@
         if (!animal) return;
         window.AudioEngine.tap();
         state.activeShengxiao = animal;
+        state.chemMbti = null;
         state.view = 'shengxiao_detail';
         render();
       };
@@ -3260,7 +3545,7 @@
     }
     const shengxiaoPosterBtn = document.getElementById('btnShengxiaoPoster');
     if (shengxiaoPosterBtn) {
-      shengxiaoPosterBtn.onclick = () => drawShengxiaoPoster(state.activeShengxiao, 'shengxiaoPosterWrap');
+      shengxiaoPosterBtn.onclick = () => drawShengxiaoPoster(state.activeShengxiao, 'shengxiaoPosterWrap', state.chemMbti || detectUserMBTI());
     }
 
     // v8.0 · 占卜仪式馆交互
@@ -3351,7 +3636,7 @@
       };
     });
 
-    // v8.0 · 生态缸三联身份卡
+    // v8.1 · 「我的」三联身份卡
     document.querySelectorAll('[data-tri-claim]').forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute('data-tri-claim');
@@ -3359,7 +3644,7 @@
         state.triClaims[key] = true;
         window.AudioEngine.select(5);
         const all = state.triClaims.mbti && state.triClaims.zodiac && state.triClaims.shengxiao;
-        toast(all ? '✦ 三枚徽章集齐，跨维度融合彩蛋已解锁！' : '徽章已收入生态缸 ✓');
+        toast(all ? '✦ 三枚徽章集齐，跨维度融合彩蛋已解锁！' : '徽章已收入微光缸 ✓');
         render();
       };
     });
@@ -3707,16 +3992,42 @@
     const clrBtn = document.getElementById('btnClearHistory');
     if (clrBtn) {
       clrBtn.onclick = () => {
-        if (!confirm('确定清空本地所有观测记录与生态缸物件吗？')) return;
+        if (!confirm('确定清空本地所有观测记录与微光物件吗？')) return;
         state.history = [];
         saveStorage();
-        toast('已重置生态缸');
+        toast('已重置我的观测缸');
         render();
       };
     }
   }
 
   function initGlobalShell() {
+    // v8.1 · 全站防复制与防存图（事件委托，严格 CSP，无内联事件）
+    let _protectToastAt = 0;
+    const isEditableTarget = (t) => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]'));
+    document.addEventListener('contextmenu', (e) => {
+      if (isEditableTarget(e.target)) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('内容与立绘受版权保护，禁止右键另存哦'); }
+    });
+    document.addEventListener('dragstart', (e) => {
+      const t = e.target;
+      if ((t && t.tagName === 'IMG') || (t && t.closest && t.closest('.art-protect'))) e.preventDefault();
+    });
+    const blockCopy = (e) => {
+      if (isEditableTarget(e.target)) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('测不准研究所内容受保护，欢迎截图或分享链接'); }
+    };
+    document.addEventListener('copy', blockCopy);
+    document.addEventListener('cut', blockCopy);
+    // 立绘 img 统一禁拖拽属性
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('img').forEach(img => { img.setAttribute('draggable', 'false'); });
+    });
+
     document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         window.AudioEngine.unlock();
