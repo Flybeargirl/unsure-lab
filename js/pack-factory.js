@@ -119,6 +119,8 @@
           if (def.quadrantCfg) {
             out.quadrantXY = { x: scores[0] ?? 50, y: scores[1] ?? 50 };
           }
+          // v8.2 · 量表类 footer 提示（如非医疗诊断声明）
+          if (def.footerNote) out.footerNote = def.footerNote;
           return out;
         }
       };

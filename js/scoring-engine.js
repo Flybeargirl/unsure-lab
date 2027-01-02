@@ -168,7 +168,9 @@
       const comboNames = unique.slice(0, 3).map(u => `「${u.resultName}」`).join(' × ');
       const body = third
         ? `你身上同时流动着 ${comboNames} 三重光谱：外在以「${first.resultName}」为观察世界的镜头，内在由「${second.resultName}」决定情感温度，而「${third.resultName}」则构成了你独特的能量底色。这种复合结构让你很难被单一标签框死——越了解自己，你越会发现那些看似矛盾的侧面其实正在互相保护。`
-        : `当「${first.resultName}」遇上「${second.resultName}」，说明你既有一套清醒的自我判断体系，又在关系或感官维度保留了细腻的流动感。继续点亮第 3 枚星图节点，LUMI 会解锁更深层的三角联动解读。`;
+        : second
+          ? `当「${first.resultName}」遇上「${second.resultName}」，说明你既有一套清醒的自我判断体系，又在关系或感官维度保留了细腻的流动感。继续点亮第 3 枚星图节点，LUMI 会解锁更深层的三角联动解读。`
+          : `你的第一枚星图节点「${first.resultName}」已经点亮。每多完成一次观测，LUMI 就能为你解锁更深一层的跨维度解读。`;
       return {
         unlocked: true,
         headline: `已连结 ${unique.length} 枚自我光谱节点`,

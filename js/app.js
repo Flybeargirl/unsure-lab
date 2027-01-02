@@ -89,7 +89,10 @@
     divCoins: null,          // 六爻铜钱 1=正 0=反
     divHex: null,            // 起卦结果
     divAnswer: null,         // 已抽灵签
-    triClaims: { mbti: false, zodiac: false, shengxiao: false } // 三联身份卡领取状态
+    triClaims: { mbti: false, zodiac: false, shengxiao: false }, // 三联身份卡领取状态
+    expandedMoods: new Set(), // v8.2 · 分类分区展开状态
+    chemMbti: null,          // v8.1 · MBTI 碰撞当前选中
+    pairCodeInput: ''        // v8.2 · 双人配对码输入
   };
 
   function esc(s) {
@@ -811,6 +814,15 @@
       secSub = foundCat ? foundCat.sub : `共 ${displayList.length} 套`;
     }
 
+    // v8.2 · 分类分区默认折叠（前 6 张）+ 专业量表独立分区
+    const collapsible = !q && state.mood !== 'featured' && displayList.length > 6;
+    const expanded = state.expandedMoods.has(state.mood);
+    const shownList = collapsible && !expanded ? displayList.slice(0, 6) : displayList;
+    if (state.mood === 'scale' && !q) {
+      secTitle = '专业心理自评量表区';
+      secSub = `${countByCat('scale')} 套自筛量表 · 结果仅供自我觉察参考，不构成任何医疗诊断`;
+    }
+
     const draft = loadQuizDraft();
     const draftQuiz = draft ? QUIZZES.find(x => x.id === draft.quizId) : null;
     const draftAnswered = draft ? draft.answers.filter(a => a != null).length : 0;
@@ -826,6 +838,22 @@
         </div>
       </div>` : '';
 
+    // v8.2 · 8 宫格快捷入口
+    const quickGrid = [
+      { icon: '🔥', label: '热门测验', action: 'data-mood="featured"' },
+      { icon: '👥', label: '双人配对', action: 'data-lab-go="social"' },
+      { icon: '📊', label: '专业量表', action: 'data-mood="scale"' },
+      { icon: '🧠', label: 'MBTI 专项', action: 'data-mood="mbti"' },
+      { icon: '💘', label: '情感恋爱', action: 'data-mood="love"' },
+      { icon: '🪞', label: '人格认知', action: 'data-mood="depth"' },
+      { icon: '💼', label: '天赋职场', action: 'data-mood="anchor"' },
+      { icon: '🌿', label: '心理健康', action: 'data-mood="iqeq"' }
+    ].map(g => `
+      <button class="quick-tile" ${g.action} aria-label="${g.label}">
+        <span class="quick-tile-icon" aria-hidden="true">${g.icon}</span>
+        <span class="quick-tile-label">${g.label}</span>
+      </button>`).join('');
+
     return `
       ${draftHtml}
       <div class="home-bento-top">
@@ -835,7 +863,7 @@
               {
                 kicker: '今日主推 · 永久免费 · 0广告 · 0登录',
                 title: '把模糊的情绪与人格，折射成可触摸的微光',
-                desc: '全站已扩容至 102 套深度测验：涵盖智商情商、社会立场、恋爱脑、历史明星原型与荣格八维。',
+                desc: '全站已扩容至 110 套深度测验：涵盖智商情商、社会立场、恋爱脑、历史明星原型与荣格八维。',
                 cta: '开始 MBTI 深度观测 →',
                 attr: 'data-open-quiz="mbti-deep"',
                 img: './assets/personas/infj.webp',
@@ -886,7 +914,7 @@
 
           <div class="cockpit-search-bar">
             <span style="color:var(--ink-muted);display:grid;place-items:center">${ICONS.search || ''}</span>
-            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="搜索 102 套测验：理工男 / 渣男 / 历史人物 / 情商 / 恋爱脑..." value="${esc(state.search)}" />
+            <input id="searchInput" type="search" aria-label="搜索测验" placeholder="搜索 110 套测验：理工男 / 渣男 / 历史人物 / 情商 / 恋爱脑..." value="${esc(state.search)}" />
             ${state.search
               ? `<button id="btnClearSearch" aria-label="清空搜索" style="font-size:16px;padding:0 6px;color:var(--ink-muted)">×</button>`
               : `<div class="search-quick-tags">${['理工男', '渣男', '历史人物', '恋爱脑', '高敏'].map(kw => `<button class="search-quick-chip" data-quick-search="${kw}">${kw}</button>`).join('')}</div>`}
@@ -916,7 +944,7 @@
           </div>
           <button class="blindbox-trigger-btn" id="btnBlindBox">
             <span class="blindbox-dice" aria-hidden="true">🎲</span>
-            <span>今日灵魂盲盒 · 102 题随机抽一测</span>
+            <span>今日灵魂盲盒 · 110 套随机抽一测</span>
             <span class="blindbox-arrow" aria-hidden="true">→</span>
           </button>
         </aside>
@@ -926,16 +954,25 @@
         ${tabs.map(t => `<button class="mood-chip ${!q && state.mood === t.id ? 'active' : ''}" data-mood="${t.id}">${esc(t.label)}</button>`).join('')}
       </div>
 
+      <div class="quick-grid" role="group" aria-label="专区快捷入口">
+        ${quickGrid}
+      </div>
+
       <div class="sec-head" style="margin-top:6px">
         <h2 class="sec-title">${ICONS.spark || ''} ${esc(secTitle)}</h2>
         <span class="sec-sub">${esc(secSub)}</span>
       </div>
 
-      ${displayList.length ? `
-        <div class="bento-grid">
-          ${displayList.map(item => renderBentoCard(item, done.has(item.id))).join('')}
+      ${shownList.length ? `
+        <div class="quiz-grid">
+          ${shownList.map(item => renderBentoCard(item, done.has(item.id))).join('')}
         </div>` : `
         <div class="report-section" style="text-align:center;color:var(--ink-muted)">没有找到匹配的测验，换个关键词试试～</div>`}
+
+      ${collapsible ? `
+        <div style="text-align:center;margin-top:12px">
+          <button class="btn-secondary" data-expand-mood="${state.mood}">${expanded ? '收起分区 ∧' : `展开全部（共 ${displayList.length} 套）∨`}</button>
+        </div>` : ''}
 
       ${!q && state.mood === 'featured' ? `
         <div style="text-align:center;margin-top:12px">
@@ -948,16 +985,16 @@
     const engineTag = item.engine === 'swipe' ? '滑卡' : item.engine === 'visual' ? '图卡' : item.engine === 'scale' ? '量表' : '滑选';
     const cat = item.category || 'mbti';
     const subtitle = item.badge || item.guideIntro || '';
+    const ps = typeof PERSONAS !== 'undefined' ? PERSONAS[item.avatarKey] : null;
+    const img = ps && ps.img ? `<img class="quiz-tile-img" src="${ps.img}" alt="" loading="lazy" draggable="false" />` : `<span class="quiz-tile-icon" aria-hidden="true">${item.artifactEmoji || '✦'}</span>`;
     return `
-      <button class="bento-card accent-${cat} ${isDone ? 'done' : ''}" data-open-quiz="${item.id}">
+      <button class="quiz-tile accent-${cat} ${isDone ? 'done' : ''}" data-open-quiz="${item.id}" aria-label="${esc(cleanTitle(item))}">
         ${isDone ? '<span class="done-dot" title="已观测"></span>' : ''}
-        <div class="bento-top">
-          ${ICONS.catBadge ? ICONS.catBadge(cat) : ''}
-          <span class="engine-pill">${item.questions.length}题 · ${engineTag}</span>
-        </div>
-        <div>
-          <div class="bento-title">${esc(cleanTitle(item))}</div>
-          <div class="bento-sub">${esc(subtitle)}</div>
+        ${img}
+        <div class="quiz-tile-body">
+          <div class="quiz-tile-title">${esc(cleanTitle(item))}</div>
+          <div class="quiz-tile-sub">${esc(subtitle)}</div>
+          <div class="quiz-tile-meta"><span class="quiz-tile-count">${item.questions.length}题 · ${engineTag}</span></div>
         </div>
       </button>`;
   }
@@ -1543,6 +1580,8 @@
             <h3>本地数据备份</h3>
             <div class="hero-actions">
               <button class="btn-secondary" id="btnExportJson">导出 JSON 档案</button>
+              <button class="btn-secondary" id="btnImportJson">导入恢复档案</button>
+              <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none" aria-hidden="true" tabindex="-1" />
               <button class="btn-secondary" id="btnClearHistory" style="color:var(--coral)">清空本地记录</button>
             </div>
           </section>
@@ -1605,6 +1644,49 @@
             <p>「<strong>${esc(state.nick)}</strong>」的跨维度档案：<strong>${esc(mbtiCode)}</strong> × <strong>${esc(signFull ? signFull.name : '')}</strong> × <strong>${esc(animal ? animal.name : '')}生肖</strong>。测不准研究所认证：人格、星辰与图腾三重观测已合流，微光缸为你点亮第 ${uniqueArtifacts.length + 3} 件融合标本。</p>
           </div>` : `<p class="muted" style="margin:10px 0 0">集齐三枚徽章，解锁跨维度融合彩蛋。</p>`}
         `;})()}
+      </section>
+
+      <section class="report-section" style="margin-top:12px">
+        <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap">
+          <h3 style="margin:0">特质拼图</h3>
+          <span class="muted">已点亮 ${(() => { const pz = buildTraitPuzzle(); return pz.filter(c => c.lit).length; })()} / 8 核心特质</span>
+        </div>
+        <div class="puzzle-grid">
+          ${buildTraitPuzzle().map(c => `
+            <button class="puzzle-cell ${c.lit ? 'lit' : ''}" data-puzzle-quiz="${c.lit ? '' : (c.quiz || '')}" data-puzzle-tab="${c.lit ? '' : (c.tab || '')}" aria-label="${esc(c.label)}${c.lit ? '已点亮' : '未点亮，点击去测'}">
+              <span class="puzzle-cell-icon" aria-hidden="true">${c.icon}</span>
+              <span class="puzzle-cell-label">${esc(c.label)}</span>
+              <span class="puzzle-cell-state">${c.lit ? '✓ 已点亮' : '待点亮'}</span>
+            </button>`).join('')}
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:12px">点亮全部 8 块拼图，解锁你的完整人格拼图档案。</p>
+      </section>
+
+      <section class="report-section" style="margin-top:12px">
+        <h3>零后端双人配对码</h3>
+        <p class="muted" style="margin:0 0 10px">把你已测的核心维度压缩成 8 位配对码发给 TA；输入 TA 的码，纯本地实时生成契合度报告与双人海报——全程不经任何服务器。</p>
+        <div class="pair-code-row">
+          <div class="pair-code-mine">
+            <span class="muted">我的配对码</span>
+            <strong id="myPairCode">${generatePairCode()}</strong>
+            <button class="btn-secondary" id="btnCopyPairCode" style="padding:6px 12px;font-size:12px">复制我的码</button>
+          </div>
+          <div class="pair-code-input-row">
+            <input id="pairCodeInput" class="input-field" maxlength="8" placeholder="输入 TA 的 8 位配对码" value="${esc(state.pairCodeInput || '')}" style="flex:1;min-width:150px" />
+            <button class="btn-primary" id="btnDecodePair" style="flex-shrink:0">生成契合度报告 →</button>
+          </div>
+        </div>
+        <div id="pairResultWrap">${state.pairResult ? renderPairReport(state.pairResult) : ''}</div>
+      </section>
+
+      <section class="report-section" style="margin-top:12px">
+        <div class="row-between" style="margin-bottom:8px;flex-wrap:wrap">
+          <h3 style="margin:0">我的相处说明书</h3>
+          <span class="muted">MBTI × 星座 × 生肖 · 自动汇总</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px">基于你的已测数据与本命星座/生肖，自动生成「黄金法则 / 隐秘雷区 / 最佳充电方式」，一键出 1080×1440 海报。</p>
+        <button class="btn-primary" id="btnGenManual" style="width:100%">一键生成「我的相处说明书」海报 →</button>
+        <div id="manualPosterWrap"></div>
       </section>
 
       <section class="report-section" style="margin-top:12px">
@@ -2055,6 +2137,7 @@
                 <div class="sb">${esc(s.body)}</div>
               </div>`).join('')}
           </div>
+          ${r.footerNote ? `<p class="report-footer-note">${esc(r.footerNote)}</p>` : ''}
         </section>
 
         <section class="report-section">
@@ -2069,7 +2152,7 @@
       tabBody = `
         <section class="report-section" style="text-align:center">
           <h3>专属光影票根（微信长按直接存图）</h3>
-          <div id="ticketSlot" class="poster-frame">
+          <div id="ticketSlot" class="poster-frame allow-save">
             <div style="padding:36px 12px" class="muted">正在渲染 1080×1440 高清票根...</div>
           </div>
           <div class="poster-tip">手机端长按上方图片即可保存 · 已点亮微光缸物件「${r.artifactEmoji} ${esc(r.artifactName)}」</div>
@@ -2549,8 +2632,10 @@
         ctx.font = '26px sans-serif';
         ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
       }
+      canvas.className = 'poster-canvas allow-save';
       wrap.innerHTML = '';
       wrap.appendChild(canvas);
+      attachSaveButton(wrap, canvas, `unsure-lab-zodiac-${sign.id}${posterMbti ? '-' + posterMbti : ''}.png`);
       toast('星座海报已生成，长按或右键可保存');
     }
   }
@@ -2838,15 +2923,281 @@
         ctx.font = '26px sans-serif';
         ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, ty + 170);
       }
+      canvas.className = 'poster-canvas allow-save';
       wrap.innerHTML = '';
       wrap.appendChild(canvas);
+      attachSaveButton(wrap, canvas, `unsure-lab-shengxiao-${animal.id}${posterMbti ? '-' + posterMbti : ''}.png`);
       toast('生肖海报已生成，长按或右键可保存');
     }
   }
 
   /* =========================================================================
-     VIEW 10: DIVINATION RITUAL HALL (塔罗三张 · 六爻起卦 · 灵签答书)
+     v8.2 · 特质拼图 / 双人配对码 / 相处说明书
      ========================================================================= */
+  function getMyDims() {
+    const mbti = detectUserMBTI() || 'INTP';
+    const MBTI_KEYS = Object.keys(MBTI_INFO);
+    const mbtiIdx = Math.max(0, MBTI_KEYS.indexOf(mbti));
+    let signIdx = 0;
+    if (typeof ASTRO !== 'undefined' && ASTRO.getZodiac) {
+      const z = ASTRO.getZodiac(state.astroInput.month, state.astroInput.day);
+      const arr = window.UNSURE_ZODIAC_SIGNS || [];
+      const fi = arr.findIndex(s => s.id === z.id);
+      if (fi >= 0) signIdx = fi;
+    }
+    const sxIdx = shengxiaoIndexForYear(state.astroInput.year);
+    const fourthEntry = state.history.find(h => /love-brain|twelve-love|attachment/.test(h.quizId || ''));
+    let hash = 0;
+    const key = fourthEntry ? String(fourthEntry.resultName || '') : '';
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) % 99991;
+    return { mbti, mbtiIdx, signIdx, sxIdx, fourth: fourthEntry ? hash % 4 : 3 };
+  }
+
+  function buildTraitPuzzle() {
+    const h = (re) => state.history.some(x => re.test(x.quizId || ''));
+    return [
+      { icon: '🧠', label: '核心人格', lit: h(/mbti/), quiz: 'mbti-deep' },
+      { icon: '💞', label: '依恋模式', lit: h(/attachment/), quiz: 'attachment' },
+      { icon: '💘', label: '爱情观', lit: h(/love-brain|twelve-love|possessive|cheating-line/), quiz: 'love-brain' },
+      { icon: '🌊', label: '情绪节律', lit: h(/scale-meq|emotion|mood/), quiz: 'scale-meq' },
+      { icon: '🧩', label: '认知风格', lit: h(/iq-logic|big5|disc|riasec/), quiz: 'iq-logic-style' },
+      { icon: '✨', label: '星座本命', lit: Object.keys(state.zodiacClaimed).length > 0, tab: 'zodiac' },
+      { icon: '🐲', label: '生肖图腾', lit: Object.keys(state.shengxiaoClaimed).length > 0, tab: 'shengxiao' },
+      { icon: '🌙', label: '塔罗指引', lit: state.divTarotDrawn, tab: 'divination' }
+    ];
+  }
+
+  function generatePairCode() {
+    const d = getMyDims();
+    const pack = (d.mbtiIdx & 15) | ((d.signIdx & 15) << 4) | ((d.sxIdx & 15) << 8) | ((d.fourth & 3) << 12);
+    const checksum = pack % 36;
+    return pack.toString(36).toUpperCase().padStart(4, '0') + checksum.toString(36).toUpperCase().padStart(1, '0') + 'LAB';
+  }
+
+  function decodePairCode(input) {
+    const raw = String(input || '').trim().toUpperCase();
+    if (!/^[0-9A-Z]{8}$/.test(raw)) return null;
+    if (raw.slice(5) !== 'LAB') return null;
+    const pack = parseInt(raw.slice(0, 4), 36);
+    const checksum = parseInt(raw.slice(4, 5), 36);
+    if (!Number.isFinite(pack) || !Number.isFinite(checksum) || checksum !== pack % 36) return null;
+    return {
+      mbtiIdx: pack & 15,
+      signIdx: (pack >> 4) & 15,
+      sxIdx: (pack >> 8) & 15,
+      fourth: (pack >> 12) & 3
+    };
+  }
+
+  function computePairScore(a, b) {
+    const MBTI_KEYS = Object.keys(MBTI_INFO);
+    const mbtiB = MBTI_KEYS[b.mbtiIdx] || 'INTP';
+    const SIGNS = window.UNSURE_ZODIAC_SIGNS || [];
+    const ANIMALS = window.UNSURE_SHENGXIAO || [];
+    const LIUHE = window.UNSURE_SHENGXIAO_LIUHE || {};
+    const signA = SIGNS[a.signIdx % (SIGNS.length || 1)];
+    const signB = SIGNS[b.signIdx % (SIGNS.length || 1)];
+    const animalB = ANIMALS[b.sxIdx % (ANIMALS.length || 1)];
+    const animalMe = ANIMALS[a.sxIdx % (ANIMALS.length || 1)];
+    let score = 50;
+    const lines = [];
+    if (a.mbti[0] === mbtiB[0]) { score += 6; lines.push('能量同频：你们恢复电量的方式一致，安静或热闹都能同步切换。'); }
+    else { score += 4; lines.push('能量互补：一个外放一个内敛，刚好互为对方的充电桩与静音舱。'); }
+    if (a.mbti[2] === mbtiB[2]) { score += 6; lines.push('决策同路：做重要决定时你们的优先级天然对齐，减少拉扯。'); }
+    else { score += 5; lines.push('脑心互补：一个讲逻辑一个讲感受，吵完架反而比谁都懂对方。'); }
+    const elPair = new Set([signA.elementKey, signB.elementKey]);
+    if (signA.elementKey === signB.elementKey) { score += 6; lines.push(`${signA.element}同源：价值观底色相似，很多事不用解释就能对上频道。`); }
+    else if (elPair.has('fire') && elPair.has('air') || elPair.has('earth') && elPair.has('water')) { score += 10; lines.push(`${signA.element}×${signB.element}经典搭子：传统命理里的天然助燃与滋养组合。`); }
+    else { score += 3; lines.push(`${signA.element}×${signB.element}反差组合：互补大于相似，磨合之后火花更大。`); }
+    if (animalB && LIUHE[animalMe.id] === animalB.id) { score += 12; lines.push(`六合天选：你的本命生肖与 TA 的${animalB.name}生肖构成传统六合局。`); }
+    else if (animalB && (window.UNSURE_SHENGXIAO || []).find(x => x.id === animalMe.id && (x.sanhe || []).includes(animalB.id))) { score += 8; lines.push(`三合同频：${animalMe.name}与${animalB.name}生肖构成三合局，天生默契搭档。`); }
+    else { score += 3; lines.push(`生肖${animalMe.name}×${animalB.name}：没有既定剧本，全靠你们自己写。`); }
+    if (a.fourth === b.fourth) { score += 4; }
+    score = Math.max(40, Math.min(98, Math.round(score)));
+    const level = score >= 85 ? '灵魂共振级' : score >= 72 ? '高契合搭档' : score >= 58 ? '值得磨合期' : '互补修炼系';
+    return { score, level, lines: lines.slice(0, 3), mbtiB, signA, signB, animalB, animalMe };
+  }
+
+  function renderPairReport(res) {
+    if (!res) return '';
+    return `
+      <div class="pair-report">
+        <div class="pair-report-head">
+          <span class="micro-badge highlight">双人契合度报告 · 纯本地生成</span>
+          <strong class="pair-score">${res.score}% · ${esc(res.level)}</strong>
+        </div>
+        <div class="pair-dims">
+          <div class="pair-dim">我：${esc(res.dimsA.mbti)} · ${esc(res.dimsA.signName)} · ${res.dimsA.sxName}生肖</div>
+          <div class="pair-dim">TA：${esc(res.mbtiB)} · ${esc(res.signB ? res.signB.name : '')} · ${res.animalB ? esc(res.animalB.name) : ''}生肖</div>
+        </div>
+        ${res.lines.map(l => `<p class="pair-line">✦ ${esc(l)}</p>`).join('')}
+        <button class="btn-primary" id="btnPairPoster" style="width:100%;margin-top:10px">生成双人配对海报（1080×1440）→</button>
+        <div id="pairPosterWrap"></div>
+      </div>`;
+  }
+
+  function drawPairPoster(dimsA, dimsB, res, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+    const W = 1080, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    canvas.className = 'poster-canvas allow-save';
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (dark) { bg.addColorStop(0, '#0B1020'); bg.addColorStop(0.5, '#131A32'); bg.addColorStop(1, '#1D1430'); }
+    else { bg.addColorStop(0, '#F6F9FF'); bg.addColorStop(0.5, '#EEF3FF'); bg.addColorStop(1, '#FFF1F6'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    const orb = ctx.createRadialGradient(W / 2, 420, 30, W / 2, 420, 460);
+    orb.addColorStop(0, 'rgba(99,102,241,0.20)');
+    orb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = dark ? '#94A3B8' : '#64748B';
+    ctx.font = '600 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('测不准研究所 · 双人契合度报告', W / 2, 140);
+    ctx.fillStyle = '#6366F1';
+    ctx.font = '900 150px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`${res.score}%`, W / 2, 420);
+    ctx.fillStyle = dark ? '#C7D2FE' : '#4338CA';
+    ctx.font = '800 44px sans-serif';
+    ctx.fillText(res.level, W / 2, 500);
+    const drawCol = (cx, title, sub1, sub2, color) => {
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : '#FFFFFF';
+      ctx.save();
+      ctx.shadowColor = dark ? 'rgba(0,0,0,0.5)' : 'rgba(24,33,47,0.10)';
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 12;
+      roundRectPath(ctx, cx - 190, 600, 380, 300, 34);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = color;
+      ctx.font = '900 46px sans-serif';
+      ctx.fillText(title, cx, 690);
+      ctx.fillStyle = dark ? '#CBD5E1' : '#334155';
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText(sub1, cx, 760);
+      ctx.fillText(sub2, cx, 810);
+    };
+    drawCol(300, '我', dimsA.mbti, dimsA.signName, '#6366F1');
+    drawCol(W - 300, 'TA', res.mbtiB, res.signB ? res.signB.name : '', '#E11D48');
+    ctx.fillStyle = dark ? '#E2E8F0' : '#18212F';
+    ctx.font = '600 30px sans-serif';
+    res.lines.forEach((l, i) => {
+      const t = l.length > 24 ? l.slice(0, 24) + '…' : l;
+      ctx.fillText(t, W / 2, 1010 + i * 56);
+    });
+    ctx.fillStyle = dark ? '#7C8DB0' : '#94A3B8';
+    ctx.font = '26px sans-serif';
+    ctx.fillText('配对码：' + decodeBack(dimsB) + ' · UNSURE LAB · 仅供娱乐与自我觉察', W / 2, H - 90);
+    wrap.innerHTML = '';
+    wrap.appendChild(canvas);
+    attachSaveButton(wrap, canvas, 'unsure-lab-pair-poster.png');
+    toast('双人配对海报已生成');
+  }
+
+  function decodeBack(dims) {
+    const pack = (dims.mbtiIdx & 15) | ((dims.signIdx & 15) << 4) | ((dims.sxIdx & 15) << 8) | ((dims.fourth & 3) << 12);
+    return pack.toString(36).toUpperCase().padStart(4, '0') + (pack % 36).toString(36).toUpperCase() + 'LAB';
+  }
+
+  function buildMyManual(dims) {
+    const SIGNS = window.UNSURE_ZODIAC_SIGNS || [];
+    const ANIMALS = window.UNSURE_SHENGXIAO || [];
+    const sign = SIGNS[dims.signIdx % (SIGNS.length || 1)] || SIGNS[0];
+    const animal = ANIMALS[dims.sxIdx % (ANIMALS.length || 1)] || ANIMALS[0];
+    const eChar = dims.mbti[0];
+    const tChar = dims.mbti[2];
+    const rules = [
+      `认可我的节奏：${sign.name}的「${sign.traits[0]}」是出厂设置，不是缺点——顺着我的节奏推，比催我改变有用一百倍。`,
+      `把话直说：${tChar === 'T' ? '我天生先处理事实再处理情绪，有话请直说，绕弯子反而让我紧张。' : '我需要先被理解再被纠正，开口前先接住我的感受，后面都好商量。'}`,
+      eChar === 'E' ? '约我出门：我的电量来自人和事，哪怕我嘴上说累，出门后你会看到一个满血的我。' : '给我留空间：我的电量来自独处，消失几小时不是疏远，是在充电——回来时状态更好。',
+      `守约与护短：${animal.name}生肖的我在乎「被当回事」，答应我的事请做到，我会加倍还你。`
+    ];
+    return {
+      sign, animal,
+      rules,
+      minefield: sign.softSpot,
+      recharge: sign.recharge,
+      mbtiLine: `${dims.mbti} ${MBTI_INFO[dims.mbti] || ''} · ${sign.name} · ${animal.name}生肖`
+    };
+  }
+
+  function drawManualPoster(manual, wrapId) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const dark = document.documentElement.getAttribute('data-color-mode') === 'dark';
+    const W = 1080, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    canvas.className = 'poster-canvas allow-save';
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (dark) { bg.addColorStop(0, '#12100A'); bg.addColorStop(0.5, '#1B180E'); bg.addColorStop(1, '#241B08'); }
+    else { bg.addColorStop(0, '#FFFBF2'); bg.addColorStop(0.5, '#FFF6E8'); bg.addColorStop(1, '#FDEBD2'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    const orb = ctx.createRadialGradient(180, 240, 20, 180, 240, 420);
+    orb.addColorStop(0, 'rgba(217,119,6,0.18)');
+    orb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#D97706';
+    ctx.font = '900 64px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('我的相处说明书', W / 2, 170);
+    ctx.fillStyle = dark ? '#B9A98F' : '#8A6D3B';
+    ctx.font = '600 32px sans-serif';
+    ctx.fillText(manual.mbtiLine, W / 2, 240);
+    ctx.fillStyle = dark ? '#F5E9D6' : '#18212F';
+    ctx.font = '800 40px sans-serif';
+    ctx.fillText('四条黄金法则', W / 2, 340);
+    ctx.font = '600 29px "PingFang SC", "Microsoft YaHei", sans-serif';
+    manual.rules.forEach((r, i) => {
+      const lines = [];
+      let cur = '';
+      for (const ch of r) {
+        if (cur.length >= 22) { lines.push(cur); cur = ''; }
+        cur += ch;
+      }
+      if (cur) lines.push(cur);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = dark ? '#F0E4CE' : '#2B2416';
+      let y = 400 + i * 150;
+      ctx.fillText(`${i + 1}. ${lines[0]}`, 120, y);
+      lines.slice(1, 2).forEach((l, j) => ctx.fillText(l, 156, y + 44));
+      ctx.textAlign = 'center';
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#E11D48';
+    ctx.font = '800 40px sans-serif';
+    ctx.fillText('隐秘雷区', W / 2, 1040);
+    ctx.fillStyle = dark ? '#F0E4CE' : '#2B2416';
+    ctx.font = '600 29px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const mf = manual.minefield.length > 44 ? manual.minefield.slice(0, 44) + '…' : manual.minefield;
+    ctx.fillText(mf.length > 22 ? mf.slice(0, 22) : mf, W / 2, 1096);
+    if (mf.length > 22) ctx.fillText(mf.slice(22), W / 2, 1140);
+    ctx.fillStyle = '#059669';
+    ctx.font = '800 40px sans-serif';
+    ctx.fillText('最佳充电方式', W / 2, 1220);
+    ctx.fillStyle = dark ? '#F0E4CE' : '#2B2416';
+    ctx.font = '600 29px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const rc = manual.recharge.length > 44 ? manual.recharge.slice(0, 44) + '…' : manual.recharge;
+    ctx.fillText(rc.length > 22 ? rc.slice(0, 22) : rc, W / 2, 1276);
+    if (rc.length > 22) ctx.fillText(rc.slice(22), W / 2, 1320);
+    ctx.fillStyle = dark ? '#A08F74' : '#94A3B8';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('测不准研究所 · UNSURE LAB · 仅供自我觉察与娱乐参考', W / 2, H - 70);
+    wrap.innerHTML = '';
+    wrap.appendChild(canvas);
+    attachSaveButton(wrap, canvas, 'unsure-lab-manual-poster.png');
+    toast('相处说明书海报已生成');
+  }
+
+
   function renderDivinationTab() {
     setTheme('violet');
     window.AudioEngine.setBgmScene('quiet');
@@ -3066,6 +3417,31 @@
     if (!slot || !window.PosterEngine) return;
     const url = await window.PosterEngine.generateTicket(report, quiz, state.nick);
     slot.innerHTML = `<img src="${url}" alt="测不准研究所光影票根" />`;
+    attachSaveButton(slot, null, `unsure-lab-ticket-${(report.quizId || 'ticket')}.png`, url);
+  }
+
+  // v8.2 P1-1 · 分享产物保存按钮（canvas 直存；dataURL 图片兜底）
+  function attachSaveButton(wrap, canvas, filename, dataUrl) {
+    if (!wrap || wrap.querySelector('.poster-save-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'btn-secondary poster-save-btn allow-save';
+    btn.type = 'button';
+    btn.textContent = '保存图片到本地 ↓';
+    btn.setAttribute('aria-label', '保存分享图片到本地');
+    btn.onclick = () => {
+      try {
+        const href = canvas ? canvas.toDataURL('image/png') : dataUrl;
+        if (!href) throw new Error('no data');
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename || 'unsure-lab-poster.png';
+        a.click();
+        toast('海报已保存到本地');
+      } catch (_) {
+        toast('该图片请长按或右键选择「保存图片」');
+      }
+    };
+    wrap.appendChild(btn);
   }
 
   function bindLockSimButton() {
@@ -3156,6 +3532,88 @@
       };
     });
 
+    // v8.2 · 全端手势：触控/鼠标拖拽切图 + 方向键 + 交互期暂停自动轮播
+    let interacted = false;
+    const pauseAuto = () => { interacted = true; };
+    const resumeAuto = () => { interacted = false; };
+
+    // 键盘方向键（轮播可聚焦）
+    if (!box.hasAttribute('tabindex')) box.setAttribute('tabindex', '0');
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { setSlide(state.heroSlideIdx - 1); pauseAuto(); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { setSlide(state.heroSlideIdx + 1); pauseAuto(); e.preventDefault(); }
+    });
+
+    // Pointer Events 统一触控滑动与鼠标拖拽（跟手阻尼反馈）
+    let pDown = false, pStartX = 0, pStartY = 0, pDx = 0, pMoved = false;
+    const activeSlide = () => box.querySelector('.hero-slide.active');
+    box.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pDown = true; pMoved = false; pDx = 0;
+      pStartX = e.clientX; pStartY = e.clientY;
+      pauseAuto();
+      try { box.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (!pDown) return;
+      const dx = e.clientX - pStartX;
+      const dy = e.clientY - pStartY;
+      pDx = dx;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        pMoved = true;
+        const sl = activeSlide();
+        if (sl) sl.style.transform = `translateX(${dx * 0.16}px)`; // 跟手阻尼微位移
+      }
+    });
+    const finishPointer = (e) => {
+      if (!pDown) return;
+      pDown = false;
+      const sl = activeSlide();
+      if (sl) { sl.style.transform = ''; }
+      const dx = pDx;
+      const dy = e.clientY - pStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        setSlide(state.heroSlideIdx + (dx < 0 ? 1 : -1));
+        if (window.AudioEngine) window.AudioEngine.tap();
+        // 拖动切图后拦截可能误触发的内部点击（CTA/立绘）
+        const killer = (ev) => { ev.preventDefault(); ev.stopPropagation(); box.removeEventListener('click', killer, true); };
+        box.addEventListener('click', killer, true);
+        setTimeout(() => box.removeEventListener('click', killer, true), 120);
+      }
+      pMoved = false; pDx = 0;
+      setTimeout(resumeAuto, 400); // 松手后恢复自动轮播
+    };
+    box.addEventListener('pointerup', finishPointer);
+    box.addEventListener('pointercancel', finishPointer);
+
+    // 触控端原生 touch 兜底（部分安卓 WebView Pointer Events 不连续）
+    let tStartX = 0, tStartY = 0, tValid = false;
+    box.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; tValid = true;
+      pauseAuto();
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (!tValid || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - tStartX;
+      const dy = e.touches[0].clientY - tStartY;
+      // 横向意图明确时阻止页面纵向滚动干扰
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    box.addEventListener('touchend', (e) => {
+      if (!tValid) return;
+      tValid = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - tStartX;
+      const dy = t.clientY - tStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        setSlide(state.heroSlideIdx + (dx < 0 ? 1 : -1));
+        if (window.AudioEngine) window.AudioEngine.tap();
+      }
+      setTimeout(resumeAuto, 400);
+    });
+
     const reduced = document.documentElement.getAttribute('data-motion') === 'reduced' ||
       (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!reduced) {
@@ -3165,16 +3623,47 @@
       box.addEventListener('focusin', () => { paused = true; });
       box.addEventListener('focusout', () => { paused = false; });
       heroTimer = setInterval(() => {
-        if (!paused && document.getElementById('heroCarousel')) {
+        if (!paused && !interacted && document.getElementById('heroCarousel')) {
           setSlide(state.heroSlideIdx + 1);
         }
       }, 7000);
     }
   }
 
+  // v8.2 · 桌面端横滑容器 drag-to-scroll（含分类条/立绘横排/筛选行）
+  function setupDragToScroll() {
+    const selectors = ['.mood-strip', '.home-persona-strip', '.lab-subtabs', '.zodiac-filter-row', '.mbti-chip-row'];
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        if (el.__dragScrollBound) return;
+        el.__dragScrollBound = true;
+        el.setAttribute('data-hscroll', '');
+        let down = false, startX = 0, startLeft = 0, moved = false;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          down = true; moved = false;
+          startX = e.clientX; startLeft = el.scrollLeft;
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) { moved = true; el.classList.add('hscroll-dragging'); }
+          el.scrollLeft = startLeft - dx;
+        });
+        const up = () => { down = false; el.classList.remove('hscroll-dragging'); };
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointerleave', up);
+        el.addEventListener('click', (e) => {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+      });
+    });
+  }
+
   function bindViewEvents() {
     // Search input
     setupHeroCarousel();
+    setupDragToScroll();
     const searchEl = document.getElementById('searchInput');
     if (searchEl) {
       searchEl.addEventListener('input', (e) => {
@@ -3369,6 +3858,28 @@
       };
     });
 
+    // v8.2 · 分类分区展开/收起
+    document.querySelectorAll('[data-expand-mood]').forEach(btn => {
+      btn.onclick = () => {
+        const mood = btn.getAttribute('data-expand-mood');
+        window.AudioEngine.tap();
+        if (state.expandedMoods.has(mood)) state.expandedMoods.delete(mood);
+        else state.expandedMoods.add(mood);
+        render();
+      };
+    });
+
+    // v8.2 · 8 宫格「双人配对」直达实验室·双人互考舱
+    document.querySelectorAll('[data-lab-go]').forEach(btn => {
+      btn.onclick = () => {
+        window.AudioEngine.tap();
+        state.tab = 'lab';
+        state.labSub = btn.getAttribute('data-lab-go') || 'social';
+        state.view = 'tab';
+        render();
+      };
+    });
+
     // Open Quiz Guide
     document.querySelectorAll('[data-open-quiz]').forEach(btn => {
       btn.onclick = () => {
@@ -3468,16 +3979,29 @@
     });
     const zodiacMatchBtn = document.getElementById('btnZodiacMatch');
     if (zodiacMatchBtn) {
+      // v8.2 P2-4 · 生日严格校验（月份 1-12，按各月真实天数，含 2 月最多 29 天）
+      const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       zodiacMatchBtn.onclick = () => {
         const mInput = document.getElementById('zodiacMatchMonth');
         const dInput = document.getElementById('zodiacMatchDay');
-        const m = Math.max(1, Math.min(12, Number(mInput && mInput.value) || 1));
-        const d = Math.max(1, Math.min(31, Number(dInput && dInput.value) || 1));
-        const found = (typeof ASTRO !== 'undefined' && ASTRO.getZodiac) ? ASTRO.getZodiac(m, d) : null;
+        const mVal = Number(mInput && mInput.value);
+        const dVal = Number(dInput && dInput.value);
+        if (!mInput || mInput.value === '' || !Number.isFinite(mVal) || mVal < 1 || mVal > 12) {
+          toast('月份须为 1–12 的整数，请检查后重试');
+          if (mInput) { mInput.focus(); mInput.style.borderColor = 'var(--coral)'; setTimeout(() => { mInput.style.borderColor = ''; }, 1600); }
+          return;
+        }
+        const maxDay = DAYS_IN_MONTH[mVal - 1];
+        if (!dInput || dInput.value === '' || !Number.isFinite(dVal) || dVal < 1 || dVal > maxDay || !Number.isInteger(dVal)) {
+          toast(`${mVal} 月最多只有 ${maxDay} 天，请输入 1–${maxDay} 之间的日期`);
+          if (dInput) { dInput.focus(); dInput.style.borderColor = 'var(--coral)'; setTimeout(() => { dInput.style.borderColor = ''; }, 1600); }
+          return;
+        }
+        const found = (typeof ASTRO !== 'undefined' && ASTRO.getZodiac) ? ASTRO.getZodiac(mVal, dVal) : null;
         if (found) {
           state.zodiacMatch = { id: found.id };
-          state.astroInput.month = m;
-          state.astroInput.day = d;
+          state.astroInput.month = mVal;
+          state.astroInput.day = dVal;
           window.AudioEngine.tap();
           toast(`定位到 ${found.name} · ${found.dates}`);
           render();
@@ -3635,6 +4159,73 @@
         }
       };
     });
+
+    // v8.2 · 特质拼图 / 双人配对码 / 相处说明书
+    document.querySelectorAll('[data-puzzle-quiz]').forEach(btn => {
+      btn.onclick = () => {
+        const qid = btn.getAttribute('data-puzzle-quiz');
+        const tab = btn.getAttribute('data-puzzle-tab');
+        window.AudioEngine.tap();
+        if (qid) {
+          const q = QUIZZES.find(x => x.id === qid);
+          if (!q) { toast('该测验暂未上线，敬请期待'); return; }
+          state.blindBoxQuiz = null;
+          state.activeQuiz = q;
+          state.answers = [];
+          state.qIndex = 0;
+          state.compareFriend = null;
+          state.view = 'guide';
+          render();
+        } else if (tab) {
+          state.tab = tab;
+          state.view = 'tab';
+          render();
+        }
+      };
+    });
+    const copyPairBtn = document.getElementById('btnCopyPairCode');
+    if (copyPairBtn) {
+      copyPairBtn.onclick = () => copyText(generatePairCode(), '配对码已复制，发给 TA 吧');
+    }
+    const decodePairBtn = document.getElementById('btnDecodePair');
+    if (decodePairBtn) {
+      decodePairBtn.onclick = () => {
+        const input = document.getElementById('pairCodeInput');
+        const val = input ? input.value : '';
+        const dimsB = decodePairCode(val);
+        if (!dimsB) {
+          toast('配对码格式不对：应为 8 位大写字母/数字，以 LAB 结尾');
+          if (input) { input.style.borderColor = 'var(--coral)'; setTimeout(() => { input.style.borderColor = ''; }, 1600); }
+          return;
+        }
+        window.AudioEngine.reveal();
+        const dimsA = getMyDims();
+        const SIGNS = window.UNSURE_ZODIAC_SIGNS || [];
+        const ANIMALS = window.UNSURE_SHENGXIAO || [];
+        dimsA.signName = SIGNS[dimsA.signIdx % (SIGNS.length || 1)].name;
+        const res = computePairScore(dimsA, dimsB);
+        res.dimsA = { mbti: dimsA.mbti, signName: dimsA.signName, sxName: ANIMALS[dimsA.sxIdx % (ANIMALS.length || 1)].name };
+        res.dimsB = dimsB;
+        state.pairResult = res;
+        toast(`契合度 ${res.score}% · ${res.level}`);
+        render();
+      };
+    }
+    const pairPosterBtn = document.getElementById('btnPairPoster');
+    if (pairPosterBtn && state.pairResult) {
+      pairPosterBtn.onclick = () => {
+        const dimsA = getMyDims();
+        drawPairPoster(dimsA, state.pairResult.dimsB, state.pairResult, 'pairPosterWrap');
+      };
+    }
+    const genManualBtn = document.getElementById('btnGenManual');
+    if (genManualBtn) {
+      genManualBtn.onclick = () => {
+        window.AudioEngine.reveal();
+        const dims = getMyDims();
+        drawManualPoster(buildMyManual(dims), 'manualPosterWrap');
+      };
+    }
 
     // v8.1 · 「我的」三联身份卡
     document.querySelectorAll('[data-tri-claim]').forEach(btn => {
@@ -3975,18 +4566,69 @@
         wrap.innerHTML = `<div class="muted" style="text-align:center;padding:16px">正在绘制 1080×1440 全维人格护照...</div>`;
         const synth = window.ScoringEngine.synthesizeCrossTests(state.history);
         const url = await window.PosterEngine.generatePassportPoster(state.history, state.nick, synth);
-        wrap.innerHTML = `<div class="poster-frame" style="margin-top:12px"><img src="${url}" alt="全维人格护照" /></div><div class="poster-tip">长按上方护照即可保存分享</div>`;
+        wrap.innerHTML = `<div class="poster-frame allow-save" style="margin-top:12px"><img src="${url}" alt="全维人格护照" /></div><div class="poster-tip">长按上方护照即可保存分享</div>`;
+        attachSaveButton(wrap, null, `unsure-lab-passport-${state.nick || 'me'}.png`, url);
       };
     }
     const expBtn = document.getElementById('btnExportJson');
     if (expBtn) {
       expBtn.onclick = () => {
-        const blob = new Blob([JSON.stringify({ nick: state.nick, history: state.history }, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify({ nick: state.nick, history: state.history, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `unsure-lab-6.0-${state.nick}.json`;
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        a.download = `unsure-lab-backup-${ymd}-${state.nick || 'observer'}.json`;
         a.click();
         toast('已导出 JSON 本地备份');
+      };
+    }
+    // v8.2 P2-5 · 导入恢复档案（结构校验 + 按 id 去重安全合并）
+    const impBtn = document.getElementById('btnImportJson');
+    const impFile = document.getElementById('importJsonFile');
+    if (impBtn && impFile) {
+      impBtn.onclick = () => impFile.click();
+      impFile.onchange = () => {
+        const file = impFile.files && impFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!data || typeof data !== 'object' || !Array.isArray(data.history)) {
+              toast('档案结构不合法：缺少 history 数组，已取消导入');
+              return;
+            }
+            const valid = data.history.filter(h => h && typeof h === 'object' && h.quizId && h.resultName);
+            const existing = new Set(state.history.map(h => h.id));
+            let merged = 0;
+            valid.forEach(h => {
+              if (!h.id || existing.has(h.id)) {
+                if (h.id && existing.has(h.id)) return;
+              }
+              const entry = {
+                id: h.id || ('rec_' + Date.now() + '_' + Math.floor(Math.random() * 1e6)),
+                quizId: h.quizId,
+                quizTitle: h.quizTitle || h.quizId,
+                resultName: h.resultName,
+                avatarKey: h.avatarKey || 'INTP',
+                artifactName: h.artifactName || '微光标本',
+                artifactEmoji: h.artifactEmoji || '✦',
+                scores: Array.isArray(h.scores) ? h.scores : [],
+                date: h.date || ''
+              };
+              if (!existing.has(entry.id)) { state.history.push(entry); existing.add(entry.id); merged++; }
+            });
+            if (typeof data.nick === 'string' && data.nick.trim()) state.nick = data.nick.trim().slice(0, 20);
+            saveStorage();
+            render();
+            toast(`导入完成：新增 ${merged} 条记录（重复已自动跳过）`);
+          } catch (err) {
+            toast('导入失败：文件不是合法的 JSON 档案');
+          }
+          impFile.value = '';
+        };
+        reader.readAsText(file);
       };
     }
     const clrBtn = document.getElementById('btnClearHistory');
@@ -4002,31 +4644,31 @@
   }
 
   function initGlobalShell() {
-    // v8.1 · 全站防复制与防存图（事件委托，严格 CSP，无内联事件）
+    // v8.2 · 全站防复制与防存图（事件委托 + .allow-save 分享产物白名单）
     let _protectToastAt = 0;
     const isEditableTarget = (t) => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]'));
+    const isSaveAllowed = (t) => !!(t && t.closest && t.closest('.allow-save, .poster-frame'));
     document.addEventListener('contextmenu', (e) => {
       if (isEditableTarget(e.target)) return;
+      if (isSaveAllowed(e.target)) return; // P1-1 · 自家海报/票根保存白名单
       e.preventDefault();
       const now = Date.now();
-      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('内容与立绘受版权保护，禁止右键另存哦'); }
+      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('欢迎截图或生成海报分享，原创内容与立绘请勿搬运'); }
     });
     document.addEventListener('dragstart', (e) => {
+      if (isSaveAllowed(e.target)) return;
       const t = e.target;
       if ((t && t.tagName === 'IMG') || (t && t.closest && t.closest('.art-protect'))) e.preventDefault();
     });
     const blockCopy = (e) => {
       if (isEditableTarget(e.target)) return;
+      if (isSaveAllowed(e.target)) return;
       e.preventDefault();
       const now = Date.now();
-      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('测不准研究所内容受保护，欢迎截图或分享链接'); }
+      if (now - _protectToastAt > 3000) { _protectToastAt = now; toast('内容受保护，欢迎截图或分享链接 · 笔记可用科普馆「复制本篇」'); }
     };
     document.addEventListener('copy', blockCopy);
     document.addEventListener('cut', blockCopy);
-    // 立绘 img 统一禁拖拽属性
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('img').forEach(img => { img.setAttribute('draggable', 'false'); });
-    });
 
     document.querySelectorAll('.nav-tab, .d-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
